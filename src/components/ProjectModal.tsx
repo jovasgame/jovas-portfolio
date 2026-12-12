@@ -65,7 +65,7 @@ export const ProjectModal: React.FC = () => {
     >
       <div className="fixed inset-0" onClick={() => setSelectedProjectForModal(null)} />
 
-      <div className="relative z-10 w-full max-w-6xl h-[92vh] bg-[#121010] border border-[#F5F1EB]/20 flex flex-col justify-between overflow-hidden">
+      <div className="relative z-10 w-full max-w-6xl h-[92vh] rounded-2xl bg-[#121010] border border-[#F5F1EB]/20 flex flex-col justify-between overflow-hidden">
         {/* Barra superior plana */}
         <div className="shrink-0 flex items-center justify-between gap-4 px-4 sm:px-6 py-3.5 border-b border-[#F5F1EB]/15 bg-[#121010]">
           <div className="flex items-center gap-3 text-xs text-[#F5F1EB]/70 tabular min-w-0">
@@ -197,7 +197,7 @@ export const ProjectModal: React.FC = () => {
                 const el = document.getElementById('contacto');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="w-full md:w-auto shrink-0 inline-flex items-center justify-center bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-6 py-3 transition-colors cursor-pointer"
+              className="w-full md:w-auto shrink-0 inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-6 py-3 transition-colors cursor-pointer"
             >
               Cotizar proyecto
             </button>

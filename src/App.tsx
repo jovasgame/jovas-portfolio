@@ -3,8 +3,8 @@ import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { PortfolioSection } from './components/PortfolioSection';
-import { ServicesAndProfileSection } from './components/ServicesAndProfileSection';
-import { ContactSection } from './components/ContactSection';
+import { ServicesProcessSection } from './components/ServicesProcessSection';
+import { FaqContactSection } from './components/FaqContactSection';
 import { Footer } from './components/Footer';
 import { ProjectModal } from './components/ProjectModal';
 import { trackPageView, initGlobalClickTracker } from './utils/analyticsTracker';
@@ -28,13 +28,12 @@ const MainPortfolioContent: React.FC = () => {
     }
   }, [isAdminLoggedIn, setIsLoginModalOpen]);
 
-  // Telemetría global real (Cloudflare D1)
   useEffect(() => {
     trackPageView();
     initGlobalClickTracker();
   }, []);
 
-  // Acceso oculto 1 y 2: atajo Ctrl+Shift+J (Cmd+Shift+J) y ruta/hash secreta /admin o #panel
+  // Acceso oculto: Ctrl+Shift+J (Cmd+Shift+J), /admin o #panel (+ 5 toques en Footer)
   useEffect(() => {
     const checkSecretRoute = () => {
       const path = window.location.pathname.toLowerCase();
@@ -87,24 +86,23 @@ const MainPortfolioContent: React.FC = () => {
       <main className="w-full max-w-full overflow-x-hidden">
         <HeroSection />
         <PortfolioSection />
-        <ServicesAndProfileSection />
-        <ContactSection />
+        <ServicesProcessSection />
+        <FaqContactSection />
       </main>
 
       <Footer onSecretAdminTrigger={openSecretAdmin} />
 
       <ProjectModal />
 
-      {/* Modal de login cargado bajo demanda solo al activar el acceso oculto */}
       {isLoginModalOpen && (
         <React.Suspense fallback={null}>
           <AdminLoginModal onSuccessOpenDashboard={() => setShowDashboard(true)} />
         </React.Suspense>
       )}
 
-      {/* Barra mínima visible ÚNICAMENTE cuando el propietario ya tiene sesión activa */}
+      {/* Barra discreta visible ÚNICAMENTE cuando ya iniciaste sesión como administrador */}
       {isAdminLoggedIn && !showDashboard && (
-        <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 bg-[#121010] border border-[#ED8738] px-3 py-2 text-xs text-[#F5F1EB]">
+        <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-xl bg-[#121010] border border-[#ED8738] px-3.5 py-2 text-xs text-[#F5F1EB]">
           <button
             type="button"
             onClick={() => setShowDashboard(true)}
