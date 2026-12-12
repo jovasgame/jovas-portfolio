@@ -494,7 +494,7 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
           className="absolute top-4 right-4 z-20 px-3.5 py-1.5 rounded-xl bg-black/75 hover:bg-[#ff5540] text-white border border-white/20 hover:border-[#ff5540] text-xs font-mono font-bold backdrop-blur-md transition-all cursor-pointer shadow-xl flex items-center gap-1.5"
           title="Guardar render actual como PNG"
         >
-          📷 Capturar Render
+          Capturar Render
         </button>
       )}
 

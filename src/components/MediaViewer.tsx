@@ -80,9 +80,9 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
       return <img src={poster} alt={alt} className={className} />;
     }
     return (
-      <div className={`bg-[#18161d] flex flex-col items-center justify-center p-6 text-[#a89f9e] ${className}`}>
-        <ImageIcon className="w-8 h-8 text-[#ff5540] mb-2 opacity-60" />
-        <span className="text-xs font-mono">Sin recurso asignado</span>
+      <div className={`bg-[#121010] flex flex-col items-center justify-center p-6 text-[#F5F1EB]/70 ${className}`}>
+        <ImageIcon className="w-7 h-7 text-[#ED8738] mb-2 opacity-70" />
+        <span className="text-xs">Sin recurso asignado</span>
       </div>
     );
   }
@@ -95,11 +95,11 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
       return null;
     }
     return (
-      <div className={`bg-[#18161d] flex flex-col items-center justify-center p-6 text-[#a89f9e] text-center border border-white/10 ${className}`}>
-        <AlertCircle className="w-8 h-8 text-[#feba39] mb-2" />
-        <span className="text-xs font-mono font-bold text-white mb-1">Error de reproducción</span>
-        <p className="text-[11px] max-w-xs text-[#a89f9e]">
-          No se pudo cargar el recurso. Asegúrate de que el archivo sea accesible públicamente.
+      <div className={`bg-[#121010] flex flex-col items-center justify-center p-6 text-[#F5F1EB]/75 text-center border border-[#F5F1EB]/15 ${className}`}>
+        <AlertCircle className="w-7 h-7 text-[#C62F38] mb-2" />
+        <span className="text-xs font-medium text-[#F5F1EB] mb-1">Error de reproducción</span>
+        <p className="text-[11px] max-w-xs text-[#F5F1EB]/65">
+          No se pudo cargar el recurso. Verifica que el enlace sea público.
         </p>
       </div>
     );
@@ -107,10 +107,10 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
 
   if (mediaInfo.type === 'iframe') {
     return (
-      <div className={`relative w-full h-full min-h-[220px] xs:min-h-[250px] bg-black overflow-hidden group/iframe ${!controls ? 'pointer-events-none' : ''}`}>
+      <div className={`relative w-full h-full min-h-[220px] bg-[#121010] overflow-hidden ${!controls ? 'pointer-events-none' : ''}`}>
         <iframe
           src={mediaInfo.embedUrl}
-          className="absolute inset-0 w-full h-full border-0 rounded-lg sm:rounded-xl pointer-events-auto"
+          className="absolute inset-0 w-full h-full border-0 pointer-events-auto"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
           title={alt}

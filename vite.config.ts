@@ -21,12 +21,6 @@ export default defineConfig(() => {
             if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/scheduler/')) {
               return 'vendor-react';
             }
-            if (id.includes('/motion/') || id.includes('/framer-motion/') || id.includes('/gsap/')) {
-              return 'vendor-motion';
-            }
-            if (id.includes('/ogl/')) {
-              return 'vendor-graphics';
-            }
             if (id.includes('/lucide-react/')) {
               return 'vendor-icons';
             }

@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Shield, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { motion, AnimatePresence } from 'motion/react';
-import { Lock, Shield, Eye, EyeOff, AlertCircle, CheckCircle2, X, KeyRound, Flame } from 'lucide-react';
 
-export const AdminLoginModal: React.FC = () => {
+interface AdminLoginModalProps {
+  onSuccessOpenDashboard?: () => void;
+}
+
+export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onSuccessOpenDashboard }) => {
   const { isLoginModalOpen, setIsLoginModalOpen, loginAdmin } = usePortfolio();
 
   const [username, setUsername] = useState('');
@@ -30,132 +33,112 @@ export const AdminLoginModal: React.FC = () => {
         setSuccess(false);
         setPassword('');
         setIsLoginModalOpen(false);
-      }, 900);
+        onSuccessOpenDashboard?.();
+      }, 650);
     } else {
-      setErrorMsg('Usuario o contraseña incorrectos. Verifica tus credenciales de administrador.');
+      setErrorMsg('Credenciales inválidas. Verifica usuario y contraseña.');
     }
   };
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        
-        {/* Backdrop click to close */}
-        <div 
-          className="fixed inset-0"
-          onClick={() => setIsLoginModalOpen(false)}
-        />
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121010]/90"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Acceso privado"
+    >
+      <div className="fixed inset-0" onClick={() => setIsLoginModalOpen(false)} />
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          transition={{ duration: 0.25 }}
-          className="relative w-full max-w-md bg-[#1e1c21] border border-[#feba39]/30 rounded-3xl shadow-2xl overflow-hidden z-10 p-8 space-y-6"
-        >
-          {/* Close button */}
-          <button
-            onClick={() => setIsLoginModalOpen(false)}
-            className="absolute top-6 right-6 p-2 rounded-full bg-white/5 hover:bg-white/15 text-[#a89f9e] hover:text-white transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          {/* Modal Header */}
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#ff5540] to-[#feba39] p-[1px] mx-auto shadow-lg shadow-[#ff5540]/30">
-              <div className="w-full h-full bg-[#141316] rounded-[15px] flex items-center justify-center">
-                <KeyRound className="w-7 h-7 text-[#feba39]" />
-              </div>
-            </div>
-
-            <h3 className="font-syne font-black text-2xl text-white">
-              Panel de Control Privado
+      <div className="relative z-10 w-full max-w-md bg-[#292626] border border-[#F5F1EB]/20 p-6 sm:p-8 space-y-6">
+        <div className="flex items-start justify-between gap-4 border-b border-[#F5F1EB]/15 pb-4">
+          <div className="space-y-1">
+            <span className="text-[11px] uppercase tracking-[0.1em] text-[#ED8738] font-medium block">
+              Acceso restringido
+            </span>
+            <h3 className="font-display font-semibold text-xl text-[#F5F1EB]">
+              Panel de administración
             </h3>
-
-            <p className="text-xs text-[#a89f9e]">
-              Inicia sesión con tus credenciales de propietario para editar proyectos en tiempo real.
-            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsLoginModalOpen(false)}
+            className="w-9 h-9 border border-[#F5F1EB]/20 text-[#F5F1EB]/75 hover:border-[#ED8738] hover:text-[#F5F1EB] flex items-center justify-center cursor-pointer"
+            aria-label="Cerrar"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-          {errorMsg && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{errorMsg}</span>
+        {errorMsg && (
+          <div className="p-3.5 bg-[#C62F38]/20 border border-[#C62F38] text-[#F5F1EB] text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-[#C62F38] shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {success ? (
+          <div className="py-8 text-center space-y-3">
+            <CheckCircle2 className="w-10 h-10 text-[#ED8738] mx-auto" />
+            <p className="font-medium text-[#F5F1EB] text-sm">Sesión validada. Abriendo panel...</p>
+          </div>
+        ) : (
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="admin-user" className="text-xs uppercase tracking-[0.08em] text-[#F5F1EB]/70 block">
+                Usuario
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-user"
+                  type="text"
+                  required
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Usuario"
+                  className="w-full pl-10 pr-4 py-3 bg-[#121010] border border-[#F5F1EB]/20 text-[#F5F1EB] placeholder-[#F5F1EB]/30 text-base sm:text-sm focus:border-[#ED8738]"
+                />
+                <Shield className="w-4 h-4 text-[#F5F1EB]/45 absolute left-3.5 top-3.5" />
+              </div>
             </div>
-          )}
 
-          {success ? (
-            <div className="py-8 text-center space-y-3">
-              <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto animate-bounce" />
-              <p className="font-bold text-white text-sm">¡Acceso Concedido! Abriendo Dashboard...</p>
+            <div className="space-y-1.5">
+              <label htmlFor="admin-pass" className="text-xs uppercase tracking-[0.08em] text-[#F5F1EB]/70 block">
+                Contraseña
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-pass"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-10 pr-10 py-3 bg-[#121010] border border-[#F5F1EB]/20 text-[#F5F1EB] placeholder-[#F5F1EB]/30 text-base sm:text-sm focus:border-[#ED8738]"
+                />
+                <Lock className="w-4 h-4 text-[#F5F1EB]/45 absolute left-3.5 top-3.5" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-3 text-[#F5F1EB]/55 hover:text-[#F5F1EB] cursor-pointer"
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
-          ) : (
-            <form onSubmit={handleLogin} className="space-y-4">
-              
-              {/* Username Input */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono text-[#a89f9e] uppercase block">
-                  Usuario Administrador
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Usuario"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/60 border border-white/10 text-white placeholder-white/20 text-sm focus:outline-none focus:border-[#feba39] transition-colors"
-                  />
-                  <Shield className="w-4 h-4 text-[#a89f9e] absolute left-3.5 top-3.5" />
-                </div>
-              </div>
 
-              {/* Password Input */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-mono text-[#a89f9e] uppercase block">
-                  Contraseña Privada
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-3 rounded-xl bg-black/60 border border-white/10 text-white placeholder-white/20 text-sm focus:outline-none focus:border-[#feba39] transition-colors"
-                  />
-                  <Lock className="w-4 h-4 text-[#a89f9e] absolute left-3.5 top-3.5" />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3.5 text-[#a89f9e] hover:text-white transition-colors cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Security Hint Info */}
-              <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[11px] text-[#a89f9e] flex items-center justify-between">
-                <span>Autenticación en Cloudflare</span>
-                <span className="text-[#feba39] font-mono">Validación Segura</span>
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#ff5540] to-[#feba39] text-[#2c1800] font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#ff5540]/20 hover:scale-[1.02] active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-60"
-              >
-                {isSubmitting ? 'Verificando...' : 'Ingresar al Dashboard'}
-              </button>
-
-            </form>
-          )}
-
-        </motion.div>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-3.5 bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {isSubmitting ? 'Verificando...' : 'Ingresar'}
+            </button>
+          </form>
+        )}
       </div>
-    </AnimatePresence>
+    </div>
   );
 };

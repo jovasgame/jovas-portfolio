@@ -107,18 +107,11 @@ const sanitizeBrandAssets = (assets?: Partial<BrandAssets> | null): BrandAssets 
   let logo = assets.logoUrl ? assets.logoUrl.trim() : '';
   let metallic = assets.metallicIconUrl ? assets.metallicIconUrl.trim() : '';
 
-  if (!logo) {
-    logo = metallic || initialBrandAssets.logoUrl || initialBrandAssets.metallicIconUrl || '';
+  if (!logo || logo.includes('lh3.googleusercontent.com/aida-public') || logo.includes('/images/extracted-06.jpg')) {
+    logo = initialBrandAssets.logoUrl || '/brand/logo-horizontal-dark.png';
   }
-  if (!metallic) {
-    metallic = logo || initialBrandAssets.metallicIconUrl || initialBrandAssets.logoUrl || '';
-  }
-
-  if (metallic.includes('lh3.googleusercontent.com/aida-public')) {
-    metallic = initialBrandAssets.metallicIconUrl || '';
-  }
-  if (logo.includes('lh3.googleusercontent.com/aida-public')) {
-    logo = initialBrandAssets.logoUrl || metallic;
+  if (!metallic || metallic.includes('lh3.googleusercontent.com/aida-public') || metallic.includes('/images/extracted-07.jpg')) {
+    metallic = initialBrandAssets.metallicIconUrl || '/brand/logo-vertical-color.png';
   }
 
   return {
@@ -332,9 +325,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (idbMessages && Array.isArray(idbMessages)) setMessages(idbMessages);
       if (idbStats) setStats(idbStats);
 
-      // 2. Fetch from Cloudflare D1 API (with legacy KV fallback server-side)
+      // 2. Fetch from Cloudflare D1 API (lite=1 reescribe base64 pesados a /api/media cacheado en Edge: 3.7 MB -> ~18 KB)
       try {
-        const res = await fetch('/api/portfolio');
+        const res = await fetch('/api/portfolio?lite=1');
         if (!res.ok) {
           if (isMounted) setCloudSyncStatus('error');
           return;

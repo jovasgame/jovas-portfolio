@@ -19,39 +19,39 @@ interface Env {
 }
 
 const COUNTRY_NAMES: Record<string, { name: string; flag: string }> = {
-  SV: { name: 'El Salvador', flag: '🇸🇻' },
-  US: { name: 'Estados Unidos', flag: '🇺🇸' },
-  MX: { name: 'México', flag: '🇲🇽' },
-  ES: { name: 'España', flag: '🇪🇸' },
-  GT: { name: 'Guatemala', flag: '🇬🇹' },
-  HN: { name: 'Honduras', flag: '🇭🇳' },
-  CR: { name: 'Costa Rica', flag: '🇨🇷' },
-  NI: { name: 'Nicaragua', flag: '🇳🇮' },
-  PA: { name: 'Panamá', flag: '🇵🇦' },
-  CO: { name: 'Colombia', flag: '🇨🇴' },
-  AR: { name: 'Argentina', flag: '🇦🇷' },
-  CL: { name: 'Chile', flag: '🇨🇱' },
-  PE: { name: 'Perú', flag: '🇵🇪' },
-  EC: { name: 'Ecuador', flag: '🇪🇨' },
-  DO: { name: 'Rep. Dominicana', flag: '🇩🇴' },
-  PR: { name: 'Puerto Rico', flag: '🇵🇷' },
-  DE: { name: 'Alemania', flag: '🇩🇪' },
-  FR: { name: 'Francia', flag: '🇫🇷' },
-  GB: { name: 'Reino Unido', flag: '🇬🇧' },
-  CA: { name: 'Canadá', flag: '🇨🇦' },
-  BR: { name: 'Brasil', flag: '🇧🇷' },
-  VE: { name: 'Venezuela', flag: '🇻🇪' },
-  UY: { name: 'Uruguay', flag: '🇺🇾' },
-  PY: { name: 'Paraguay', flag: '🇵🇾' },
-  BO: { name: 'Bolivia', flag: '🇧🇴' },
-  IT: { name: 'Italia', flag: '🇮🇹' },
-  PT: { name: 'Portugal', flag: '🇵🇹' },
-  JP: { name: 'Japón', flag: '🇯🇵' }
+  SV: { name: 'El Salvador', flag: 'SV' },
+  US: { name: 'Estados Unidos', flag: 'US' },
+  MX: { name: 'México', flag: 'MX' },
+  ES: { name: 'España', flag: 'ES' },
+  GT: { name: 'Guatemala', flag: 'GT' },
+  HN: { name: 'Honduras', flag: 'HN' },
+  CR: { name: 'Costa Rica', flag: 'CR' },
+  NI: { name: 'Nicaragua', flag: 'NI' },
+  PA: { name: 'Panamá', flag: 'PA' },
+  CO: { name: 'Colombia', flag: 'CO' },
+  AR: { name: 'Argentina', flag: 'AR' },
+  CL: { name: 'Chile', flag: 'CL' },
+  PE: { name: 'Perú', flag: 'PE' },
+  EC: { name: 'Ecuador', flag: 'EC' },
+  DO: { name: 'Rep. Dominicana', flag: 'DO' },
+  PR: { name: 'Puerto Rico', flag: 'PR' },
+  DE: { name: 'Alemania', flag: 'DE' },
+  FR: { name: 'Francia', flag: 'FR' },
+  GB: { name: 'Reino Unido', flag: 'GB' },
+  CA: { name: 'Canadá', flag: 'CA' },
+  BR: { name: 'Brasil', flag: 'BR' },
+  VE: { name: 'Venezuela', flag: 'VE' },
+  UY: { name: 'Uruguay', flag: 'UY' },
+  PY: { name: 'Paraguay', flag: 'PY' },
+  BO: { name: 'Bolivia', flag: 'BO' },
+  IT: { name: 'Italia', flag: 'IT' },
+  PT: { name: 'Portugal', flag: 'PT' },
+  JP: { name: 'Japón', flag: 'JP' }
 };
 
 const countryCodeToFlag = (code: string): string => {
-  if (!/^[A-Z]{2}$/.test(code)) return '🌍';
-  return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 - 65 + c.charCodeAt(0)));
+  if (!/^[A-Z]{2}$/.test(code)) return 'GL';
+  return code;
 };
 
 const corsHeaders = {

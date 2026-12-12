@@ -1,216 +1,249 @@
 import React, { useState } from 'react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { motion } from 'motion/react';
-import { Mail, MessageSquare, Phone, QrCode, Sparkles, ExternalLink, Check, Copy, ArrowRight, Flame } from 'lucide-react';
-import { MagicBentoCard } from './MagicBento';
 import { trackContactClick } from '../utils/analyticsTracker';
 
-interface ContactSectionProps {
-  onOpenContactPage?: () => void;
-}
+export const ContactSection: React.FC = () => {
+  const { profile, addContactMessage } = usePortfolio();
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenContactPage }) => {
-  const { profile } = usePortfolio();
-  const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
+  // Formulario estricto de 3 campos (Regla #9)
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot anti-spam oculto
+  const [isSending, setIsSending] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [copied, setCopied] = useState(false);
 
-  const primaryEmail = profile.email || "jose.vasquez942122@gmail.com";
-  const whatsappNumber = "+503 7255 4916";
-  const whatsappLink = "https://wa.me/50372554916";
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(whatsappLink)}&color=ffffff&bgcolor=141316`;
+  const primaryEmail = profile.email || 'jose.vasquez942122@gmail.com';
+  const whatsappDisplay = '+503 7255 4916';
+  const whatsappUrl = 'https://wa.me/50372554916';
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedEmail(text);
-    setTimeout(() => setCopiedEmail(null), 3000);
+  const handleCopyEmail = () => {
+    try {
+      navigator.clipboard.writeText(primaryEmail);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {}
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim() || !message.trim() || isSending) return;
+
+    setErrorMsg('');
+    setIsSending(true);
+    const res = await addContactMessage({
+      name: name.trim(),
+      email: email.trim(),
+      projectType: 'Consulta B2B',
+      budget: 'Por definir',
+      message: message.trim(),
+      website
+    });
+    setIsSending(false);
+
+    if (res.ok) {
+      setSubmitted(true);
+      setName('');
+      setEmail('');
+      setMessage('');
+    } else {
+      setErrorMsg(
+        res.error || 'No se pudo enviar la solicitud. Puedes escribir directamente por correo o WhatsApp.'
+      );
+    }
   };
 
   return (
-    <section id="contacto" className="py-24 relative bg-[#0a090c]/35 backdrop-blur-md overflow-hidden w-full max-w-full">
-      {/* Background Accent Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] max-w-full h-[400px] bg-gradient-to-r from-[#ff5540]/10 via-[#feba39]/10 to-transparent blur-[150px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#ff5540]/10 border border-[#ff5540]/30 text-[#feba39] text-xs font-mono font-bold tracking-widest uppercase">
-            <MessageSquare className="w-3.5 h-3.5 text-[#ff5540]" />
-            Canales Directos de Comunicación
-          </div>
-
-          <h2 className="font-syne font-black text-3xl sm:text-5xl text-white uppercase tracking-tight">
-            ¿TIENES UNA IDEA EN MENTE? <span className="bg-gradient-to-r from-[#ff5540] to-[#feba39] bg-clip-text text-transparent">CONÉCTATE CON JOVAS</span>
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#a89f9e] leading-relaxed max-w-xl mx-auto">
-            Escanea el código QR de WhatsApp para hablar directamente o utiliza nuestros correos y formulario oficial.
-          </p>
-        </div>
-
-        {/* TWO CARDS GRID CONTAINER */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-          
-          {/* CUADRO 1: WHATSAPP QR BOX */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex"
-          >
-            <MagicBentoCard
-              glowColor="37, 211, 102"
-              enableBorderGlow={true}
-              enableStars={true}
-              enableTilt={true}
-              enableMagnetism={true}
-              clickEffect={true}
-              className="p-8 sm:p-10 w-full flex flex-col justify-between items-center text-center space-y-6"
-              style={{ backgroundColor: "rgba(20, 18, 24, 0.45)" }}
-            >
-              <div className="space-y-3 w-full">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#25D366]/15 border border-[#25D366]/30 text-[#25D366] text-xs font-mono font-bold uppercase">
-                  <Phone className="w-3.5 h-3.5" />
-                  WhatsApp Instantáneo
-                </div>
-                <h3 className="font-syne font-black text-2xl sm:text-3xl text-white">
-                  WHATSAPP DIRECTO
-                </h3>
-                <p className="text-xs text-[#a89f9e] max-w-xs mx-auto">
-                  Escanea con la cámara de tu teléfono para iniciar un chat directo:
-                </p>
+    <section
+      id="contacto"
+      className="bg-[#292626] text-[#F5F1EB] border-t border-[#F5F1EB]/15 py-16 sm:py-24"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Columna izquierda: información directa sin saturación */}
+          <div className="lg:col-span-5 space-y-8">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.1em] text-[#ED8738] tabular">
+                <span className="inline-block w-1.5 h-1.5 bg-[#ED8738]" aria-hidden="true" />
+                <span>04 / Contacto</span>
               </div>
 
-              {/* QR Code Container with Glowing Frame */}
-              <div className="relative p-4 rounded-3xl bg-[#141316] border border-[#25D366]/30 shadow-[0_0_30px_rgba(37,211,102,0.15)] group hover:scale-105 transition-transform duration-300">
-                <img
-                  src={qrCodeUrl}
-                  alt="WhatsApp QR Code +503 7255 4916"
-                  className="w-48 h-48 sm:w-56 sm:h-56 object-contain rounded-2xl filter brightness-110"
-                />
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-tr from-[#25D366]/10 to-transparent pointer-events-none" />
-              </div>
+              <h2 className="font-display font-semibold text-[clamp(1.75rem,3.6vw,3rem)] leading-[1.08] text-[#F5F1EB]">
+                Consulta de proyecto
+              </h2>
 
-              {/* Phone Number Display & Action Button */}
-              <div className="w-full space-y-3 pt-2">
-                <div className="font-mono text-base font-bold text-white tracking-widest">
-                  {whatsappNumber}
+              <p className="text-sm sm:text-base text-[#F5F1EB]/75 leading-relaxed">
+                Comparte alcance, formato y fecha objetivo. Respuesta directa en menos de 24 horas hábiles.
+              </p>
+            </div>
+
+            <div className="border-t border-[#F5F1EB]/15 divide-y divide-[#F5F1EB]/15 text-sm">
+              <div className="py-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-xs text-[#F5F1EB]/55 block mb-0.5">Correo directo</span>
+                  <a
+                    href={`mailto:${primaryEmail}`}
+                    onClick={() => trackContactClick()}
+                    className="font-medium text-[#F5F1EB] hover:text-[#ED8738] truncate block transition-colors"
+                  >
+                    {primaryEmail}
+                  </a>
                 </div>
-
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackContactClick()}
-                  className="w-full py-4 px-6 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-[#083015] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#25D366]/20 transition-all cursor-pointer"
-                >
-                  <Phone className="w-4 h-4" />
-                  <span>Abrir Chat de WhatsApp</span>
-                  <ExternalLink className="w-3.5 h-3.5 ml-1" />
-                </a>
-              </div>
-            </MagicBentoCard>
-          </motion.div>
-
-          {/* CUADRO 2: EMAIL ICONS & DIRECT MESSAGE FORM BUTTON */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex"
-          >
-            <MagicBentoCard
-              glowColor="254, 186, 57"
-              enableBorderGlow={true}
-              enableStars={true}
-              enableTilt={true}
-              enableMagnetism={true}
-              clickEffect={true}
-              className="p-8 sm:p-10 w-full flex flex-col justify-between space-y-6"
-              style={{ backgroundColor: "rgba(20, 18, 24, 0.45)" }}
-            >
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#feba39]/15 border border-[#feba39]/30 text-[#feba39] text-xs font-mono font-bold uppercase">
-                  <Mail className="w-3.5 h-3.5" />
-                  Canales de Mensajería
-                </div>
-                <h3 className="font-syne font-black text-2xl sm:text-3xl text-white">
-                  CORREO Y FORMULARIO
-                </h3>
-                <p className="text-xs text-[#a89f9e]">
-                  Elige el método de contacto de tu preferencia:
-                </p>
-              </div>
-
-              {/* 2 Email Buttons & 1 Direct Message Button */}
-              <div className="space-y-4 w-full my-auto">
-                
-                {/* Email Icon Button 1 */}
-                <div className="p-4 rounded-2xl bg-[#1a181e] border border-white/10 hover:border-[#ff5540]/40 transition-colors flex items-center justify-between gap-3 group">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#ff5540]/20 text-[#ff5540] flex items-center justify-center shrink-0">
-                      <Mail className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-mono text-[#a89f9e] uppercase block">Correo Principal</span>
-                      <span className="text-xs sm:text-sm font-bold text-white truncate block">{primaryEmail}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      onClick={() => copyToClipboard(primaryEmail)}
-                      className="p-2 rounded-lg bg-white/5 hover:bg-white/15 text-[#a89f9e] hover:text-white transition-colors cursor-pointer text-xs flex items-center gap-1 font-mono"
-                      title="Copiar Correo"
-                    >
-                      {copiedEmail === primaryEmail ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    </button>
-                    <a
-                      href={`mailto:${primaryEmail}`}
-                      className="px-3 py-1.5 rounded-lg bg-[#ff5540]/20 hover:bg-[#ff5540] text-[#ff7563] hover:text-[#2c1800] text-xs font-bold transition-all"
-                    >
-                      Escribir
-                    </a>
-                  </div>
-                </div>
-
-                {/* Direct Message Icon Button 3 */}
-                <div 
-                  onClick={onOpenContactPage}
-                  className="p-4 rounded-2xl bg-gradient-to-r from-[#ff5540]/10 to-[#feba39]/10 border border-[#feba39]/30 flex items-center justify-between gap-3 cursor-pointer hover:border-[#ff5540]/60 transition-colors group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ff5540] to-[#feba39] text-[#2c1800] flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
-                      <MessageSquare className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[10px] font-mono text-[#feba39] uppercase block font-bold">Mensaje Directo al Sistema</span>
-                      <span className="text-xs text-[#e7e1e5] group-hover:text-white transition-colors">Formulario de Consulta Oficial</span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-bold text-[#feba39] group-hover:translate-x-1 transition-transform">&rarr;</span>
-                </div>
-
-              </div>
-
-              {/* Main Button to Open Centered Contact Page */}
-              <div className="pt-2">
                 <button
-                  onClick={onOpenContactPage}
-                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#ff5540] to-[#feba39] text-[#2c1800] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-[#ff5540]/25 hover:scale-[1.02] active:scale-[0.98] transition-transform cursor-pointer"
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#F5F1EB]/20 hover:border-[#ED8738] text-xs text-[#F5F1EB]/80 hover:text-[#F5F1EB] shrink-0 cursor-pointer transition-colors"
+                  aria-label="Copiar correo electrónico"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Contáctame y Deja Tu Mensaje (Formulario)</span>
-                  <ArrowRight className="w-4 h-4 ml-1" />
+                  {copied ? <Check className="w-3.5 h-3.5 text-[#ED8738]" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? 'Copiado' : 'Copiar'}</span>
                 </button>
               </div>
 
-            </MagicBentoCard>
-          </motion.div>
+              <div className="py-4 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs text-[#F5F1EB]/55 block mb-0.5">WhatsApp</span>
+                  <span className="font-medium text-[#F5F1EB] tabular">{whatsappDisplay}</span>
+                </div>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackContactClick()}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#F5F1EB]/80 hover:text-[#ED8738] border-b border-[#F5F1EB]/30 hover:border-[#ED8738] pb-0.5 transition-colors"
+                >
+                  <span>Abrir chat</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </div>
 
+          {/* Columna derecha: Formulario sobrio de EXACTAMENTE 3 campos */}
+          <div className="lg:col-span-7">
+            {submitted ? (
+              <div className="border border-[#F5F1EB]/20 bg-[#121010] p-8 space-y-5">
+                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.1em] text-[#ED8738]">
+                  <Check className="w-4 h-4" />
+                  <span>Solicitud recibida</span>
+                </div>
+                <h3 className="font-display font-semibold text-2xl text-[#F5F1EB]">
+                  Mensaje registrado correctamente.
+                </h3>
+                <p className="text-sm text-[#F5F1EB]/75 leading-relaxed">
+                  Responderé a tu correo en menos de 24 horas hábiles con disponibilidad y propuesta de trabajo.
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-5">
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="text-sm font-medium text-[#F5F1EB] border-b border-[#F5F1EB]/35 hover:border-[#ED8738] hover:text-[#ED8738] pb-0.5 cursor-pointer transition-colors"
+                  >
+                    Enviar otra consulta
+                  </button>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm text-[#F5F1EB]/75 hover:text-[#ED8738] transition-colors"
+                  >
+                    <span>Continuar por WhatsApp</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                {/* Honeypot anti-spam oculto (no cuenta como campo visible) */}
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    className="border border-[#C62F38] bg-[#C62F38]/20 px-4 py-3 text-sm text-[#F5F1EB]"
+                  >
+                    {errorMsg}
+                  </div>
+                )}
+
+                {/* Campo 1 */}
+                <div className="space-y-2">
+                  <label htmlFor="contact-name" className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F5F1EB]/75">
+                    Nombre y empresa
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ej. Laura Méndez — Estudio Norte"
+                    className="w-full bg-[#121010] border border-[#F5F1EB]/20 focus:border-[#ED8738] px-4 py-3.5 text-base sm:text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 transition-colors"
+                  />
+                </div>
+
+                {/* Campo 2 */}
+                <div className="space-y-2">
+                  <label htmlFor="contact-email" className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F5F1EB]/75">
+                    Correo electrónico
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nombre@empresa.com"
+                    className="w-full bg-[#121010] border border-[#F5F1EB]/20 focus:border-[#ED8738] px-4 py-3.5 text-base sm:text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 transition-colors"
+                  />
+                </div>
+
+                {/* Campo 3 */}
+                <div className="space-y-2">
+                  <label htmlFor="contact-message" className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F5F1EB]/75">
+                    Detalles del proyecto
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    required
+                    rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Tipo de pieza (spot, logo 3D, modelo PBR), formato y fecha estimada de entrega."
+                    className="w-full bg-[#121010] border border-[#F5F1EB]/20 focus:border-[#ED8738] px-4 py-3.5 text-base sm:text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 resize-y transition-colors"
+                  />
+                </div>
+
+                {/* Único botón principal en toda la página */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+                  <button
+                    type="submit"
+                    disabled={isSending}
+                    className="w-full sm:w-auto inline-flex items-center justify-center bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-7 py-3.5 transition-colors duration-150 cursor-pointer disabled:opacity-60"
+                  >
+                    {isSending ? 'Enviando...' : 'Cotizar proyecto'}
+                  </button>
+
+                  <span className="text-xs text-[#F5F1EB]/55">
+                    Respuesta directa en menos de 24 horas hábiles.
+                  </span>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
-
       </div>
     </section>
   );

@@ -570,60 +570,59 @@ export const initialProjects: Project[] = [
 
 export const initialProfile: UserProfile = {
   "name": "José Luis Vásquez",
-  "title": "Diseñador de Movimiento y Artista 3D",
-  "tagline": "Encendiendo el movimiento a través del diseño técnico y el fuego creativo.",
+  "title": "Motion Designer & Artista 3D",
+  "tagline": "Animación 3D y motion design para marcas y agencias.",
   "bioParagraphs": [
-    "Mi nombre es José Luis Vásquez, y no solo diseño, sino que soluciono problemas con creatividad y propósito. Soy un diseñador impulsado por una sed insaciable de aprender y una curiosidad que me lleva a dominar mi oficio cada día más.",
-    "Veo cada proyecto como una oportunidad para crecer, y cada desafío no es un obstáculo, sino un escalón hacia algo más grande. Para mí, los errores son maestros que me permiten levantarme con una visión más clara y un conjunto de habilidades más pulido.",
-    "Más que crear imágenes, mi meta es evolucionar con cada trabajo que hago. Busco ser un profesional completo, alguien que se transforma y aprende con cada trazo, cada idea y cada desafío."
+    "Soy José Luis Vásquez, motion designer y artista 3D detrás de JOVAS. Durante los últimos diez años he producido animación publicitaria, identidades en movimiento y modelado 3D para marcas comerciales y agencias, integrando dirección visual y ejecución técnica en un solo proceso.",
+    "Trabajo de forma directa con equipos de marketing y producción —desde el styleframe inicial hasta el render final en 4K o activos PBR— para entregar piezas claras, consistentes y puntuales."
   ],
-  "experienceYears": "10 Años",
-  "projectsCompletedCount": "120+",
+  "experienceYears": "10 años",
+  "projectsCompletedCount": "+120",
   "email": "jose.vasquez942122@gmail.com",
   "avatarUrl": "/images/extracted-05.jpg",
   "socialLinks": {
-    "instagram": "https://instagram.com",
-    "artstation": "https://artstation.com",
-    "linkedin": "https://linkedin.com",
-    "behance": "https://behance.net",
-    "vimeo": "https://vimeo.com"
+    "instagram": "https://www.instagram.com/jovas_motiondisingner",
+    "artstation": "https://www.behance.net/josluisvasquez",
+    "linkedin": "https://www.linkedin.com/in/jose-vasquez-217835179/",
+    "behance": "https://www.behance.net/josluisvasquez",
+    "vimeo": "https://www.youtube.com/@jovasyt164"
   },
   "customSocialLinks": [
     {
       "id": "1",
       "name": "Instagram",
-      "url": "https://instagram.com",
+      "url": "https://www.instagram.com/jovas_motiondisingner",
       "icon": "instagram"
     },
     {
       "id": "2",
-      "name": "ArtStation",
-      "url": "https://artstation.com",
-      "icon": "artstation"
+      "name": "YouTube",
+      "url": "https://www.youtube.com/@jovasyt164",
+      "icon": "youtube"
     },
     {
       "id": "3",
-      "name": "Vimeo",
-      "url": "https://vimeo.com",
-      "icon": "vimeo"
+      "name": "Behance",
+      "url": "https://www.behance.net/josluisvasquez",
+      "icon": "globe"
     },
     {
       "id": "4",
       "name": "LinkedIn",
-      "url": "https://linkedin.com",
+      "url": "https://www.linkedin.com/in/jose-vasquez-217835179/",
       "icon": "linkedin"
     }
   ]
 };
 
 export const initialBrandAssets: BrandAssets = {
-  "logoUrl": "/images/extracted-06.jpg",
+  "logoUrl": "/brand/logo-horizontal-dark.png",
   "brandText": "JOVAS",
-  "brandSubtext": "Motion Design",
-  "heroText": "ENCENDIENDO EL MOVIMIENTO A TRAVÉS DEL DISEÑO",
-  "heroSubtext": "JOVAS Diseñador de Movimiento. Creando experiencias digitales viscerales donde la energía del fuego creativo se encuentra con la precisión del movimiento técnico.",
+  "brandSubtext": "Motion Designer",
+  "heroText": "Animación 3D y motion design para marcas y agencias.",
+  "heroSubtext": "Producción de spots publicitarios, identidades animadas y modelos 3D PBR por José Luis Vásquez. Diez años de ejecución directa desde El Salvador.",
   "heroBgUrl": "",
-  "metallicIconUrl": "/images/extracted-07.jpg"
+  "metallicIconUrl": "/brand/logo-vertical-color.png"
 };
 
 export const initialMessages: ContactMessage[] = [];
