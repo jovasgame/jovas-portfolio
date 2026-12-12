@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight, Check, Copy, MapPin } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { SocialLinkItem } from '../types';
+import { CATEGORY_DEFINITIONS, navigateTo } from '../utils/router';
 import { MonumentalWordmark } from './MonumentalWordmark';
 
 interface FooterProps {
@@ -134,28 +135,34 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
             </div>
           </div>
 
-          {/* Navegación */}
+          {/* Navegación SPA */}
           <div className="md:col-span-2 space-y-3 text-sm">
             <span className="text-xs text-[#F5F1EB]/45 block">Secciones</span>
             <ul className="space-y-2.5 text-[#F5F1EB]/80">
-              <li><a href="#proyectos" className="hover:text-[#ED8738] transition-colors">Proyectos</a></li>
-              <li><a href="#servicios" className="hover:text-[#ED8738] transition-colors">Servicios</a></li>
-              <li><a href="#proceso" className="hover:text-[#ED8738] transition-colors">Proceso</a></li>
-              <li><a href="#perfil" className="hover:text-[#ED8738] transition-colors">Perfil</a></li>
-              <li><a href="#faq" className="hover:text-[#ED8738] transition-colors">FAQ</a></li>
-              <li><a href="#contacto" className="hover:text-[#ED8738] transition-colors">Contacto</a></li>
+              <li><button type="button" onClick={() => navigateTo('/')} className="hover:text-[#ED8738] transition-colors cursor-pointer">Inicio</button></li>
+              <li><button type="button" onClick={() => navigateTo('/trabajos')} className="hover:text-[#ED8738] transition-colors cursor-pointer">Trabajos</button></li>
+              <li><button type="button" onClick={() => navigateTo('/', 'servicios')} className="hover:text-[#ED8738] transition-colors cursor-pointer">Servicios</button></li>
+              <li><button type="button" onClick={() => navigateTo('/', 'proceso')} className="hover:text-[#ED8738] transition-colors cursor-pointer">Proceso</button></li>
+              <li><button type="button" onClick={() => navigateTo('/', 'perfil')} className="hover:text-[#ED8738] transition-colors cursor-pointer">Perfil</button></li>
+              <li><button type="button" onClick={() => navigateTo('/', 'contacto')} className="hover:text-[#ED8738] transition-colors cursor-pointer">Contacto</button></li>
             </ul>
           </div>
 
-          {/* Especialidades */}
+          {/* Categorías con página independiente */}
           <div className="md:col-span-3 space-y-3 text-sm">
-            <span className="text-xs text-[#F5F1EB]/45 block">Especialidades</span>
+            <span className="text-xs text-[#F5F1EB]/45 block">Categorías</span>
             <ul className="space-y-2.5 text-[#F5F1EB]/80">
-              <li>Motion Graphics y Spots</li>
-              <li>Animación 3D Comercial</li>
-              <li>Identidad y Logos 3D</li>
-              <li>Modelado 3D PBR</li>
-              <li>Arte Conceptual y Styleframes</li>
+              {CATEGORY_DEFINITIONS.map((cat) => (
+                <li key={cat.slug}>
+                  <button
+                    type="button"
+                    onClick={() => navigateTo(`/categoria/${cat.slug}`)}
+                    className="hover:text-[#ED8738] transition-colors cursor-pointer text-left"
+                  >
+                    {cat.title}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
 

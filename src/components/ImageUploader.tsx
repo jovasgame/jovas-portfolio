@@ -277,7 +277,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
  }
  }}
  placeholder="Pega enlace de Google Drive, YouTube, Vimeo o URL directa (.mp4 / .jpg)"
- className="w-full pl-9 pr-4 py-2.5 rounded-none bg-black/80 border border-[#ED8738]/40 text-xs text-white placeholder-white/40 font-mono focus:outline-none focus:border-[#ED8738] shadow-inner"
+ className="w-full pl-9 pr-4 py-2.5 rounded-none bg-black/80 border border-[#ED8738]/40 text-xs text-white placeholder-white/40 font-mono focus:outline-none focus:border-[#ED8738]"
  />
  <LinkIcon className="w-4 h-4 text-[#ED8738] absolute left-3 top-3" />
  </div>

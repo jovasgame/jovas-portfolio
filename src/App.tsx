@@ -7,7 +7,11 @@ import { ServicesProcessSection } from './components/ServicesProcessSection';
 import { FaqContactSection } from './components/FaqContactSection';
 import { Footer } from './components/Footer';
 import { ProjectModal } from './components/ProjectModal';
+import { WorksArchivePage } from './pages/WorksArchivePage';
+import { CategoryPage } from './pages/CategoryPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { trackPageView, initGlobalClickTracker } from './utils/analyticsTracker';
+import { useRouter } from './utils/router';
 
 const AdminDashboard = React.lazy(() =>
   import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
@@ -19,6 +23,7 @@ const AdminLoginModal = React.lazy(() =>
 const MainPortfolioContent: React.FC = () => {
   const { isAdminLoggedIn, isLoginModalOpen, setIsLoginModalOpen, logoutAdmin } = usePortfolio();
   const [showDashboard, setShowDashboard] = useState(false);
+  const { route } = useRouter();
 
   const openSecretAdmin = useCallback(() => {
     if (isAdminLoggedIn) {
@@ -79,15 +84,32 @@ const MainPortfolioContent: React.FC = () => {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-[#292626] text-[#F5F1EB] selection:bg-[#ED8738] selection:text-[#121010] overflow-x-hidden w-full max-w-full">
-      <Navbar />
+  const routeKey =
+    route.view === 'category'
+      ? `cat-${route.slug}`
+      : route.view === 'project'
+      ? `proj-${route.id}`
+      : route.view;
 
-      <main className="w-full max-w-full overflow-x-hidden">
-        <HeroSection />
-        <PortfolioSection />
-        <ServicesProcessSection />
-        <FaqContactSection />
+  return (
+    <div className="min-h-screen bg-[#292626] text-[#F5F1EB] selection:bg-[#ED8738] selection:text-[#121010] overflow-x-clip w-full max-w-full">
+      <Navbar currentRoute={route} />
+
+      <main key={routeKey} className="page-transition w-full max-w-full overflow-x-clip">
+        {route.view === 'home' && (
+          <>
+            <HeroSection />
+            <PortfolioSection />
+            <ServicesProcessSection />
+            <FaqContactSection />
+          </>
+        )}
+
+        {route.view === 'works' && <WorksArchivePage />}
+
+        {route.view === 'category' && <CategoryPage slug={route.slug} />}
+
+        {route.view === 'project' && <ProjectDetailPage projectId={route.id} />}
       </main>
 
       <Footer onSecretAdminTrigger={openSecretAdmin} />

@@ -54,7 +54,7 @@ const Loader = ({ placeholderSrc }: { placeholderSrc?: string }) => {
       {placeholderSrc ? (
         <img src={placeholderSrc} width={128} height={128} style={{ filter: 'blur(8px)', borderRadius: 8 }} alt="Cargando" />
       ) : (
-        <div className="px-4 py-2 rounded-xl bg-black/80 border border-[#feba39]/50 text-[#feba39] font-mono text-xs font-bold backdrop-blur-md shadow-2xl whitespace-nowrap">
+        <div className="px-4 py-2 rounded-full bg-[#121010]/90 border border-[#ED8738]/50 text-[#ED8738] text-xs font-medium whitespace-nowrap">
           Cargando Modelo 3D: {Math.round(progress)} %
         </div>
       )}
@@ -491,7 +491,7 @@ export const ModelViewer: React.FC<ModelViewerProps> = ({
       {showScreenshotButton && (
         <button
           onClick={capture}
-          className="absolute top-4 right-4 z-20 px-3.5 py-1.5 rounded-xl bg-black/75 hover:bg-[#ff5540] text-white border border-white/20 hover:border-[#ff5540] text-xs font-mono font-bold backdrop-blur-md transition-all cursor-pointer shadow-xl flex items-center gap-1.5"
+          className="absolute top-4 right-4 z-20 px-3.5 py-1.5 rounded-full bg-[#121010]/90 hover:bg-[#ED8738] text-[#F5F1EB] hover:text-[#121010] border border-[#F5F1EB]/20 hover:border-[#ED8738] text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5"
           title="Guardar render actual como PNG"
         >
           Capturar Render
