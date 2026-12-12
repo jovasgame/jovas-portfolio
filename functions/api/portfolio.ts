@@ -4,11 +4,10 @@
 //  - Una fila por proyecto/foto: crear/editar/borrar toca solo esa fila.
 //  - Consistencia fuerte: sin la ventana de datos viejos (~60s) de KV.
 //  - updated_at por fila: el cliente compara fechas y no pisa ediciones nuevas.
-//  - Sin límite de 25 MB por valor (D1: 10 GB por base).
+//  - ETag basado en updatedAt global: evita re-descargar ~3.7 MB sin cambios (HTTP 304).
 //
 // Escrituras protegidas con SYNC_SECRET (variable de entorno de Pages):
 //  - Si SYNC_SECRET está configurada, POST requiere header `x-sync-key` igual.
-//  - Si NO está configurada, la API opera en modo abierto (compatibilidad).
 
 interface D1PreparedStatement {
   bind(...values: any[]): D1PreparedStatement;
@@ -37,15 +36,27 @@ const corsHeaders = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, x-sync-key'
+  'Access-Control-Allow-Headers': 'Content-Type, x-sync-key, If-None-Match',
+  'Access-Control-Expose-Headers': 'ETag'
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: corsHeaders });
+const json = (body: unknown, status = 200, extraHeaders: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, ...extraHeaders } });
+
+const timingSafeEqual = (a: string, b: string): boolean => {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i];
+  return diff === 0;
+};
 
 const isAuthorized = (env: Env, request: Request): boolean => {
-  if (!env.SYNC_SECRET) return true; // modo abierto: sin secreto configurado
-  return request.headers.get('x-sync-key') === env.SYNC_SECRET;
+  if (!env.SYNC_SECRET) return true; // modo abierto si no hay secreto configurado
+  const provided = request.headers.get('x-sync-key') || '';
+  return provided.length > 0 && timingSafeEqual(provided, env.SYNC_SECRET);
 };
 
 const safeParse = (raw: string | null | undefined) => {
@@ -60,8 +71,8 @@ const safeParse = (raw: string | null | undefined) => {
 export const onRequestOptions = async () => new Response(null, { headers: corsHeaders });
 
 // ---------------------------------------------------------------- GET (lectura pública)
-export const onRequestGet = async (context: { env: Env }) => {
-  const { env } = context;
+export const onRequestGet = async (context: { env: Env; request: Request }) => {
+  const { env, request } = context;
 
   // --- D1 (fuente de verdad principal) ---
   if (env.PORTFOLIO_D1) {
@@ -69,7 +80,7 @@ export const onRequestGet = async (context: { env: Env }) => {
       const db = env.PORTFOLIO_D1;
       const [projRows, photoRows, settingRows] = await db.batch([
         db.prepare('SELECT data, updated_at FROM portfolio_projects'),
-        db.prepare('SELECT data FROM portfolio_photos'),
+        db.prepare('SELECT data, updated_at FROM portfolio_photos'),
         db.prepare('SELECT key, data, updated_at FROM portfolio_settings')
       ]);
 
@@ -85,24 +96,44 @@ export const onRequestGet = async (context: { env: Env }) => {
         settings[row.key] = safeParse(row.data);
       }
 
-      const updatedAt = (projRows.results || []).reduce(
-        (max: string, r: any) => (r.updated_at > max ? r.updated_at : max),
-        ''
-      );
+      // Calcular updatedAt máximo considerando proyectos, fotos y ajustes
+      const allTimestamps = [
+        ...(projRows.results || []).map((r: any) => String(r.updated_at || '')),
+        ...(photoRows.results || []).map((r: any) => String(r.updated_at || '')),
+        ...(settingRows.results || []).map((r: any) => String(r.updated_at || ''))
+      ];
+      const updatedAt = allTimestamps.reduce((max, ts) => (ts > max ? ts : max), '');
 
       const isEmpty = projects.length === 0 && photos.length === 0 && !settings.profile;
 
-      return json({
-        projects: isEmpty ? null : projects,
-        photos: isEmpty ? null : photos,
-        profile: settings.profile || null,
-        brandAssets: settings.brandAssets || null,
-        stats: settings.stats || null,
-        updatedAt: updatedAt || null,
-        bound: true,
-        db: 'd1',
-        status: isEmpty ? 'empty' : 'ok'
-      });
+      const etag = updatedAt ? `W/"d1-${updatedAt}-${projects.length}-${photos.length}"` : '';
+      const ifNoneMatch = request.headers.get('If-None-Match');
+      if (etag && ifNoneMatch && ifNoneMatch === etag) {
+        return new Response(null, {
+          status: 304,
+          headers: {
+            ...corsHeaders,
+            ETag: etag,
+            'Cache-Control': 'no-cache'
+          }
+        });
+      }
+
+      return json(
+        {
+          projects: isEmpty ? null : projects,
+          photos: isEmpty ? null : photos,
+          profile: settings.profile || null,
+          brandAssets: settings.brandAssets || null,
+          stats: settings.stats || null,
+          updatedAt: updatedAt || null,
+          bound: true,
+          db: 'd1',
+          status: isEmpty ? 'empty' : 'ok'
+        },
+        200,
+        etag ? { ETag: etag, 'Cache-Control': 'no-cache' } : { 'Cache-Control': 'no-store' }
+      );
     } catch (e: any) {
       console.error('D1 Read Error:', e);
       return json(
@@ -160,7 +191,8 @@ export const onRequestPost = async (context: { env: Env; request: Request }) => 
   }
 
   const projects = Array.isArray(body?.projects) ? body.projects : [];
-  const photos = Array.isArray(body?.photos) ? body.photos : [];
+  const photosProvided = Array.isArray(body?.photos);
+  const photos = photosProvided ? body.photos : [];
   const now = new Date().toISOString();
 
   // --- D1 ---
@@ -222,7 +254,7 @@ export const onRequestPost = async (context: { env: Env; request: Request }) => 
         stmts.push(db.prepare('DELETE FROM portfolio_projects'));
       }
 
-      // Fotos
+      // Fotos: upsert por id + borrado consistente (incluye borrado si el usuario vacía la galería)
       const photoIds: string[] = [];
       for (const ph of photos) {
         if (!ph || !ph.id) continue;
@@ -240,7 +272,7 @@ export const onRequestPost = async (context: { env: Env; request: Request }) => 
             .prepare(`DELETE FROM portfolio_photos WHERE id NOT IN (${placeholders})`)
             .bind(...photoIds)
         );
-      } else if (body?.force === true) {
+      } else if (body?.force === true || (photosProvided && projectIds.length > 0)) {
         stmts.push(db.prepare('DELETE FROM portfolio_photos'));
       }
 

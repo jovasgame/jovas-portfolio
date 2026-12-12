@@ -16,21 +16,32 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBack }) => {
   const [projectType, setProjectType] = useState('Animación');
   const [budget, setBudget] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot anti-spam
+  const [isSending, setIsSending] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !message) return;
+    if (!name || !email || !message || isSending) return;
 
-    addContactMessage({
-      name,
-      email,
+    setSubmitError('');
+    setIsSending(true);
+    const res = await addContactMessage({
+      name: name.trim(),
+      email: email.trim(),
       projectType,
       budget: budget.trim() || 'No especificado',
-      message
+      message: message.trim(),
+      website
     });
+    setIsSending(false);
 
-    setSubmitted(true);
+    if (res.ok) {
+      setSubmitted(true);
+    } else {
+      setSubmitError(res.error || 'No se pudo enviar el mensaje. Inténtalo de nuevo o usa WhatsApp.');
+    }
   };
 
   const whatsappMessageUrl = `https://wa.me/50372554916?text=${encodeURIComponent(
@@ -136,6 +147,31 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBack }) => {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Honeypot oculto contra bots */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              className="hidden"
+              aria-hidden="true"
+            />
+
+            {submitError && (
+              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex flex-col gap-2">
+                <span>{submitError}</span>
+                <a
+                  href={whatsappMessageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#25D366] font-bold underline"
+                >
+                  Enviar directamente por WhatsApp (+503 7255 4916)
+                </a>
+              </div>
+            )}
             
             {/* Name & Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -217,10 +253,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onBack }) => {
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#ff5540] to-[#feba39] text-[#2c1800] font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-[#ff5540]/25 hover:scale-[1.01] active:scale-[0.99] transition-transform cursor-pointer"
+                disabled={isSending}
+                className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#ff5540] to-[#feba39] text-[#2c1800] font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-xl shadow-[#ff5540]/25 hover:scale-[1.01] active:scale-[0.99] transition-transform cursor-pointer disabled:opacity-60"
               >
                 <Send className="w-4 h-4" />
-                <span>Enviar Consulta a Jovas</span>
+                <span>{isSending ? 'Enviando a Jovas...' : 'Enviar Consulta a Jovas'}</span>
               </button>
             </div>
 

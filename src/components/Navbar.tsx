@@ -146,7 +146,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDashboardTab }) => {
           ) : (
             <button
               onClick={() => setIsLoginModalOpen(true)}
-              title="Acceso Administrador (JovasMotion)"
+              title="Acceso Privado"
+              aria-label="Acceso Privado"
               className="p-2 rounded-full bg-white/5 hover:bg-[#feba39]/20 text-[#a89f9e] hover:text-[#feba39] transition-all border border-white/10 hover:border-[#feba39]/30 cursor-pointer group"
             >
               <Shield className="w-4 h-4 group-hover:rotate-12 transition-transform" />

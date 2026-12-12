@@ -88,7 +88,7 @@ export const Footer: React.FC = () => {
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-[#feba39]/20 text-xs font-mono text-[#a89f9e] hover:text-[#feba39] border border-white/10 hover:border-[#feba39]/40 transition-colors cursor-pointer"
           >
             <Shield className="w-3.5 h-3.5" />
-            {isAdminLoggedIn ? 'Panel de Control Activo' : 'Acceso Dashboard (JovasMotion)'}
+            {isAdminLoggedIn ? 'Panel de Control Activo' : 'Acceso Privado'}
           </button>
 
         </div>

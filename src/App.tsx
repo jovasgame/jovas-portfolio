@@ -6,7 +6,6 @@ import { PortfolioGrid } from './components/PortfolioGrid';
 import { VideoSection } from './components/VideoSection';
 import { WorkflowSection } from './components/WorkflowSection';
 import { CoverflowGallery } from './components/CoverflowGallery';
-import { ModelShowcaseSection } from './components/ModelShowcaseSection';
 import { PhotoGallerySection } from './components/PhotoGallerySection';
 import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
@@ -15,6 +14,9 @@ import { ProjectModal } from './components/ProjectModal';
 import { AdminLoginModal } from './components/AdminLoginModal';
 import Aurora from './components/Aurora';
 
+const ModelShowcaseSection = React.lazy(() =>
+  import('./components/ModelShowcaseSection').then((m) => ({ default: m.ModelShowcaseSection }))
+);
 const AdminDashboard = React.lazy(() =>
   import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
@@ -97,8 +99,20 @@ const MainPortfolioContent: React.FC = () => {
         {/* 4. 3D Coverflow Gallery Previsualizer */}
         <CoverflowGallery />
 
-        {/* 4.5 Visor 3D WebGL Real-Time (ModelViewer) */}
-        <ModelShowcaseSection />
+        {/* 4.5 Visor 3D WebGL Real-Time (ModelViewer - Lazy Loaded) */}
+        <React.Suspense
+          fallback={
+            <section id="visores-3d" className="py-24 bg-[#0a090c]/35 backdrop-blur-md">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div className="min-h-[420px] rounded-3xl bg-[#121017] border border-white/10 flex items-center justify-center text-xs font-mono text-[#feba39]">
+                  Preparando Visor Interactivo 3D...
+                </div>
+              </div>
+            </section>
+          }
+        >
+          <ModelShowcaseSection />
+        </React.Suspense>
 
         {/* 5. Galería de Fotografía */}
         <PhotoGallerySection />

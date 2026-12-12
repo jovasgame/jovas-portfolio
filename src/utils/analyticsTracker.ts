@@ -1,5 +1,6 @@
 // Módulo de Analíticas Reales en Tiempo Real para Jovas Portfolio
-// Rastrea visitas reales, visitantes únicos, clics totales en el sitio, geolocalización por país y rendimiento.
+// Envía telemetría real a Cloudflare D1 (/api/analytics) usando geolocalización nativa de Cloudflare Edge,
+// manteniendo respaldo local para resiliencia offline.
 
 export interface CountryStat {
   name: string;
@@ -26,32 +27,7 @@ export interface AnalyticsData {
 
 const STORAGE_KEY = 'jovas_portfolio_v5_analytics';
 const VISITOR_ID_KEY = 'jovas_visitor_id';
-const COUNTRY_FETCHED_KEY = 'jovas_country_fetched_session';
-
-// Mapeo de códigos ISO de país a nombre en español y banderas emoji
-const COUNTRY_MAP: Record<string, { name: string; flag: string }> = {
-  SV: { name: 'El Salvador', flag: '🇸🇻' },
-  US: { name: 'Estados Unidos', flag: '🇺🇸' },
-  MX: { name: 'México', flag: '🇲🇽' },
-  ES: { name: 'España', flag: '🇪🇸' },
-  GT: { name: 'Guatemala', flag: '🇬🇹' },
-  HN: { name: 'Honduras', flag: '🇭🇳' },
-  CR: { name: 'Costa Rica', flag: '🇨🇷' },
-  NI: { name: 'Nicaragua', flag: '🇳🇮' },
-  PA: { name: 'Panamá', flag: '🇵🇦' },
-  CO: { name: 'Colombia', flag: '🇨🇴' },
-  AR: { name: 'Argentina', flag: '🇦🇷' },
-  CL: { name: 'Chile', flag: '🇨🇱' },
-  PE: { name: 'Perú', flag: '🇵🇪' },
-  EC: { name: 'Ecuador', flag: '🇪🇨' },
-  DO: { name: 'Rep. Dominicana', flag: '🇩🇴' },
-  PR: { name: 'Puerto Rico', flag: '🇵🇷' },
-  DE: { name: 'Alemania', flag: '🇩🇪' },
-  FR: { name: 'Francia', flag: '🇫🇷' },
-  GB: { name: 'Reino Unido', flag: '🇬🇧' },
-  CA: { name: 'Canadá', flag: '🇨🇦' },
-  BR: { name: 'Brasil', flag: '🇧🇷' }
-};
+const SYNC_TOKEN_KEY = 'jovas_portfolio_v5_final_sync_token';
 
 const getInitialAnalytics = (): AnalyticsData => ({
   totalPageViews: 0,
@@ -61,9 +37,7 @@ const getInitialAnalytics = (): AnalyticsData => ({
   totalContactClicks: 0,
   projectViewsMap: {},
   deviceBreakdown: { desktop: 0, mobile: 0, tablet: 0 },
-  countryBreakdown: {
-    SV: { name: 'El Salvador', flag: '🇸🇻', count: 1 }
-  },
+  countryBreakdown: {},
   dailyVisits: {},
   lastUpdated: new Date().toISOString()
 });
@@ -76,7 +50,13 @@ export const getStoredAnalytics = (): AnalyticsData => {
       return {
         ...getInitialAnalytics(),
         ...parsed,
-        countryBreakdown: parsed.countryBreakdown || getInitialAnalytics().countryBreakdown
+        deviceBreakdown: {
+          ...getInitialAnalytics().deviceBreakdown,
+          ...(parsed.deviceBreakdown || {})
+        },
+        countryBreakdown: parsed.countryBreakdown || {},
+        projectViewsMap: parsed.projectViewsMap || {},
+        dailyVisits: parsed.dailyVisits || {}
       };
     }
   } catch (err) {
@@ -93,130 +73,152 @@ export const saveStoredAnalytics = (data: AnalyticsData) => {
   }
 };
 
-// Determina el tipo de dispositivo
 const getDeviceType = (): 'desktop' | 'mobile' | 'tablet' => {
+  if (typeof navigator === 'undefined') return 'desktop';
   const ua = navigator.userAgent.toLowerCase();
   if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
     return 'tablet';
   }
-  if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(ua)) {
+  if (/mobile|android|ip(hone|od)|iemobile|blackberry|kindle|silk-accelerated|(hpw|web)os|opera m(obi|ini)/i.test(ua)) {
     return 'mobile';
   }
   return 'desktop';
 };
 
-// Formatea la fecha de hoy YYYY-MM-DD
-const getTodayKey = (): string => {
-  return new Date().toISOString().split('T')[0];
+const getTodayKey = (): string => new Date().toISOString().split('T')[0];
+
+const sendAnalyticsEvent = (payload: Record<string, unknown>, useBeacon = false) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const body = JSON.stringify(payload);
+    if (useBeacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([body], { type: 'application/json' });
+      navigator.sendBeacon('/api/analytics', blob);
+      return;
+    }
+    fetch('/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true
+    }).catch(() => {});
+  } catch {
+    // Telemetría silenciosa: nunca interrumpir la experiencia del visitante
+  }
 };
 
-// Rastrear Clic Global en Cualquier Parte del Sitio
+// Obtener analíticas reales globales desde Cloudflare D1 (para el AdminDashboard)
+export const fetchCloudAnalytics = async (): Promise<{ data: AnalyticsData; source: 'd1' | 'local' }> => {
+  try {
+    const headers: Record<string, string> = {};
+    try {
+      const token = sessionStorage.getItem(SYNC_TOKEN_KEY);
+      if (token) headers['x-sync-key'] = token;
+    } catch {}
+
+    const res = await fetch('/api/analytics', { headers });
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.success && json?.data) {
+        const merged: AnalyticsData = {
+          ...getInitialAnalytics(),
+          ...json.data,
+          deviceBreakdown: {
+            ...getInitialAnalytics().deviceBreakdown,
+            ...(json.data.deviceBreakdown || {})
+          }
+        };
+        saveStoredAnalytics(merged);
+        return { data: merged, source: 'd1' };
+      }
+    }
+  } catch {
+    // Fallback a almacenamiento local
+  }
+  return { data: getStoredAnalytics(), source: 'local' };
+};
+
+// Rastrear Clic Global con agrupación (batching) para proteger cuotas de D1
+let pendingClicks = 0;
+let clickFlushTimer: ReturnType<typeof setTimeout> | null = null;
+
+const flushPendingClicks = (useBeacon = false) => {
+  if (pendingClicks <= 0) return;
+  const count = pendingClicks;
+  pendingClicks = 0;
+  if (clickFlushTimer) {
+    clearTimeout(clickFlushTimer);
+    clickFlushTimer = null;
+  }
+  sendAnalyticsEvent({ event: 'clicks', count }, useBeacon);
+};
+
 export const trackSiteClick = (): AnalyticsData => {
   const data = getStoredAnalytics();
   data.totalSiteClicks = (data.totalSiteClicks || 0) + 1;
   data.lastUpdated = new Date().toISOString();
   saveStoredAnalytics(data);
+
+  pendingClicks += 1;
+  if (pendingClicks >= 15) {
+    flushPendingClicks(false);
+  } else if (!clickFlushTimer) {
+    clickFlushTimer = setTimeout(() => flushPendingClicks(false), 5000);
+  }
   return data;
 };
 
-// Inicializa el listener global de clics en la ventana
 let isClickTrackerInitialized = false;
 export const initGlobalClickTracker = () => {
   if (isClickTrackerInitialized || typeof window === 'undefined') return;
   isClickTrackerInitialized = true;
 
-  window.addEventListener('click', () => {
-    trackSiteClick();
-  }, { passive: true });
-};
+  window.addEventListener(
+    'click',
+    () => {
+      trackSiteClick();
+    },
+    { passive: true }
+  );
 
-// Obtener y Rastrear País de Origen del Visitante (IP Geolocation)
-export const fetchAndTrackVisitorCountry = async (): Promise<void> => {
-  try {
-    // Si ya se registró el país en esta sesión, no volver a consumir API
-    if (sessionStorage.getItem(COUNTRY_FETCHED_KEY)) return;
-
-    // Intentar obtener ubicación por IP
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3000); // 3s timeout
-
-    const res = await fetch('https://ipapi.co/json/', { signal: controller.signal });
-    clearTimeout(timeoutId);
-
-    if (res.ok) {
-      const geoData = await res.json();
-      const countryCode = (geoData.country_code || 'SV').toUpperCase();
-      const countryName = geoData.country_name || (COUNTRY_MAP[countryCode]?.name || 'Otro País');
-      const flag = COUNTRY_MAP[countryCode]?.flag || '🌍';
-
-      const data = getStoredAnalytics();
-      if (!data.countryBreakdown) data.countryBreakdown = {};
-
-      if (data.countryBreakdown[countryCode]) {
-        data.countryBreakdown[countryCode].count += 1;
-      } else {
-        data.countryBreakdown[countryCode] = {
-          name: countryName,
-          flag,
-          count: 1
-        };
-      }
-
-      data.lastUpdated = new Date().toISOString();
-      saveStoredAnalytics(data);
-      sessionStorage.setItem(COUNTRY_FETCHED_KEY, countryCode);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      flushPendingClicks(true);
     }
-  } catch (e) {
-    // Fallback por zona horaria o idioma si la API de IP falla/bloquea
-    try {
-      const data = getStoredAnalytics();
-      if (!data.countryBreakdown) data.countryBreakdown = {};
-      
-      const userLang = (navigator.language || 'es-SV').toUpperCase();
-      const defaultCode = userLang.includes('SV') ? 'SV' : userLang.includes('US') ? 'US' : userLang.includes('MX') ? 'MX' : 'SV';
-      const info = COUNTRY_MAP[defaultCode] || { name: 'El Salvador', flag: '🇸🇻' };
+  });
 
-      if (!data.countryBreakdown[defaultCode]) {
-        data.countryBreakdown[defaultCode] = { name: info.name, flag: info.flag, count: 1 };
-      }
-      saveStoredAnalytics(data);
-      sessionStorage.setItem(COUNTRY_FETCHED_KEY, defaultCode);
-    } catch (err) {}
-  }
+  window.addEventListener('pagehide', () => {
+    flushPendingClicks(true);
+  });
 };
 
-// Rastrear Vista de Página Principal (Pageview)
+// Rastrear Vista de Página Principal (deduped por carga de pestaña para evitar doble conteo de StrictMode)
+let pageViewTracked = false;
 export const trackPageView = (): AnalyticsData => {
   const data = getStoredAnalytics();
+  if (pageViewTracked) return data;
+  pageViewTracked = true;
+
   const today = getTodayKey();
   const device = getDeviceType();
 
-  // Comprobar si es un visitante único nuevo
   let isNewVisitor = false;
-  if (!localStorage.getItem(VISITOR_ID_KEY)) {
-    const newVisitorId = `vid_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-    localStorage.setItem(VISITOR_ID_KEY, newVisitorId);
-    isNewVisitor = true;
-  }
+  try {
+    if (!localStorage.getItem(VISITOR_ID_KEY)) {
+      const newVisitorId = `vid_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+      localStorage.setItem(VISITOR_ID_KEY, newVisitorId);
+      isNewVisitor = true;
+    }
+  } catch {}
 
-  // Actualizar métricas
   data.totalPageViews += 1;
-  if (isNewVisitor) {
-    data.uniqueVisitors += 1;
-  }
-
-  // Desglose de dispositivos
+  if (isNewVisitor) data.uniqueVisitors += 1;
   data.deviceBreakdown[device] = (data.deviceBreakdown[device] || 0) + 1;
-
-  // Visitas diarias (últimos 30 días)
   data.dailyVisits[today] = (data.dailyVisits[today] || 0) + 1;
-
   data.lastUpdated = new Date().toISOString();
   saveStoredAnalytics(data);
 
-  // Iniciar geolocalización en segundo plano
-  fetchAndTrackVisitorCountry();
-
+  sendAnalyticsEvent({ event: 'pageview', isNewVisitor, device });
   return data;
 };
 
@@ -227,9 +229,10 @@ export const trackProjectView = (projectId: string): AnalyticsData => {
 
   data.totalProjectViews += 1;
   data.projectViewsMap[projectId] = (data.projectViewsMap[projectId] || 0) + 1;
-
   data.lastUpdated = new Date().toISOString();
   saveStoredAnalytics(data);
+
+  sendAnalyticsEvent({ event: 'project_view', projectId });
   return data;
 };
 
@@ -239,5 +242,7 @@ export const trackContactClick = (): AnalyticsData => {
   data.totalContactClicks += 1;
   data.lastUpdated = new Date().toISOString();
   saveStoredAnalytics(data);
+
+  sendAnalyticsEvent({ event: 'contact_click' });
   return data;
 };

@@ -6,26 +6,31 @@ import { Lock, Shield, Eye, EyeOff, AlertCircle, CheckCircle2, X, KeyRound, Flam
 export const AdminLoginModal: React.FC = () => {
   const { isLoginModalOpen, setIsLoginModalOpen, loginAdmin } = usePortfolio();
 
-  const [username, setUsername] = useState('JovasMotion');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
 
   if (!isLoginModalOpen) return null;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMsg('');
+    setIsSubmitting(true);
 
-    const isAuthorized = await loginAdmin(username.trim(), password.trim());
+    const isAuthorized = await loginAdmin(username.trim(), password);
+    setIsSubmitting(false);
 
     if (isAuthorized) {
       setSuccess(true);
       setTimeout(() => {
         setSuccess(false);
         setPassword('');
-      }, 1000);
+        setIsLoginModalOpen(false);
+      }, 900);
     } else {
       setErrorMsg('Usuario o contraseña incorrectos. Verifica tus credenciales de administrador.');
     }
@@ -133,16 +138,17 @@ export const AdminLoginModal: React.FC = () => {
 
               {/* Security Hint Info */}
               <div className="p-3 rounded-xl bg-white/5 border border-white/5 text-[11px] text-[#a89f9e] flex items-center justify-between">
-                <span>Usuario: <strong className="text-white">JovasMotion</strong></span>
-                <span className="text-[#feba39] font-mono">Credencial Cifrada</span>
+                <span>Autenticación en Cloudflare</span>
+                <span className="text-[#feba39] font-mono">Validación Segura</span>
               </div>
 
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#ff5540] to-[#feba39] text-[#2c1800] font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#ff5540]/20 hover:scale-[1.02] active:scale-[0.98] transition-transform cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#ff5540] to-[#feba39] text-[#2c1800] font-bold text-sm tracking-wider uppercase shadow-lg shadow-[#ff5540]/20 hover:scale-[1.02] active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-60"
               >
-                Ingresar al Dashboard
+                {isSubmitting ? 'Verificando...' : 'Ingresar al Dashboard'}
               </button>
 
             </form>

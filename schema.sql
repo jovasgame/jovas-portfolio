@@ -21,3 +21,24 @@ CREATE TABLE IF NOT EXISTS portfolio_settings (
   data TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+-- Mensajes enviados desde el formulario público de contacto
+CREATE TABLE IF NOT EXISTS portfolio_messages (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  project_type TEXT NOT NULL,
+  budget TEXT,
+  message TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  read INTEGER NOT NULL DEFAULT 0
+);
+
+-- Contadores atómicos de analíticas globales en Cloudflare D1
+CREATE TABLE IF NOT EXISTS portfolio_analytics_counters (
+  metric_key TEXT PRIMARY KEY,
+  category TEXT NOT NULL,
+  label TEXT,
+  count INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);

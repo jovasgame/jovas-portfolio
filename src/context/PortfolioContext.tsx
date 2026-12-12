@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Project, PhotoItem, UserProfile, BrandAssets, ContactMessage, Stats } from '../types';
 import { initialProjects, initialPhotos, initialProfile, initialBrandAssets, initialMessages, initialStats } from '../data/initialData';
-import { hashPassword } from '../utils/security';
-import { parseGoogleDriveUrl, getCategoryFallbackImage } from '../utils/mediaUtils';
+import { getCategoryFallbackImage } from '../utils/mediaUtils';
 import { idbStorage } from '../utils/idbStorage';
+import { trackContactClick } from '../utils/analyticsTracker';
 import {
   sanitizeMediaListForSync,
   sanitizeProfileForSync,
@@ -40,7 +40,8 @@ interface PortfolioContextType {
   deletePhotoItem: (id: string) => void;
   updateProfile: (profile: Partial<UserProfile>) => void;
   updateBrandAssets: (assets: Partial<BrandAssets>) => void;
-  addContactMessage: (msg: Omit<ContactMessage, 'id' | 'date' | 'read'>) => void;
+  addContactMessage: (msg: Omit<ContactMessage, 'id' | 'date' | 'read'> & { website?: string }) => Promise<{ ok: boolean; savedToCloud: boolean; error?: string }>;
+  refreshMessages: () => Promise<void>;
   markMessageAsRead: (id: string) => void;
   deleteMessage: (id: string) => void;
   resetToDefaults: () => void;
@@ -81,9 +82,7 @@ const markLocalChange = (): void => {
   } catch (e) {}
 };
 
-// Credentials SHA-256 Hash Security (No plain text password stored)
-const ADMIN_USERNAME = 'JovasMotion';
-const ADMIN_PASSWORD_HASH = '8e84a7c15b781c94359a4d8456f5d3168e3f7fa3dcfaa7e32041f30921f49bd6';
+// Autenticación gestionada 100% server-side en /api/auth (sin hashes ni credenciales expuestas en cliente)
 
 const sanitizeProfile = (prof?: Partial<UserProfile> | null): UserProfile => {
   if (!prof) return initialProfile;
@@ -167,38 +166,28 @@ const mergeProjectsPreservingUserEdits = (savedProjects?: Project[]): Project[] 
   return sanitized;
 };
 
+// Deduplicate and clean photo list without resurrecting deleted initial photos
 const sanitizePhotoList = (photoList?: PhotoItem[] | null): PhotoItem[] => {
-  const sampleTitles = new Set([
-    'Retrato Urbano & Luces Neón',
-    'Retrato Urbano y Luces Neón',
-    'Arquitectura Brutalista & Sombras',
-    'Arquitectura Brutalista y Sombras',
-    'Texturas Volumétricas & Niebla',
-    'Texturas Volumétricas y Niebla',
-    'Composición Minimalista Ígnea'
-  ]);
+  if (!Array.isArray(photoList)) {
+    return initialPhotos;
+  }
 
-  const map = new Map<string, PhotoItem>();
+  const seenIds = new Set<string>();
+  const result: PhotoItem[] = [];
 
-  // Always seed with initialPhotos (TRONCO VALLE, URBANO, Tronco Textura, Cuervo, Iguana al Sol, Arquitectura IGLESIA SUSHITOTO, Lampara Suchitoto)
-  initialPhotos.forEach(p => map.set(p.id, p));
-
-  // If user or DB provides photoList, overlay user-added items while discarding old sample items
-  if (Array.isArray(photoList)) {
-    photoList.forEach(p => {
-      if (!p || !p.id) return;
-      if (sampleTitles.has(p.title?.trim() || '')) return;
-      if (p.id === 'photo-1' || p.id === 'photo-2' || p.id === 'photo-3' || p.id === 'photo-4') {
-        if (p.imageUrl?.includes('unsplash.com')) return;
-      }
-      map.set(p.id, p);
+  for (const p of photoList) {
+    if (!p || !p.id || seenIds.has(p.id)) continue;
+    seenIds.add(p.id);
+    result.push({
+      ...p,
+      imageUrl: p.imageUrl ? p.imageUrl.trim() : ''
     });
   }
 
-  return Array.from(map.values());
+  return result;
 };
 
-const mergePhotosPreservingUserEdits = (savedPhotos?: PhotoItem[]): PhotoItem[] => {
+const mergePhotosPreservingUserEdits = (savedPhotos?: PhotoItem[] | null): PhotoItem[] => {
   return sanitizePhotoList(savedPhotos);
 };
 
@@ -402,6 +391,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           // NO pisar el estado local. Si hay sesión admin, empujar local a la
           // nube (autocuración: también migra datos viejos de IDB/KV a D1).
           setCloudSyncStatus('synced');
+          cloudLoadFinishedRef.current = true;
           if (isAdminLoggedIn && localHasData) {
             syncToCloud(
               idbProjects || undefined,
@@ -601,39 +591,83 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     } catch (e) {}
   }, [stats]);
 
-  // Secure Auth check using SHA-256 password hash comparison + server token
-  const loginAdmin = async (usernameInput: string, passwordInput: string): Promise<boolean> => {
-    const isUserValid = usernameInput.trim() === ADMIN_USERNAME;
-    const inputHash = await hashPassword(passwordInput);
-    const isPassValid = inputHash === ADMIN_PASSWORD_HASH;
-
-    if (isUserValid && isPassValid) {
-      setIsAdminLoggedIn(true);
+  // Validar sesión admin persistida: si el servidor exige SYNC_SECRET y no hay token en sessionStorage,
+  // cerrar sesión obsoleta limpiamente para evitar errores 401 inesperados.
+  useEffect(() => {
+    if (!isAdminLoggedIn) return;
+    let cancelled = false;
+    (async () => {
       try {
-        localStorage.setItem(LOCAL_STORAGE_PREFIX + 'admin_session', 'active');
-      } catch (e) {}
-
-      // Obtener token de escritura del servidor (/api/auth). Si el servidor
-      // no tiene auth configurada, responde configured:false y se opera en
-      // modo abierto (compatibilidad con despliegues sin SYNC_SECRET).
-      try {
-        const res = await fetch('/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: usernameInput.trim(), password: passwordInput })
-        });
+        const res = await fetch('/api/auth');
+        if (!res.ok) return;
         const data = await res.json();
-        if (data?.success && data?.token) {
-          sessionStorage.setItem(SYNC_TOKEN_KEY, data.token);
-        } else {
-          sessionStorage.removeItem(SYNC_TOKEN_KEY);
+        if (!cancelled && data?.syncProtected && !getSyncToken()) {
+          setIsAdminLoggedIn(false);
+          try {
+            localStorage.removeItem(LOCAL_STORAGE_PREFIX + 'admin_session');
+          } catch {}
         }
-      } catch (e) {
-        // Sin conexión con la API: modo local, el sync avisará si falla
+      } catch {}
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdminLoggedIn]);
+
+  // Cargar bandeja de mensajes reales desde Cloudflare D1 cuando el admin inicia sesión
+  const refreshMessages = async (): Promise<void> => {
+    try {
+      const headers: Record<string, string> = {};
+      const token = getSyncToken();
+      if (token) headers['x-sync-key'] = token;
+
+      const res = await fetch('/api/messages', { headers });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.messages)) {
+        setMessages(data.messages);
       }
-      return true;
+    } catch (e) {
+      console.warn('No se pudieron cargar los mensajes desde Cloudflare D1:', e);
     }
-    return false;
+  };
+
+  useEffect(() => {
+    if (isAdminLoggedIn) {
+      refreshMessages();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdminLoggedIn]);
+
+  // Autenticación 100% server-side en /api/auth (sin credenciales en el cliente)
+  const loginAdmin = async (usernameInput: string, passwordInput: string): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: usernameInput.trim(), password: passwordInput })
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return false;
+
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        try {
+          if (data.token) {
+            sessionStorage.setItem(SYNC_TOKEN_KEY, data.token);
+          } else {
+            sessionStorage.removeItem(SYNC_TOKEN_KEY);
+          }
+          localStorage.setItem(LOCAL_STORAGE_PREFIX + 'admin_session', 'active');
+        } catch (e) {}
+        setIsAdminLoggedIn(true);
+        return true;
+      }
+      return false;
+    } catch (e) {
+      console.warn('Error de conexión con /api/auth:', e);
+      return false;
+    }
   };
 
   const logoutAdmin = () => {
@@ -713,28 +747,78 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     syncToCloud(undefined, undefined, undefined, updated);
   };
 
-  const addContactMessage = (msg: Omit<ContactMessage, 'id' | 'date' | 'read'>) => {
-    const newMsg: ContactMessage = {
-      ...msg,
+  const addContactMessage = async (
+    msg: Omit<ContactMessage, 'id' | 'date' | 'read'> & { website?: string }
+  ): Promise<{ ok: boolean; savedToCloud: boolean; error?: string }> => {
+    trackContactClick();
+
+    const fallbackMsg: ContactMessage = {
+      name: msg.name,
+      email: msg.email,
+      projectType: msg.projectType,
+      budget: msg.budget,
+      message: msg.message,
       id: 'msg-' + Date.now(),
       date: 'Ahora mismo',
       read: false
     };
-    setMessages(prev => [newMsg, ...prev]);
-    setStats(prev => ({
-      ...prev,
-      newLeadsCount: prev.newLeadsCount + 1
-    }));
+
+    try {
+      const res = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(msg)
+      });
+      const data = await res.json().catch(() => null);
+
+      if (res.ok && data?.success) {
+        const savedItem: ContactMessage = data.data || fallbackMsg;
+        setMessages(prev => [savedItem, ...prev.filter(m => m.id !== savedItem.id)]);
+        setStats(prev => ({
+          ...prev,
+          newLeadsCount: prev.newLeadsCount + 1
+        }));
+        return { ok: true, savedToCloud: true };
+      }
+
+      return {
+        ok: false,
+        savedToCloud: false,
+        error: data?.message || 'No se pudo enviar el mensaje al servidor.'
+      };
+    } catch {
+      return {
+        ok: false,
+        savedToCloud: false,
+        error: 'Sin conexión con el servidor. Puedes escribir directamente por WhatsApp.'
+      };
+    }
   };
 
   const markMessageAsRead = (id: string) => {
     setMessages(prev =>
       prev.map(m => (m.id === id ? { ...m, read: true } : m))
     );
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const token = getSyncToken();
+    if (token) headers['x-sync-key'] = token;
+    fetch('/api/messages', {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ id, read: true })
+    }).catch(() => {});
   };
 
   const deleteMessage = (id: string) => {
     setMessages(prev => prev.filter(m => m.id !== id));
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const token = getSyncToken();
+    if (token) headers['x-sync-key'] = token;
+    fetch('/api/messages', {
+      method: 'DELETE',
+      headers,
+      body: JSON.stringify({ id })
+    }).catch(() => {});
   };
 
   const resetToDefaults = () => {
@@ -787,6 +871,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         updateProfile,
         updateBrandAssets,
         addContactMessage,
+        refreshMessages,
         markMessageAsRead,
         deleteMessage,
         resetToDefaults,

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { Box, RotateCw, Sun, Sparkles, Layers, Info, CheckCircle2, Download, Code } from 'lucide-react';
-import ModelViewer from './ModelViewer';
+import React, { useState, useEffect, useRef } from 'react';
+import { Box, RotateCw, Sun, Sparkles, CheckCircle2 } from 'lucide-react';
+
+const ModelViewer = React.lazy(() => import('./ModelViewer'));
 
 export interface Model3DItem {
   id: string;
@@ -45,9 +45,30 @@ export const ModelShowcaseSection: React.FC = () => {
   const [environmentPreset, setEnvironmentPreset] = useState<'forest' | 'sunset' | 'dawn' | 'night' | 'warehouse' | 'apartment' | 'studio' | 'city' | 'park' | 'lobby'>(
     STATIC_3D_MODELS[0].environmentPreset || 'city'
   );
+  const [shouldMountViewer, setShouldMountViewer] = useState<boolean>(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShouldMountViewer(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShouldMountViewer(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '350px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
-    <section id="visores-3d" className="py-24 relative overflow-hidden bg-[#0a090c]/35 backdrop-blur-md">
+    <section ref={sectionRef} id="visores-3d" className="py-24 relative overflow-hidden bg-[#0a090c]/35 backdrop-blur-md">
       {/* Background Decor Lights */}
       <div className="absolute top-1/2 left-0 w-96 h-96 bg-[#ff5540]/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#feba39]/10 rounded-full blur-[140px] pointer-events-none" />
@@ -145,23 +166,37 @@ export const ModelShowcaseSection: React.FC = () => {
               </span>
             </div>
 
-            {/* Three.js Model Canvas (Auto-centered) */}
-            <ModelViewer
-              key={selectedModel.id}
-              url={selectedModel.url}
-              height="100%"
-              width="100%"
-              autoFrame={true}
-              autoRotate={autoRotate}
-              autoRotateSpeed={0.4}
-              environmentPreset={environmentPreset}
-              showScreenshotButton={true}
-              enableManualRotation={true}
-              enableHoverRotation={true}
-              enableMouseParallax={true}
-              enableManualZoom={true}
-              className="w-full h-full min-h-[460px] sm:min-h-[520px]"
-            />
+            {/* Three.js Model Canvas (Lazy mounted on scroll into view) */}
+            {shouldMountViewer ? (
+              <React.Suspense
+                fallback={
+                  <div className="w-full h-full min-h-[460px] sm:min-h-[520px] flex items-center justify-center text-xs font-mono text-[#feba39]">
+                    Cargando Motor 3D WebGL...
+                  </div>
+                }
+              >
+                <ModelViewer
+                  key={selectedModel.id}
+                  url={selectedModel.url}
+                  height="100%"
+                  width="100%"
+                  autoFrame={true}
+                  autoRotate={autoRotate}
+                  autoRotateSpeed={0.4}
+                  environmentPreset={environmentPreset}
+                  showScreenshotButton={true}
+                  enableManualRotation={true}
+                  enableHoverRotation={true}
+                  enableMouseParallax={true}
+                  enableManualZoom={true}
+                  className="w-full h-full min-h-[460px] sm:min-h-[520px]"
+                />
+              </React.Suspense>
+            ) : (
+              <div className="w-full h-full min-h-[460px] sm:min-h-[520px] flex items-center justify-center text-xs font-mono text-[#a89f9e]">
+                Desliza para activar el visor 3D interactivo...
+              </div>
+            )}
 
             {/* Bottom Interactivity Overlay Hint */}
             <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex items-center justify-between text-[11px] font-mono text-[#a89f9e]">

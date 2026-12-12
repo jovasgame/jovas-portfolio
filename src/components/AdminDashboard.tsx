@@ -46,7 +46,7 @@ import {
 import { getDirectThumbnailUrl, isGoogleDriveUrl, parseMediaUrl, parseGoogleDriveUrl, isDirectVideoUrl, getCategoryFallbackImage } from '../utils/mediaUtils';
 import { motion, AnimatePresence } from 'motion/react';
 
-import { getStoredAnalytics, AnalyticsData } from '../utils/analyticsTracker';
+import { getStoredAnalytics, fetchCloudAnalytics, AnalyticsData } from '../utils/analyticsTracker';
 
 interface AdminDashboardProps {
   onCloseDashboard: () => void;
@@ -64,6 +64,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseDashboard
     updatePhotoItem,
     deletePhotoItem,
     messages,
+    refreshMessages,
     markMessageAsRead,
     deleteMessage,
     profile,
@@ -80,16 +81,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseDashboard
 
   const [activeTab, setActiveTab] = useState<'stats' | 'projects' | 'photos' | 'profile' | 'brand' | 'images' | 'messages'>('stats');
   
-  // Real Analytics State
+  // Real Analytics State (Cloudflare D1 global metrics with local fallback)
   const [realAnalytics, setRealAnalytics] = useState<AnalyticsData>(() => getStoredAnalytics());
+  const [analyticsSource, setAnalyticsSource] = useState<'d1' | 'local'>('local');
 
-  // Auto-refresh real-time analytics live every 2 seconds when stats tab is active
+  const loadLiveAnalytics = React.useCallback(async () => {
+    const res = await fetchCloudAnalytics();
+    setRealAnalytics(res.data);
+    setAnalyticsSource(res.source);
+  }, []);
+
+  // Auto-refresh real-time analytics from Cloudflare D1 every 15 seconds while stats tab is active
   React.useEffect(() => {
     if (activeTab !== 'stats') return;
+    loadLiveAnalytics();
     const timer = setInterval(() => {
-      setRealAnalytics(getStoredAnalytics());
-    }, 2000);
+      loadLiveAnalytics();
+    }, 15000);
     return () => clearInterval(timer);
+  }, [activeTab, loadLiveAnalytics]);
+
+  // Refresh inbox messages from Cloudflare D1 when opening messages tab
+  React.useEffect(() => {
+    if (activeTab === 'messages') {
+      refreshMessages();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
   
   // Search & Filter in Dashboard
@@ -792,7 +809,7 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                      EN VIVO (ACTUALIZADO CADA 2S)
+                      {analyticsSource === 'd1' ? 'EN VIVO • CLOUDFLARE D1 GLOBAL' : 'MODO LOCAL (SINCRONIZANDO)'}
                     </span>
                   </div>
                   <h2 className="font-syne font-black text-2xl text-white">
@@ -805,9 +822,9 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
 
                 <div className="flex items-center gap-2 flex-wrap">
                   <button
-                    onClick={() => {
-                      setRealAnalytics(getStoredAnalytics());
-                      showToast('🔄 ¡Métricas de analíticas actualizadas!');
+                    onClick={async () => {
+                      await loadLiveAnalytics();
+                      showToast('🔄 ¡Métricas globales actualizadas desde Cloudflare D1!');
                     }}
                     className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 text-white text-xs font-bold border border-white/10 transition-all cursor-pointer"
                   >
@@ -1585,9 +1602,21 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
           {/* TAB 6: MESSAGES & INBOX */}
           {activeTab === 'messages' && (
             <div className="space-y-6">
-              <h2 className="font-syne font-bold text-xl text-white">
-                Bandeja de Entrada ({messages.length})
-              </h2>
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <h2 className="font-syne font-bold text-xl text-white">
+                  Bandeja de Entrada ({messages.length})
+                </h2>
+                <button
+                  onClick={async () => {
+                    await refreshMessages();
+                    showToast('📬 Bandeja sincronizada con Cloudflare D1');
+                  }}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-white text-xs font-bold border border-white/10 transition-all cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-[#feba39]" />
+                  <span>Actualizar</span>
+                </button>
+              </div>
 
               <div className="grid grid-cols-1 gap-4">
                 {messages.map((msg) => (
@@ -1599,12 +1628,25 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
                         : 'bg-[#211b30] border-[#feba39]/50 shadow-xl'
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
                       <div>
                         <span className="font-syne font-bold text-base text-white block">{msg.name}</span>
                         <span className="font-mono text-xs text-[#feba39]">{msg.email}</span>
                       </div>
                       <span className="text-[10px] font-mono text-[#a89f9e]">{msg.date}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap mb-3">
+                      {msg.projectType && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#ff5540]/15 border border-[#ff5540]/30 text-[#ff7563] text-[10px] font-mono font-bold">
+                          {msg.projectType}
+                        </span>
+                      )}
+                      {msg.budget && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#feba39]/15 border border-[#feba39]/30 text-[#feba39] text-[10px] font-mono font-bold">
+                          Presupuesto: {msg.budget}
+                        </span>
+                      )}
                     </div>
 
                     <p className="text-xs text-[#e7e1e5]/90 leading-relaxed mb-4">

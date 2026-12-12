@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 
 # Sitemap URL
-Sitemap: https://jovas-portfolio.pages.dev/sitemap.xml
+Sitemap: https://jovas-motiondesigner.art/sitemap.xml
