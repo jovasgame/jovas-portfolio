@@ -19,9 +19,19 @@ export const HeroSection: React.FC = () => {
     );
   }, [projects]);
 
-  const reelThumb = showreelProject
+  const rawThumb = showreelProject
     ? getDirectThumbnailUrl(showreelProject.imageUrl || showreelProject.videoUrl, showreelProject.category)
     : '/images/extracted-01.jpg';
+
+  // Preferir maxresdefault (1280x720) en el Showreel Hero con respaldo automático a hqdefault
+  const hdThumb = rawThumb.includes('img.youtube.com/vi/') && rawThumb.endsWith('/hqdefault.jpg')
+    ? rawThumb.replace('/hqdefault.jpg', '/maxresdefault.jpg')
+    : rawThumb;
+  const [reelThumb, setReelThumb] = useState(hdThumb);
+
+  React.useEffect(() => {
+    setReelThumb(hdThumb);
+  }, [hdThumb]);
 
   const reelEmbed = showreelProject?.videoUrl
     ? parseMediaUrl(showreelProject.videoUrl, true, { autoPlay: true, muted: false })
@@ -120,6 +130,15 @@ export const HeroSection: React.FC = () => {
                   alt={showreelProject?.title || 'Showreel JOVAS Motion Designer'}
                   fetchPriority="high"
                   decoding="async"
+                  onError={() => {
+                    if (reelThumb !== rawThumb) setReelThumb(rawThumb);
+                  }}
+                  onLoad={(e) => {
+                    // YouTube devuelve placeholder gris 120x90 cuando no existe maxresdefault
+                    if (e.currentTarget.naturalWidth <= 120 && reelThumb !== rawThumb) {
+                      setReelThumb(rawThumb);
+                    }
+                  }}
                   className="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.01] transition-all duration-300"
                 />
 

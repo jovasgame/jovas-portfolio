@@ -13,26 +13,12 @@ export default defineConfig(() => {
       },
     },
     build: {
-      chunkSizeWarningLimit: 600,
+      chunkSizeWarningLimit: 1200,
       rollupOptions: {
         output: {
-          manualChunks(id) {
-            if (!id.includes('node_modules')) return;
-            if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/scheduler/')) {
-              return 'vendor-react';
-            }
-            if (id.includes('/lucide-react/')) {
-              return 'vendor-icons';
-            }
-            if (id.includes('/three/examples/') || id.includes('/three-stdlib/') || id.includes('/@react-three/drei/')) {
-              return 'vendor-three-drei';
-            }
-            if (id.includes('/@react-three/fiber/')) {
-              return 'vendor-three-fiber';
-            }
-            if (id.includes('/three/')) {
-              return 'vendor-three-core';
-            }
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom'],
+            'vendor-icons': ['lucide-react'],
           },
         },
       },
