@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, Plus, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Plus } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { trackContactClick } from '../utils/analyticsTracker';
+import { AvailBadge, Reveal, SplitWords } from './ui/Primitives';
 
 const FAQS = [
   {
@@ -21,24 +22,23 @@ const FAQS = [
     a: 'Video master en 4K o Full HD (ProRes y MP4 H.264), versiones adaptadas en 16:9, 1:1 y 9:16 para pauta digital, piezas con canal alfa transparente cuando aplica, y modelos 3D en formato GLB/FBX.'
   },
   {
-    q: '¿Cuántas rondas de revisión se incluyen en el proceso?',
+    q: '¿Cuántas rondas de revisión se incluyen?',
     a: 'Cada proyecto se aprueba por fases (styleframe, animatic y render final) incluyendo dos rondas de ajustes estructurados por etapa para evitar sorpresas antes del render definitivo.'
   },
   {
-    q: '¿Cómo iniciamos un proyecto?',
+    q: '¿Cómo empezamos un proyecto?',
     a: 'Completa el formulario de tres campos aquí abajo indicando el tipo de pieza, formato y fecha estimada. Respondo en menos de 24 horas hábiles con disponibilidad y propuesta técnica.'
   }
 ];
 
 export const FaqContactSection: React.FC = () => {
   const { profile, addContactMessage } = usePortfolio();
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(0);
 
-  // Formulario estricto de 3 campos (Regla #9)
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [website, setWebsite] = useState(''); // honeypot anti-spam
+  const [website, setWebsite] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -48,21 +48,21 @@ export const FaqContactSection: React.FC = () => {
   const whatsappDisplay = '+503 7255 4916';
   const whatsappUrl = 'https://wa.me/50372554916';
 
-  const handleCopyEmail = () => {
+  const copyEmail = () => {
     try {
       navigator.clipboard.writeText(primaryEmail);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setTimeout(() => setCopied(false), 2400);
     } catch {}
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim() || isSending) return;
 
     setErrorMsg('');
     setIsSending(true);
-    const res = await addContactMessage({
+    const result = await addContactMessage({
       name: name.trim(),
       email: email.trim(),
       projectType: 'Consulta B2B',
@@ -72,265 +72,306 @@ export const FaqContactSection: React.FC = () => {
     });
     setIsSending(false);
 
-    if (res.ok) {
+    if (result.ok) {
       setSubmitted(true);
       setName('');
       setEmail('');
       setMessage('');
     } else {
       setErrorMsg(
-        res.error || 'No se pudo enviar la solicitud. Puedes escribir directamente por correo o WhatsApp.'
+        result.error || 'No se pudo enviar la solicitud. Puedes escribir directamente por correo o WhatsApp.'
       );
     }
   };
 
   return (
-    <div className="bg-[#292626] text-[#F5F1EB] px-3 sm:px-5 pt-14 sm:pt-20 pb-8 space-y-16 sm:space-y-24">
-      {/* 1. FAQ ACORDEÓN ESTILO COSMOS STUDIO */}
-      <section id="faq" className="max-w-4xl mx-auto space-y-8">
-        <div className="text-center space-y-2.5">
-          <span className="text-xs font-medium uppercase tracking-[0.14em] text-[#F5F1EB]/55 block">
-            FAQ
-          </span>
-          <h2 className="font-display font-semibold text-3xl sm:text-5xl text-[#F5F1EB] tracking-tight">
-            Preguntas frecuentes
-          </h2>
-        </div>
-
-        <div className="space-y-2.5">
-          {FAQS.map((item, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <div
-                key={item.q}
-                className="rounded-xl bg-[#121010] border border-[#F5F1EB]/10 overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  aria-expanded={isOpen}
-                  className="w-full px-5 sm:px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-[#121010]/80 transition-colors"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="w-6 h-6 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular">
-                      {idx + 1}
-                    </span>
-                    <span className="font-display font-medium text-sm sm:text-base text-[#F5F1EB]">
-                      {item.q}
-                    </span>
-                  </div>
-                  <span className="text-[#F5F1EB]/60 shrink-0">
-                    {isOpen ? <X className="w-4 h-4 text-[#ED8738]" /> : <Plus className="w-4 h-4" />}
-                  </span>
-                </button>
-
-                {isOpen && (
-                  <div className="px-5 sm:px-6 pb-5 pt-1 pl-14 sm:pl-16 text-sm text-[#F5F1EB]/70 leading-relaxed border-t border-dashed border-[#F5F1EB]/12">
-                    <p className="pt-3">{item.a}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 2. BLOQUE ARQUITECTÓNICO DE CONTACTO CON FORMULARIO EXACTO DE 3 CAMPOS */}
-      <section
-        id="contacto"
-        className="max-w-[1440px] mx-auto rounded-[24px] sm:rounded-[28px] bg-[#121010] border border-[#F5F1EB]/12 px-5 sm:px-10 lg:px-16 py-12 sm:py-16 lg:py-20"
-      >
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Izquierda: Contacto directo estilo Cosmos */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="space-y-3">
-              <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#ED8738]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C62F38]" aria-hidden="true" />
-                <span>Inicia tu proyecto</span>
-              </span>
-              <h2 className="font-display font-semibold text-3xl sm:text-4xl text-[#F5F1EB] leading-[1.08]">
-                Consulta de proyecto
-              </h2>
-              <p className="text-sm sm:text-base text-[#F5F1EB]/70 leading-relaxed">
-                Comparte alcance, formato y fecha objetivo. Respuesta directa en menos de 24 horas hábiles.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-[#292626] border border-[#F5F1EB]/10 p-5 divide-y divide-dashed divide-[#F5F1EB]/15 text-sm">
-              <div className="pb-4 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-[11px] uppercase tracking-[0.08em] text-[#F5F1EB]/50 block mb-0.5">
-                    Correo directo
-                  </span>
-                  <a
-                    href={`mailto:${primaryEmail}`}
-                    onClick={() => trackContactClick()}
-                    className="font-medium text-[#F5F1EB] hover:text-[#ED8738] truncate block transition-colors"
-                  >
-                    {primaryEmail}
-                  </a>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#121010] border border-[#F5F1EB]/15 hover:border-[#ED8738] text-xs text-[#F5F1EB]/85 shrink-0 cursor-pointer transition-colors"
-                  aria-label="Copiar correo electrónico"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5 text-[#ED8738]" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copied ? 'Copiado' : 'Copiar'}</span>
-                </button>
-              </div>
-
-              <div className="pt-4 flex items-center justify-between gap-3">
-                <div>
-                  <span className="text-[11px] uppercase tracking-[0.08em] text-[#F5F1EB]/50 block mb-0.5">
-                    WhatsApp directo
-                  </span>
-                  <span className="font-medium text-[#F5F1EB] tabular">{whatsappDisplay}</span>
-                </div>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackContactClick()}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#ED8738] hover:text-[#F5F1EB] transition-colors"
-                >
-                  <span>Abrir chat</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Derecha: Formulario de 3 campos conectado a Cloudflare D1 */}
-          <div className="lg:col-span-7">
-            {submitted ? (
-              <div className="rounded-2xl bg-[#292626] border border-[#ED8738]/50 p-7 sm:p-8 space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#ED8738]">
-                  <Check className="w-4 h-4" />
-                  <span>Solicitud registrada</span>
-                </div>
-                <h3 className="font-display font-semibold text-2xl text-[#F5F1EB]">
-                  Mensaje recibido correctamente.
-                </h3>
-                <p className="text-sm text-[#F5F1EB]/75 leading-relaxed">
-                  Responderé a tu correo en menos de 24 horas hábiles con disponibilidad y propuesta técnica.
+    <>
+      {/* ------------------------------- FAQ ------------------------------- */}
+      <section id="faq" className="section bg-[var(--ink)]">
+        <div className="wrap">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-4">
+              <Reveal>
+                <span className="eyebrow">
+                  <span className="dot" />
+                  Preguntas frecuentes
+                </span>
+              </Reveal>
+              <SplitWords
+                as="h2"
+                text="Lo que suele preguntar un cliente antes de escribir"
+                className="display display-2 mt-5 max-w-[16ch] text-[var(--paper)]"
+                stagger={22}
+              />
+              <Reveal delay={120}>
+                <p className="lead mt-5 max-w-[36ch]">
+                  Si tu duda no aparece aquí, escríbeme directamente: respondo en menos de 24 horas hábiles.
                 </p>
-                <div className="pt-2 flex flex-wrap items-center gap-5">
-                  <button
-                    type="button"
-                    onClick={() => setSubmitted(false)}
-                    className="text-sm font-medium text-[#F5F1EB] border-b border-[#F5F1EB]/35 hover:border-[#ED8738] hover:text-[#ED8738] pb-0.5 cursor-pointer"
-                  >
-                    Enviar otra consulta
-                  </button>
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm text-[#F5F1EB]/75 hover:text-[#ED8738]"
-                  >
-                    <span>Continuar por WhatsApp</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </a>
-                </div>
+              </Reveal>
+              <Reveal delay={180} className="mt-6">
+                <a
+                  href={`mailto:${primaryEmail}`}
+                  onClick={() => trackContactClick()}
+                  className="link-line text-[13px]"
+                >
+                  {primaryEmail}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </Reveal>
+            </div>
+
+            <div className="lg:col-span-8">
+              <div className="border-t border-[color:var(--line)]">
+                {FAQS.map((item, index) => {
+                  const isOpen = open === index;
+                  return (
+                    <Reveal key={item.q} delay={Math.min(index, 3) * 50}>
+                      <div className="border-b border-[color:var(--line)]">
+                        <button
+                          type="button"
+                          onClick={() => setOpen(isOpen ? null : index)}
+                          aria-expanded={isOpen}
+                          className="group flex w-full items-center justify-between gap-6 py-5 text-left sm:py-6"
+                        >
+                          <span className="flex items-start gap-4 sm:gap-6">
+                            <span className="pt-1 font-mono text-[9px] tracking-[0.12em] text-[var(--muted)]">
+                              {String(index + 1).padStart(2, '0')}
+                            </span>
+                            <span
+                              className={`text-[15px] leading-snug transition-colors duration-300 sm:text-[16.5px] ${
+                                isOpen ? 'text-[var(--paper)]' : 'text-[rgba(233,230,223,0.78)] group-hover:text-[var(--paper)]'
+                              }`}
+                            >
+                              {item.q}
+                            </span>
+                          </span>
+                          <span
+                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
+                              isOpen
+                                ? 'rotate-45 border-transparent bg-[var(--brand)] text-[#0f1011]'
+                                : 'border-[color:var(--line)] text-[var(--muted)] group-hover:border-[rgba(233,230,223,0.3)]'
+                            }`}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </span>
+                        </button>
+
+                        <div
+                          className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                          style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
+                        >
+                          <div className="overflow-hidden">
+                            <p className="max-w-[62ch] pb-6 pl-9 text-[13.5px] leading-relaxed text-[var(--muted)] sm:pl-11 sm:text-[14px]">
+                              {item.a}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </Reveal>
+                  );
+                })}
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                <input
-                  type="text"
-                  name="website"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                  className="hidden"
-                  aria-hidden="true"
-                />
-
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    className="rounded-xl border border-[#C62F38] bg-[#C62F38]/20 px-4 py-3 text-sm text-[#F5F1EB]"
-                  >
-                    {errorMsg}
-                  </div>
-                )}
-
-                {/* Campo 1 */}
-                <div className="space-y-2">
-                  <label
-                    htmlFor="contact-name"
-                    className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F5F1EB]/70"
-                  >
-                    Nombre y empresa
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Ej. Laura Méndez — Estudio Norte"
-                    className="w-full rounded-xl bg-[#292626] border border-[#F5F1EB]/15 focus:border-[#ED8738] px-4 py-3.5 text-base sm:text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 transition-colors"
-                  />
-                </div>
-
-                {/* Campo 2 */}
-                <div className="space-y-2">
-                  <label
-                    htmlFor="contact-email"
-                    className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F5F1EB]/70"
-                  >
-                    Correo electrónico
-                  </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nombre@empresa.com"
-                    className="w-full rounded-xl bg-[#292626] border border-[#F5F1EB]/15 focus:border-[#ED8738] px-4 py-3.5 text-base sm:text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 transition-colors"
-                  />
-                </div>
-
-                {/* Campo 3 */}
-                <div className="space-y-2">
-                  <label
-                    htmlFor="contact-message"
-                    className="block text-xs font-medium uppercase tracking-[0.08em] text-[#F5F1EB]/70"
-                  >
-                    Detalles del proyecto
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    required
-                    rows={4}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Tipo de pieza (spot, logo 3D, modelo PBR), formato y fecha estimada de entrega."
-                    className="w-full rounded-xl bg-[#292626] border border-[#F5F1EB]/15 focus:border-[#ED8738] px-4 py-3.5 text-base sm:text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 resize-y transition-colors"
-                  />
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-                  <button
-                    type="submit"
-                    disabled={isSending}
-                    className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-7 py-3.5 transition-colors cursor-pointer disabled:opacity-60"
-                  >
-                    {isSending ? 'Enviando...' : 'Cotizar proyecto'}
-                  </button>
-                  <span className="text-xs text-[#F5F1EB]/50">
-                    Respuesta directa en menos de 24 horas hábiles.
-                  </span>
-                </div>
-              </form>
-            )}
+            </div>
           </div>
         </div>
       </section>
-    </div>
+
+      {/* ----------------------------- Contacto ---------------------------- */}
+      <section id="contacto" className="section bg-[var(--ink)] pt-0">
+        <div className="wrap">
+          <div className="card relative overflow-hidden">
+            <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(139,123,255,0.16),transparent_62%)] blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-32 left-1/3 h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(237,135,56,0.12),transparent_64%)] blur-2xl" />
+
+            <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:gap-14 lg:p-14">
+              <div className="lg:col-span-5">
+                <AvailBadge label="Agenda abierta" />
+                <SplitWords
+                  as="h2"
+                  text="¿Tienes una campaña en mente?"
+                  className="display display-2 mt-5 max-w-[13ch] text-[var(--paper)]"
+                  stagger={26}
+                />
+                <p className="lead mt-5 max-w-[38ch]">
+                  Comparte alcance, formato y fecha objetivo. Te respondo con disponibilidad y una propuesta
+                  técnica clara, sin intermediarios.
+                </p>
+
+                <div className="mt-8 space-y-0 border-t border-[color:var(--line)]">
+                  <div className="flex items-center justify-between gap-4 border-b border-[color:var(--line)] py-4">
+                    <div className="min-w-0">
+                      <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
+                        Correo directo
+                      </span>
+                      <a
+                        href={`mailto:${primaryEmail}`}
+                        onClick={() => trackContactClick()}
+                        className="mt-0.5 block truncate text-[14px] text-[var(--paper)] transition-colors hover:text-[var(--brand)]"
+                      >
+                        {primaryEmail}
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      aria-label="Copiar correo"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color:var(--line)] text-[var(--muted)] transition-colors hover:border-[rgba(233,230,223,0.3)] hover:text-[var(--paper)]"
+                    >
+                      {copied ? <Check className="h-3.5 w-3.5 text-[var(--brand)]" /> : <Copy className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 border-b border-[color:var(--line)] py-4">
+                    <div>
+                      <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
+                        WhatsApp
+                      </span>
+                      <p className="mt-0.5 text-[14px] text-[var(--paper)]">{whatsappDisplay}</p>
+                    </div>
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackContactClick()}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[color:var(--line)] px-3.5 font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--paper)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                    >
+                      Abrir chat
+                      <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center gap-3">
+                  <img
+                    src={profile.avatarUrl || '/images/extracted-05.jpg'}
+                    alt={profile.name || 'José Luis Vásquez'}
+                    width={38}
+                    height={38}
+                    className="h-[38px] w-[38px] rounded-full object-cover"
+                  />
+                  <div>
+                    <p className="text-[12.5px] text-[var(--paper)]">{profile.name || 'José Luis Vásquez'}</p>
+                    <p className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
+                      Responde en persona · no un bot
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7">
+                {submitted ? (
+                  <div className="flex h-full flex-col justify-center rounded-[16px] border border-[rgba(237,135,56,0.35)] bg-[rgba(237,135,56,0.05)] p-7">
+                    <span className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--brand)]">
+                      <Check className="h-3.5 w-3.5" />
+                      Solicitud registrada
+                    </span>
+                    <h3 className="display-3 mt-3 text-[var(--paper)]">Mensaje recibido.</h3>
+                    <p className="mt-2 max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--muted)]">
+                      Responderé a tu correo en menos de 24 horas hábiles con disponibilidad y propuesta
+                      técnica.
+                    </p>
+                    <div className="mt-6 flex flex-wrap items-center gap-5">
+                      <button
+                        type="button"
+                        onClick={() => setSubmitted(false)}
+                        className="link-line text-[12.5px]"
+                      >
+                        Enviar otra consulta
+                      </button>
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--paper)]"
+                      >
+                        Continuar por WhatsApp
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={submit} className="space-y-7" noValidate>
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(event) => setWebsite(event.target.value)}
+                      className="hidden"
+                      aria-hidden="true"
+                    />
+
+                    {errorMsg && (
+                      <div
+                        role="alert"
+                        className="rounded-xl border border-[rgba(198,47,56,0.5)] bg-[rgba(198,47,56,0.12)] px-4 py-3 text-[13px] text-[var(--paper)]"
+                      >
+                        {errorMsg}
+                      </div>
+                    )}
+
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
+                          Nombre y empresa
+                        </span>
+                        <input
+                          type="text"
+                          required
+                          value={name}
+                          onChange={(event) => setName(event.target.value)}
+                          placeholder="Laura Méndez — Estudio Norte"
+                          className="mt-2 w-full border-b border-[color:var(--line)] bg-transparent pb-2.5 text-[14.5px] text-[var(--paper)] outline-none transition-colors placeholder:text-[rgba(233,230,223,0.3)] focus:border-[var(--brand)]"
+                        />
+                      </label>
+
+                      <label className="block">
+                        <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
+                          Correo electrónico
+                        </span>
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(event) => setEmail(event.target.value)}
+                          placeholder="nombre@empresa.com"
+                          className="mt-2 w-full border-b border-[color:var(--line)] bg-transparent pb-2.5 text-[14.5px] text-[var(--paper)] outline-none transition-colors placeholder:text-[rgba(233,230,223,0.3)] focus:border-[var(--brand)]"
+                        />
+                      </label>
+                    </div>
+
+                    <label className="block">
+                      <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
+                        Detalles del proyecto
+                      </span>
+                      <textarea
+                        required
+                        rows={4}
+                        value={message}
+                        onChange={(event) => setMessage(event.target.value)}
+                        placeholder="Tipo de pieza (spot, logo 3D, modelo PBR), formato y fecha estimada de entrega."
+                        className="mt-2 w-full resize-y border-b border-[color:var(--line)] bg-transparent pb-2.5 text-[14.5px] leading-relaxed text-[var(--paper)] outline-none transition-colors placeholder:text-[rgba(233,230,223,0.3)] focus:border-[var(--brand)]"
+                      />
+                    </label>
+
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <button type="submit" disabled={isSending} className="btn btn-grad disabled:opacity-60">
+                        <span className="btn-grad-glow" aria-hidden="true" />
+                        {isSending ? 'Enviando…' : 'Enviar consulta'}
+                        <ArrowUpRight className="h-4 w-4" />
+                      </button>
+                      <span className="font-mono text-[8.5px] uppercase leading-relaxed tracking-[0.12em] text-[var(--muted)]">
+                        Respuesta &lt; 24 h · NDA disponible
+                      </span>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 };

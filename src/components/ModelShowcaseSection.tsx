@@ -12,7 +12,7 @@ export interface Model3DItem {
   environmentPreset?: 'forest' | 'sunset' | 'dawn' | 'night' | 'warehouse' | 'apartment' | 'studio' | 'city' | 'park' | 'lobby';
 }
 
-const STATIC_3D_MODELS: Model3DItem[] = [
+const MODELS: Model3DItem[] = [
   {
     id: 'topo-model',
     name: 'Modelo Topográfico (TOPO)',
@@ -40,41 +40,41 @@ const STATIC_3D_MODELS: Model3DItem[] = [
 ];
 
 export const ModelShowcaseSection: React.FC = () => {
-  const [selectedModel, setSelectedModel] = useState<Model3DItem>(STATIC_3D_MODELS[0]);
-  const [autoRotate, setAutoRotate] = useState<boolean>(true);
-  const [environmentPreset, setEnvironmentPreset] = useState<
-    'forest' | 'sunset' | 'dawn' | 'night' | 'warehouse' | 'apartment' | 'studio' | 'city' | 'park' | 'lobby'
-  >(STATIC_3D_MODELS[0].environmentPreset || 'studio');
+  const [selected, setSelected] = useState<Model3DItem>(MODELS[0]);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [environment, setEnvironment] = useState<Model3DItem['environmentPreset']>(
+    MODELS[0].environmentPreset || 'studio'
+  );
 
   return (
-    <div id="visores-3d" className="space-y-6">
-      {/* Controles planos */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F5F1EB]/15">
-        <p className="text-xs sm:text-sm text-[#F5F1EB]/70">
-          Activos tridimensionales PBR en formato GLB. Arrastra para rotar y usa la rueda para acercar.
+    <div id="visores-3d">
+      <div className="flex flex-col justify-between gap-4 border-b border-[color:var(--line)] pb-4 sm:flex-row sm:items-center">
+        <p className="max-w-[52ch] text-[12.5px] leading-relaxed text-[var(--muted)]">
+          Activos tridimensionales PBR en formato GLB. Arrastra para rotar y usa la rueda o el pellizco
+          para acercar.
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setAutoRotate((prev) => !prev)}
-            className={`px-3.5 py-2 text-xs font-medium flex items-center gap-2 border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 font-mono text-[8.5px] uppercase tracking-[0.12em] transition-colors ${
               autoRotate
-                ? 'border-[#ED8738] text-[#ED8738] bg-[#121010]'
-                : 'border-[#F5F1EB]/20 text-[#F5F1EB]/75 hover:border-[#F5F1EB]/40'
+                ? 'border-[var(--brand)] text-[var(--brand)]'
+                : 'border-[color:var(--line)] text-[var(--muted)] hover:text-[var(--paper)]'
             }`}
           >
-            <RotateCw className="w-3.5 h-3.5" />
-            <span>{autoRotate ? 'Rotación automática: Activa' : 'Rotación automática: Pausa'}</span>
+            <RotateCw className="h-3 w-3" />
+            {autoRotate ? 'Rotación activa' : 'Rotación en pausa'}
           </button>
 
-          <label className="flex items-center gap-2 bg-[#121010] px-3 py-2 border border-[#F5F1EB]/20 text-xs text-[#F5F1EB]">
-            <Sun className="w-3.5 h-3.5 text-[#ED8738]" />
+          <label className="inline-flex items-center gap-2 rounded-full border border-[color:var(--line)] px-3 py-2">
+            <Sun className="h-3 w-3 text-[var(--brand)]" />
             <span className="sr-only">Iluminación</span>
             <select
-              value={environmentPreset}
-              onChange={(e) => setEnvironmentPreset(e.target.value as any)}
-              className="bg-[#121010] text-xs text-[#F5F1EB] focus:outline-none cursor-pointer"
+              value={environment}
+              onChange={(event) => setEnvironment(event.target.value as Model3DItem['environmentPreset'])}
+              className="bg-transparent font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--paper)] outline-none"
             >
               <option value="studio">Luz: Estudio</option>
               <option value="warehouse">Luz: Industrial</option>
@@ -86,73 +86,88 @@ export const ModelShowcaseSection: React.FC = () => {
         </div>
       </div>
 
-      {/* Selector de modelos + Viewport 3D plano en #121010 */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-4 border-t border-[#F5F1EB]/15 divide-y divide-[#F5F1EB]/15">
-          {STATIC_3D_MODELS.map((item, idx) => {
-            const active = selectedModel.id === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setSelectedModel(item);
-                  if (item.environmentPreset) setEnvironmentPreset(item.environmentPreset);
-                }}
-                className={`w-full p-5 text-left transition-colors cursor-pointer block border-l-2 ${
-                  active
-                    ? 'bg-[#121010] border-l-[#ED8738] text-[#F5F1EB]'
-                    : 'bg-transparent border-l-transparent text-[#F5F1EB]/75 hover:bg-[#121010]/60'
-                }`}
-              >
-                <div className="flex items-center justify-between text-xs text-[#F5F1EB]/55 tabular mb-1">
-                  <span>0{idx + 1}</span>
-                  <span>{item.category}</span>
-                </div>
-                <div className="font-display font-medium text-base text-[#F5F1EB] mb-1">
-                  {item.name}
-                </div>
-                <p className="text-xs text-[#F5F1EB]/65 leading-relaxed">{item.description}</p>
-              </button>
-            );
-          })}
+      <div className="mt-5 grid items-stretch gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <div className="border-t border-[color:var(--line)]">
+            {MODELS.map((model, index) => {
+              const isActive = selected.id === model.id;
+              return (
+                <button
+                  key={model.id}
+                  type="button"
+                  onClick={() => {
+                    setSelected(model);
+                    if (model.environmentPreset) setEnvironment(model.environmentPreset);
+                  }}
+                  className={`block w-full border-b border-[color:var(--line)] p-4 text-left transition-colors sm:p-5 ${
+                    isActive ? 'bg-[rgba(233,230,223,0.04)]' : 'hover:bg-[rgba(233,230,223,0.02)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <span>{model.category}</span>
+                  </div>
+                  <div
+                    className={`mt-1.5 text-[14px] transition-colors ${
+                      isActive ? 'text-[var(--paper)]' : 'text-[rgba(233,230,223,0.7)]'
+                    }`}
+                  >
+                    {model.name}
+                  </div>
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--muted)]">
+                    {model.description}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 rounded-[12px] border border-[color:var(--line)] p-4">
+            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              Cómo interactuar
+            </span>
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--muted)]">
+              Arrastra para rotar 360°, usa la rueda para zoom y cambia la iluminación para revisar los
+              mapas PBR.
+            </p>
+          </div>
         </div>
 
-        <div className="lg:col-span-8 bg-[#121010] border border-[#F5F1EB]/15 overflow-hidden relative min-h-[420px] sm:min-h-[500px] flex flex-col justify-between">
-          <div className="absolute top-3 left-3 z-20 pointer-events-none">
-            <span className="px-3 py-1 bg-[#121010]/90 border border-[#F5F1EB]/20 text-[11px] font-medium text-[#ED8738] inline-block">
-              {selectedModel.name}
+        <div className="relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-[14px] border border-[color:var(--line)] bg-[var(--ink-2)] sm:min-h-[500px] lg:col-span-8">
+          <div className="pointer-events-none absolute left-3 top-3 z-20">
+            <span className="rounded-full border border-[color:var(--line)] bg-[rgba(15,16,17,0.7)] px-3 py-1 font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--paper)] backdrop-blur">
+              {selected.name}
             </span>
           </div>
 
           <React.Suspense
             fallback={
-              <div className="w-full h-full min-h-[420px] sm:min-h-[500px] flex items-center justify-center text-xs text-[#F5F1EB]/70">
-                Cargando motor WebGL...
+              <div className="flex min-h-[420px] w-full items-center justify-center font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted)] sm:min-h-[500px]">
+                Cargando motor WebGL…
               </div>
             }
           >
             <ModelViewer
-              key={selectedModel.id}
-              url={selectedModel.url}
+              key={selected.id}
+              url={selected.url}
               height="100%"
               width="100%"
-              autoFrame={true}
+              autoFrame
               autoRotate={autoRotate}
               autoRotateSpeed={0.4}
-              environmentPreset={environmentPreset}
-              showScreenshotButton={true}
-              enableManualRotation={true}
-              enableHoverRotation={true}
-              enableMouseParallax={true}
-              enableManualZoom={true}
-              className="w-full h-full min-h-[420px] sm:min-h-[500px]"
+              environmentPreset={environment}
+              showScreenshotButton
+              enableManualRotation
+              enableHoverRotation
+              enableMouseParallax
+              enableManualZoom
+              className="h-full w-full min-h-[420px] sm:min-h-[500px]"
             />
           </React.Suspense>
 
-          <div className="px-4 py-2.5 border-t border-[#F5F1EB]/12 bg-[#121010] text-[11px] text-[#F5F1EB]/55 flex items-center justify-between">
-            <span>Arrastra para rotar 360° · Rueda o pellizco para zoom</span>
-            <span className="tabular">GLB / PBR</span>
+          <div className="flex items-center justify-between border-t border-[color:var(--line)] bg-[rgba(15,16,17,0.6)] px-4 py-2.5 font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--muted)]">
+            <span>Rotación 360° · Zoom · En tiempo real</span>
+            <span>GLB / PBR</span>
           </div>
         </div>
       </div>

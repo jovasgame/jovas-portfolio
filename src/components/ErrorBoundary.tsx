@@ -37,23 +37,23 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#292626] text-[#F5F1EB] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#121010] p-8 border border-[#C62F38] space-y-6">
-            <div className="w-12 h-12 bg-[#C62F38]/15 text-[#C62F38] border border-[#C62F38] flex items-center justify-center">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--ink)] p-6 text-[var(--paper)]">
+          <div className="w-full max-w-md space-y-6 rounded-[20px] border border-[color:var(--line)] bg-[var(--ink-1)] p-8">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(198,47,56,0.4)] bg-[rgba(198,47,56,0.12)] text-[#e06a70]">
               <AlertCircle className="w-6 h-6" />
             </div>
 
             <div className="space-y-2">
-              <h2 className="font-display font-semibold text-2xl text-[#F5F1EB]">
+              <h2 className="display-3 text-[var(--paper)]">
                 Ocurrió un inconveniente
               </h2>
-              <p className="text-sm text-[#F5F1EB]/70">
+              <p className="text-[13.5px] text-[var(--muted)]">
                 Se detectó un error al cargar la aplicación. Puedes reiniciar el estado local y recargar.
               </p>
             </div>
 
             {this.state.error && (
-              <div className="p-3 bg-[#292626] border border-[#F5F1EB]/15 text-left overflow-x-auto text-xs text-[#C62F38]">
+              <div className="overflow-x-auto rounded-xl border border-[color:var(--line)] bg-[var(--ink-2)] p-3 text-left font-mono text-[11px] text-[#e06a70]">
                 {this.state.error.message || 'Error desconocido'}
               </div>
             )}
@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={this.handleReset}
-              className="w-full py-3.5 bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="btn btn-paper w-full"
             >
               <RefreshCw className="w-4 h-4" />
               <span>Recargar aplicación</span>

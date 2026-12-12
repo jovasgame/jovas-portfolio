@@ -80,8 +80,8 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
       return <img src={poster} alt={alt} className={className} />;
     }
     return (
-      <div className={`bg-[#121010] flex flex-col items-center justify-center p-6 text-[#F5F1EB]/70 ${className}`}>
-        <ImageIcon className="w-7 h-7 text-[#ED8738] mb-2 opacity-70" />
+      <div className={`bg-[var(--ink-2)] flex flex-col items-center justify-center p-6 text-[var(--muted)] ${className}`}>
+        <ImageIcon className="w-7 h-7 text-[var(--brand)] mb-2 opacity-70" />
         <span className="text-xs">Sin recurso asignado</span>
       </div>
     );
@@ -95,10 +95,10 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
       return null;
     }
     return (
-      <div className={`bg-[#121010] flex flex-col items-center justify-center p-6 text-[#F5F1EB]/75 text-center border border-[#F5F1EB]/15 ${className}`}>
-        <AlertCircle className="w-7 h-7 text-[#C62F38] mb-2" />
-        <span className="text-xs font-medium text-[#F5F1EB] mb-1">Error de reproducción</span>
-        <p className="text-[11px] max-w-xs text-[#F5F1EB]/65">
+      <div className={`bg-[var(--ink-2)] flex flex-col items-center justify-center p-6 text-[var(--muted)] text-center border border-[color:var(--line)] ${className}`}>
+        <AlertCircle className="w-7 h-7 text-[var(--brand)] mb-2" />
+        <span className="text-xs font-medium text-[var(--paper)] mb-1">Error de reproducción</span>
+        <p className="text-[11px] max-w-xs text-[var(--muted)]">
           No se pudo cargar el recurso. Verifica que el enlace sea público.
         </p>
       </div>
@@ -107,7 +107,7 @@ export const MediaViewer: React.FC<MediaViewerProps> = ({
 
   if (mediaInfo.type === 'iframe') {
     return (
-      <div className={`relative w-full h-full min-h-[220px] bg-[#121010] overflow-hidden ${!controls ? 'pointer-events-none' : ''}`}>
+      <div className={`relative w-full h-full min-h-[220px] bg-[var(--ink-2)] overflow-hidden ${!controls ? 'pointer-events-none' : ''}`}>
         <iframe
           src={mediaInfo.embedUrl}
           className="absolute inset-0 w-full h-full border-0 pointer-events-auto"
