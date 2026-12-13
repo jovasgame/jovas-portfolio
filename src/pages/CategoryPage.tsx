@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { PhotoItem } from '../types';
 import { getDirectThumbnailUrl } from '../utils/mediaUtils';
 import {
   CATEGORY_DEFINITIONS,
@@ -13,20 +12,34 @@ import {
 import { FiveStarsBadge, OdometerNumber } from '../components/CosmosPrimitives';
 import { StickyWorksStack } from '../components/StickyWorksStack';
 import { ClientWorksSection } from '../components/ClientWorksSection';
+import { DynamicGridGallery } from '../components/DynamicGridGallery';
 import { getClientWorks } from '../data/clientWorks';
+import { PHOTOGRAPHY_ITEMS } from '../data/photography';
 import { FaqContactSection } from '../components/FaqContactSection';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 interface CategoryPageProps {
   slug: CategorySlug;
 }
 
 /**
- * Página de disciplina: hero con estrellas y odómetros -> tarjetas de enfoque ->
- * obras seleccionadas + archivo real por cliente -> contacto.
+ * Página de disciplina: hero con estrellas y odómetros -> obras (retícula dinámica
+ * en fotografía, obras + archivo por cliente en el resto) -> metodología -> contacto.
  */
 export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
-  const { projects, photos } = usePortfolio();
-  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState<number | null>(null);
+  const { projects } = usePortfolio();
+  const isPhotography = slug === 'fotografia';
+  const isWideScreen = useMediaQuery('(min-width: 768px)');
+  const featuredPhotos = useMemo(
+    () =>
+      PHOTOGRAPHY_ITEMS.slice(0, 6).map((photo) => ({
+        id: photo.id,
+        src: photo.src,
+        title: photo.title,
+        alt: photo.alt
+      })),
+    []
+  );
 
   const meta = getCategoryMeta(slug) || CATEGORY_DEFINITIONS[0];
 
@@ -37,12 +50,10 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
 
   const featuredLeadProject = categoryProjects[0] || null;
   const remainingProjects = categoryProjects.length > 1 ? categoryProjects.slice(1) : categoryProjects;
-  const hasWorks = slug === 'fotografia' ? photos.length > 0 : categoryProjects.length > 0;
+  const hasWorks = categoryProjects.length > 0;
   const clientGroups = useMemo(() => getClientWorks(slug), [slug]);
   const hasAnyWorks = hasWorks || clientGroups.length > 0;
 
-  const activePhoto: PhotoItem | null =
-    selectedPhotoIdx !== null && photos[selectedPhotoIdx] ? photos[selectedPhotoIdx] : null;
 
   const scrollToId = (id: string) => {
     const el = document.getElementById(id);
@@ -137,7 +148,56 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
       {/* ==================== 2. OBRAS SELECCIONADAS DE ESTA CATEGORÍA (EXACTO A STEP_61_SHOT_4 BOTTOM) ==================== */}
       <section id="obras-categoria" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper border-t border-line">
         <div className="max-w-[1440px] mx-auto space-y-12">
-          {hasWorks && (
+          {/* Fotografía: retícula dinámica 3×2 con las fotos nombradas por contenido */}
+          {isPhotography && (
+            <div className="space-y-8">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block">
+                    FOTOGRAFÍA
+                  </span>
+                  <h2 className="font-display font-medium text-2xl sm:text-4xl text-ink tracking-tight">
+                    Serie fotográfica
+                  </h2>
+                </div>
+                <span className="text-xs text-ink/50 tabular">
+                  {featuredPhotos.length} de {PHOTOGRAPHY_ITEMS.length} piezas
+                </span>
+              </div>
+
+              {isWideScreen ? (
+                <div className="h-[480px] lg:h-[620px]">
+                  <DynamicGridGallery
+                    items={featuredPhotos}
+                    rounded="rounded-2xl"
+                    showTitles
+                    className="h-full"
+                  />
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  {featuredPhotos.map((photo) => (
+                    <figure key={photo.id} className="space-y-2">
+                      <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface">
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <figcaption className="text-xs text-ink/70 leading-snug">
+                        {photo.title}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {!isPhotography && hasWorks && (
             <div className="text-center max-w-3xl mx-auto space-y-2.5">
               <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
                 OBRAS
@@ -148,7 +208,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             </div>
           )}
 
-          {!hasAnyWorks ? (
+          {!isPhotography &&
+            (!hasAnyWorks ? (
             <div className="max-w-3xl mx-auto rounded-[26px] bg-surface p-8 sm:p-12 text-center space-y-5">
               <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block">
                 ARCHIVO EN CURADURÍA
@@ -181,31 +242,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                 </a>
               </div>
             </div>
-          ) : !hasWorks ? null : slug === 'fotografia' ? (
-            <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {photos.map((photo, idx) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => setSelectedPhotoIdx(idx)}
-                  className="group w-full text-left block rounded-2xl overflow-hidden bg-surface border border-line hover:border-accent transition-colors cursor-pointer"
-                >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-surface">
-                    <img
-                      src={photo.imageUrl}
-                      alt={photo.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="px-4 py-3.5 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-display font-medium text-ink truncate">{photo.title}</span>
-                    <span className="text-ink/50 tabular shrink-0">{photo.category || 'Archivo'}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          ) : (
+            ) : !hasWorks ? null : (
             <div className="space-y-12">
               {/* Tarjeta horizontal destacada estilo Cosmos ("Loamly: brand, product UX/UI...") */}
               {featuredLeadProject && (
@@ -270,10 +307,10 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
               {/* Resto de obras de esta categoría en StickyWorksStack con efecto overlap */}
               {remainingProjects.length > 0 && <StickyWorksStack projects={remainingProjects} />}
             </div>
-          )}
+            ))}
 
           {/* Archivo real por cliente: mini-carrusel por cada marca trabajada */}
-          {clientGroups.length > 0 && (
+          {!isPhotography && clientGroups.length > 0 && (
             <div className={hasWorks ? 'pt-15 sm:pt-20 border-t border-line' : ''}>
               <ClientWorksSection category={slug} />
             </div>
@@ -316,63 +353,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
 
       {/* ==================== 4. CONTACTO 3 CAMPOS (las FAQ solo viven en la página de inicio) ==================== */}
       <FaqContactSection showFaq={false} />
-
-      {/* Lightbox de fotografía */}
-      {activePhoto && selectedPhotoIdx !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activePhoto.title}
-          className="fixed inset-0 z-50 bg-surface/95 flex items-center justify-center p-4"
-          onClick={() => setSelectedPhotoIdx(null)}
-        >
-          <div
-            className="relative max-w-5xl w-full rounded-2xl bg-surface overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-5 py-3.5 border-b border-line flex items-center justify-between gap-4">
-              <span className="font-display font-medium text-sm text-ink truncate">
-                {activePhoto.title}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedPhotoIdx(null)}
-                aria-label="Cerrar imagen"
-                className="w-9 h-9 rounded-xl bg-paper border border-line text-ink hover:border-accent inline-flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="relative bg-surface flex items-center justify-center max-h-[78vh]">
-              <img
-                src={activePhoto.imageUrl}
-                alt={activePhoto.title}
-                className="max-h-[75vh] w-auto object-contain"
-              />
-              {photos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPhotoIdx((selectedPhotoIdx - 1 + photos.length) % photos.length)}
-                    aria-label="Foto anterior"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface/90 border border-line text-ink hover:border-accent inline-flex items-center justify-center cursor-pointer"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPhotoIdx((selectedPhotoIdx + 1) % photos.length)}
-                    aria-label="Foto siguiente"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface/90 border border-line text-ink hover:border-accent inline-flex items-center justify-center cursor-pointer"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
