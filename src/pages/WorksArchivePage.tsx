@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Search, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { CATEGORY_DEFINITIONS, navigateTo, projectMatchesCategory } from '../utils/router';
-import { StickyWorksStack } from '../components/StickyWorksStack';
+import { ArchiveChromaGrid } from '../components/ArchiveChromaGrid';
 import { FaqContactSection } from '../components/FaqContactSection';
 
 type FormatFilter = 'Todos' | 'Video' | 'Visual';
@@ -242,8 +242,8 @@ export const WorksArchivePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Stack interactivo Sticky Overlap con las obras reales */}
-          <StickyWorksStack projects={visibleProjects} />
+          {/* Rejilla de obras: el efecto croma queda solo en el marco, con la paleta de marca */}
+          <ArchiveChromaGrid projects={visibleProjects} />
 
           {/* Controles de paginación estilo Cosmos (Ver por páginas o Todo el archivo) */}
           {filtered.length > ITEMS_PER_PAGE && (
