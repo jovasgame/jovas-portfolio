@@ -16,6 +16,7 @@ import { ClientProjectPage } from './pages/ClientProjectPage';
 import { trackPageView, initGlobalClickTracker } from './utils/analyticsTracker';
 import { useRouter } from './utils/router';
 import { useMediaQuery } from './hooks/useMediaQuery';
+import { useCurrentTheme } from './hooks/useTheme';
 
 const AdminDashboard = React.lazy(() =>
   import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
@@ -29,6 +30,7 @@ const MainPortfolioContent: React.FC = () => {
   const [showDashboard, setShowDashboard] = useState(false);
   const { route } = useRouter();
   const isWideScreen = useMediaQuery('(min-width: 1024px)');
+  const theme = useCurrentTheme();
 
   const openSecretAdmin = useCallback(() => {
     if (isAdminLoggedIn) {
@@ -102,22 +104,27 @@ const MainPortfolioContent: React.FC = () => {
     <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-paper text-ink selection:bg-accent selection:text-accent-ink">
       <Navbar currentRoute={route} />
 
-      {/* Fondo: Intro 2026 en bucle al 10%, sutil y sin robar protagonismo */}
+      {/* Fondo: Intro 2026 en bucle, tenida al papel de la marca (claro) o atenuada (oscuro) */}
       {isWideScreen && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 opacity-[0.07]"
+          className={`pointer-events-none fixed inset-0 z-0 ${
+            theme === 'dark' ? 'opacity-[0.08]' : 'opacity-[0.45]'
+          }`}
         >
           <video
-            src="/video/intro-2026.mp4"
-            poster="/video/intro-2026-poster.jpg"
+            key={theme}
+            src={theme === 'dark' ? '/video/intro-2026.mp4' : '/video/intro-2026-bg.mp4'}
+            poster={theme === 'dark' ? '/video/intro-2026-poster.jpg' : undefined}
             autoPlay
             loop
             muted
             playsInline
             preload="auto"
             tabIndex={-1}
-            className="w-full h-full object-cover scale-110 blur-2xl"
+            className={`w-full h-full object-cover scale-110 ${
+              theme === 'dark' ? 'blur-2xl' : 'blur-xl'
+            }`}
           />
         </div>
       )}
