@@ -159,7 +159,9 @@
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    /* "none" (en lugar de translate3d(0,0,0)) para no dejar un containing block
+       que desplace los modales position: fixed de las vistas. */
+    transform: none;
   }
 }
 
@@ -177,7 +179,8 @@
 
 .reveal-block.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
+  will-change: auto;
 }
 
 /* ==================== SPLIT-CHAR HOVER SWAP (exacto a .navbar_link / .footer_link) ==================== */
@@ -251,33 +254,6 @@
 }
 
 .cosmos-vmarquee-wrap:hover .cosmos-vmarquee-track {
-  animation-play-state: paused;
-}
-
-/* ==================== HORIZONTAL NUMBERED AWARDS/PIPELINE MARQUEE ==================== */
-@keyframes cosmosHorizontalMarquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.cosmos-hmarquee-wrap {
-  overflow: hidden;
-  width: 100%;
-}
-
-.cosmos-hmarquee-track {
-  display: flex;
-  gap: 16px;
-  width: max-content;
-  animation: cosmosHorizontalMarquee 38s linear infinite;
-  will-change: transform;
-}
-
-.cosmos-hmarquee-wrap:hover .cosmos-hmarquee-track {
   animation-play-state: paused;
 }
 

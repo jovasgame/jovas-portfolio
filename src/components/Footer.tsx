@@ -154,6 +154,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                 { label: 'Trabajos', path: '/trabajos' },
                 { label: 'Servicios', path: '/', hash: 'servicios' },
                 { label: 'Proceso', path: '/', hash: 'proceso' },
+                { label: 'Certificaciones', path: '/', hash: 'certificaciones' },
                 { label: 'Perfil', path: '/', hash: 'perfil' },
                 { label: 'Contacto', path: '/', hash: 'contacto' }
               ].map((item) => (

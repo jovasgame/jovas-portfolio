@@ -4,6 +4,7 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { useScrollReveal } from '../hooks/useScrollEffects';
 import { navigateTo } from '../utils/router';
 import { FiveStarsBadge } from './CosmosPrimitives';
+import { CertificatesSection } from './CertificatesSection';
 
 const VERTICAL_HIGHLIGHTS = [
   {
@@ -48,47 +49,15 @@ const VERTICAL_HIGHLIGHTS = [
   }
 ];
 
-const PIPELINE_CARDS = [
-  {
-    num: '(01)',
-    title: 'Blender 3D & Cycles',
-    subtitle: 'Modelado, iluminación física y animación 3D'
-  },
-  {
-    num: '(02)',
-    title: 'After Effects Motion',
-    subtitle: 'Composición 2D/3D, tipografía cinética y VFX'
-  },
-  {
-    num: '(03)',
-    title: 'Modelado PBR & GLB',
-    subtitle: 'Activos optimizados para render 4K y WebGL 360°'
-  },
-  {
-    num: '(04)',
-    title: 'Cinema 4D & Lookdev',
-    subtitle: 'Empaques, materiales metálicos y cámaras de estudio'
-  },
-  {
-    num: '(05)',
-    title: 'Photoshop & Concept Art',
-    subtitle: 'Styleframes, key art y dirección visual previa'
-  },
-  {
-    num: '(06)',
-    title: 'Masters 4K · 60 FPS',
-    subtitle: 'Entregas listas para TV, pauta 16:9, 1:1 y 9:16'
-  }
-];
+
 
 /**
- * Bloque ENFOQUE ("We ARE" + Marquesina vertical de reseñas + Franja numerada Awards/Pipeline).
+ * Bloque ENFOQUE ("We ARE" + Marquesina vertical de reseñas + Certificaciones).
  * Se renderiza entre el acordeón de preguntas frecuentes y el formulario de contacto.
  */
 export const IntroMarqueeSection: React.FC = () => {
   const { projects } = usePortfolio();
   const introReveal = useScrollReveal(0.08);
-  const stripReveal = useScrollReveal(0.08);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -194,41 +163,8 @@ export const IntroMarqueeSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Parte inferior: Franja horizontal numerada (01)..(06) estilo Awards de Cosmos Studio */}
-        <div
-          ref={stripReveal.ref}
-          className={`space-y-6 reveal-block ${stripReveal.visible ? 'is-visible' : ''}`}
-        >
-          <div className="space-y-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55 block">
-              PIPELINE Y ESTÁNDARES
-            </span>
-            <h2 className="font-display font-medium text-2xl sm:text-4xl text-ink tracking-tight">
-              Producción técnica preparada para broadcast, pauta y WebGL
-            </h2>
-          </div>
-
-          <div className="cosmos-hmarquee-wrap py-1">
-            <div className="cosmos-hmarquee-track">
-              {[...PIPELINE_CARDS, ...PIPELINE_CARDS].map((card, idx) => (
-                <div
-                  key={`${card.num}-${idx}`}
-                  className="w-[260px] sm:w-[290px] shrink-0 rounded-2xl bg-surface border border-line hover:border-accent/60 p-6 flex flex-col justify-between min-h-[156px] transition-colors"
-                >
-                  <span className="text-xs text-ink/45 tabular block text-center">
-                    {card.num}
-                  </span>
-                  <div className="text-center space-y-1.5 pt-4">
-                    <h3 className="font-display font-medium text-base sm:text-lg text-ink">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs text-ink/55 leading-relaxed">{card.subtitle}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Parte inferior: certificaciones reales del estudio */}
+        <CertificatesSection />
       </div>
     </section>
   );
