@@ -13,7 +13,7 @@ import { FiveStarsBadge, OdometerNumber } from '../components/CosmosPrimitives';
 import { StickyWorksStack } from '../components/StickyWorksStack';
 import { ClientWorksSection } from '../components/ClientWorksSection';
 import { DynamicGridGallery } from '../components/DynamicGridGallery';
-import { PhotoLightbox } from '../components/PhotoLightbox';
+import { ImageViewer } from '../components/ImageViewer';
 import { getClientWorks } from '../data/clientWorks';
 import { PHOTOGRAPHY_ITEMS } from '../data/photography';
 import { FaqContactSection } from '../components/FaqContactSection';
@@ -53,6 +53,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const featuredLeadProject = categoryProjects[0] || null;
   const remainingProjects = categoryProjects.length > 1 ? categoryProjects.slice(1) : categoryProjects;
   const hasWorks = categoryProjects.length > 0;
+  /** Modelado 3D y Fotografía viven del archivo por cliente, sin bloque curado. */
+  const showCuratedWorks = !isPhotography && slug !== 'modelado-3d' && hasWorks;
   const clientGroups = useMemo(() => getClientWorks(slug), [slug]);
   const hasAnyWorks = hasWorks || clientGroups.length > 0;
 
@@ -206,7 +208,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             </div>
           )}
 
-          {!isPhotography && hasWorks && (
+          {showCuratedWorks && (
             <div className="text-center max-w-3xl mx-auto space-y-2.5">
               <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
                 OBRAS
@@ -251,7 +253,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                 </a>
               </div>
             </div>
-            ) : !hasWorks ? null : (
+            ) : !showCuratedWorks ? null : (
             <div className="space-y-12">
               {/* Tarjeta horizontal destacada estilo Cosmos ("Loamly: brand, product UX/UI...") */}
               {featuredLeadProject && (
@@ -365,12 +367,20 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
 
       {/* Visor a pantalla completa de la serie fotográfica */}
       {activePhotoIndex !== null && PHOTOGRAPHY_ITEMS[activePhotoIndex] && (
-        <PhotoLightbox
-          item={PHOTOGRAPHY_ITEMS[activePhotoIndex]}
-          index={activePhotoIndex}
-          total={PHOTOGRAPHY_ITEMS.length}
+        <ImageViewer
+          src={PHOTOGRAPHY_ITEMS[activePhotoIndex].src}
+          alt={PHOTOGRAPHY_ITEMS[activePhotoIndex].alt}
+          title={PHOTOGRAPHY_ITEMS[activePhotoIndex].title}
+          eyebrow="Fotografía"
+          counter={`${String(activePhotoIndex + 1).padStart(2, '0')} / ${String(
+            PHOTOGRAPHY_ITEMS.length
+          ).padStart(2, '0')}`}
+          description={PHOTOGRAPHY_ITEMS[activePhotoIndex].description}
           onClose={() => setActivePhotoIndex(null)}
-          onNavigate={(index) => setActivePhotoIndex(index)}
+          onPrev={() =>
+            setActivePhotoIndex((i) => ((i ?? 0) - 1 + PHOTOGRAPHY_ITEMS.length) % PHOTOGRAPHY_ITEMS.length)
+          }
+          onNext={() => setActivePhotoIndex((i) => ((i ?? 0) + 1) % PHOTOGRAPHY_ITEMS.length)}
         />
       )}
     </div>

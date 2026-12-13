@@ -423,6 +423,9 @@ const CircularGallery = ({
         entry.texture = texture;
         entry.aspect = image.naturalWidth / Math.max(1, image.naturalHeight);
         entry.loaded = true;
+        // Mostrar la textura a plena opacidad en cuanto está lista: evita que las
+        // tarjetas queden lavadas si el bucle de animación no alcanza a fundirlas.
+        entry.ready = 1;
         wake();
       };
       image.src = url;

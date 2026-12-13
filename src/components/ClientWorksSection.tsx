@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import type { CategorySlug } from '../utils/router';
+import { navigateTo } from '../utils/router';
 import { ClientWorkGroup, getClientWorks } from '../data/clientWorks';
+import { SECTION_INTROS, getClientWorkDetail } from '../data/clientWorkDetails';
 import CircularGallery from './CircularGallery';
+import { ImageViewer } from './ImageViewer';
 import { useCurrentTheme } from '../hooks/useTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useScrollReveal } from '../hooks/useScrollEffects';
@@ -36,99 +38,7 @@ const CLIENT_LABELS: Record<string, string> = {
 
 const clientLabel = (group: ClientWorkGroup) => CLIENT_LABELS[group.slug] ?? group.client;
 
-interface LightboxState {
-  group: ClientWorkGroup;
-  index: number;
-}
-
-const WorkLightbox: React.FC<{
-  state: LightboxState;
-  onClose: () => void;
-  onNavigate: (index: number) => void;
-}> = ({ state, onClose, onNavigate }) => {
-  const { group, index } = state;
-  const image = group.images[index];
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowRight') onNavigate((index + 1) % group.images.length);
-      if (event.key === 'ArrowLeft') {
-        onNavigate((index - 1 + group.images.length) % group.images.length);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [group.images.length, index, onClose, onNavigate]);
-
-  return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${clientLabel(group)} — pieza ${index + 1}`}
-      className="fixed inset-0 z-50 bg-chrome/95 flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-6xl max-h-[92vh] flex flex-col rounded-2xl bg-chrome overflow-hidden"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="shrink-0 px-5 py-4 flex items-center justify-between gap-3 border-b border-chrome-line">
-          <div className="min-w-0">
-            <span className="text-[10px] uppercase tracking-[0.14em] text-chrome-ink/50 block">
-              {clientLabel(group)}
-            </span>
-            <span className="font-display font-medium text-sm text-chrome-ink tabular">
-              {String(index + 1).padStart(2, '0')} / {String(group.images.length).padStart(2, '0')}
-            </span>
-          </div>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar imagen"
-            className="w-9 h-9 rounded-xl bg-chrome-soft text-chrome-ink hover:text-accent inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="flex-1 min-h-0 bg-white overflow-auto flex items-center justify-center relative">
-          <img src={image.full} alt={image.alt} className="max-h-full w-auto max-w-full object-contain" />
-
-          {group.images.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate((index - 1 + group.images.length) % group.images.length)}
-                aria-label="Imagen anterior"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-chrome/85 text-chrome-ink hover:text-accent inline-flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate((index + 1) % group.images.length)}
-                aria-label="Imagen siguiente"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-chrome/85 text-chrome-ink hover:text-accent inline-flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    </div>,
-    document.body
-  );
-};
+const projectHref = (group: ClientWorkGroup) => `/proyecto-3d/${group.id}`;
 
 /** Carrusel en abanico (CircularGallery de React Bits) para una marca. */
 const ClientFan: React.FC<{ group: ClientWorkGroup; onOpen: (index: number) => void }> = ({
@@ -268,6 +178,7 @@ const ClientWorkBlock: React.FC<{ group: ClientWorkGroup; category: CategorySlug
 }) => {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const detail = getClientWorkDetail(group.id);
 
   return (
     <div className="space-y-4">
@@ -283,6 +194,15 @@ const ClientWorkBlock: React.FC<{ group: ClientWorkGroup; category: CategorySlug
           </div>
           <p className="text-xs text-ink/50">{GROUP_DESCRIPTORS[category]}</p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => navigateTo(projectHref(group))}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface text-xs font-medium text-ink hover:text-accent transition-colors cursor-pointer"
+        >
+          <span>Ver proyecto</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {isDesktop ? (
@@ -292,10 +212,16 @@ const ClientWorkBlock: React.FC<{ group: ClientWorkGroup; category: CategorySlug
       )}
 
       {lightbox !== null && (
-        <WorkLightbox
-          state={{ group, index: lightbox }}
+        <ImageViewer
+          src={group.images[lightbox].full}
+          alt={group.images[lightbox].alt}
+          title={clientLabel(group)}
+          eyebrow={GROUP_DESCRIPTORS[category]}
+          counter={`${String(lightbox + 1).padStart(2, '0')} / ${String(group.count).padStart(2, '0')}`}
+          description={detail?.images?.[lightbox + 1] || detail?.intro || SECTION_INTROS[category]}
           onClose={() => setLightbox(null)}
-          onNavigate={(index) => setLightbox(index)}
+          onPrev={() => setLightbox((i) => ((i ?? 0) - 1 + group.count) % group.count)}
+          onNext={() => setLightbox((i) => ((i ?? 0) + 1) % group.count)}
         />
       )}
     </div>
@@ -304,7 +230,7 @@ const ClientWorkBlock: React.FC<{ group: ClientWorkGroup; category: CategorySlug
 
 /**
  * Archivo de trabajos reales agrupado por cliente: cada marca muestra su
- * carrusel en abanico (CircularGallery) con sus piezas y nombres completos.
+ * carrusel en abanico, su ficha y el acceso a la página del proyecto.
  */
 export const ClientWorksSection: React.FC<ClientWorksSectionProps> = ({ category }) => {
   const groups = getClientWorks(category);
@@ -313,15 +239,16 @@ export const ClientWorksSection: React.FC<ClientWorksSectionProps> = ({ category
   return (
     <div className="max-w-[1440px] mx-auto space-y-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
+        <div className="space-y-2 max-w-3xl">
           <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block">
             ARCHIVO POR CLIENTE
           </span>
           <h2 className="font-display font-medium text-2xl sm:text-4xl text-ink tracking-tight">
             {SECTION_TITLES[category]}
           </h2>
+          <p className="text-sm text-ink/60 leading-relaxed">{SECTION_INTROS[category]}</p>
         </div>
-        <span className="text-xs text-ink/50 tabular">
+        <span className="text-xs text-ink/50 tabular shrink-0">
           {groups.length} {groups.length === 1 ? 'cliente' : 'clientes'} ·{' '}
           {groups.reduce((total, group) => total + group.count, 0)} piezas
         </span>

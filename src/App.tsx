@@ -12,6 +12,7 @@ import { ScrollToTopButton } from './components/CosmosPrimitives';
 import { WorksArchivePage } from './pages/WorksArchivePage';
 import { CategoryPage } from './pages/CategoryPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
+import { ClientProjectPage } from './pages/ClientProjectPage';
 import { trackPageView, initGlobalClickTracker } from './utils/analyticsTracker';
 import { useRouter } from './utils/router';
 
@@ -91,6 +92,8 @@ const MainPortfolioContent: React.FC = () => {
       ? `cat-${route.slug}`
       : route.view === 'project'
       ? `proj-${route.id}`
+      : route.view === 'client-project'
+      ? `client-${route.id}`
       : route.view;
 
   return (
@@ -116,6 +119,8 @@ const MainPortfolioContent: React.FC = () => {
         {route.view === 'category' && <CategoryPage slug={route.slug} />}
 
         {route.view === 'project' && <ProjectDetailPage projectId={route.id} />}
+
+        {route.view === 'client-project' && <ClientProjectPage groupId={route.id} />}
       </main>
 
       <Footer onSecretAdminTrigger={openSecretAdmin} />

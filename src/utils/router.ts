@@ -231,7 +231,8 @@ export type RouteState =
   | { view: 'home' }
   | { view: 'works' }
   | { view: 'category'; slug: CategorySlug }
-  | { view: 'project'; id: string };
+  | { view: 'project'; id: string }
+  | { view: 'client-project'; id: string };
 
 export const parsePathname = (pathname: string): RouteState => {
   const clean = pathname.replace(/\/+$/, '') || '/';
@@ -247,6 +248,10 @@ export const parsePathname = (pathname: string): RouteState => {
     if (getCategoryMeta(slug)) {
       return { view: 'category', slug };
     }
+  }
+  const clientProjectMatch = clean.match(/^\/(?:proyecto-3d|archivo)\/([^/]+)$/i);
+  if (clientProjectMatch) {
+    return { view: 'client-project', id: decodeURIComponent(clientProjectMatch[1]) };
   }
   const projMatch = clean.match(/^\/(?:proyecto|projects)\/([^/]+)$/i);
   if (projMatch) {
