@@ -288,10 +288,6 @@ export const ServicesProcessSection: React.FC = () => {
     return map;
   }, [projects, photos]);
 
-  const scrollToContact = () => {
-    const el = document.getElementById('contacto');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
 
   const avatarSrc = profile.avatarUrl || '/images/extracted-05.jpg';
 
@@ -507,7 +503,7 @@ export const ServicesProcessSection: React.FC = () => {
         </div>
       </section>
 
-      {/* ==================== BLOQUE 8: POR QUÉ JOVAS + BENTO + GANTT + 01-04 (EXACTO A STEP_29_SHOT_4 & STEP_34_SHOT_1) ==================== */}
+      {/* ==================== BLOQUE 8: PROCESO (GANTT INTERACTIVO + FILOSOFÍA 01-04) ==================== */}
       <section id="proceso" className="py-20 sm:py-28 px-3 sm:px-5 bg-surface border-t border-line">
         <div
           ref={whyReveal.ref}
@@ -515,116 +511,6 @@ export const ServicesProcessSection: React.FC = () => {
             whyReveal.visible ? 'is-visible' : ''
           }`}
         >
-          {/* Cabecera centrada estilo Cosmos ("Why choose us") */}
-          <div className="text-center max-w-3xl mx-auto space-y-5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
-              POR QUÉ ELEGIR JOVAS
-            </span>
-            <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[54px] text-ink leading-[1.06] tracking-[-0.036em]">
-              Un estudio de motion y 3D que diseña, modela y entrega listo para publicar
-            </h2>
-            <p className="text-sm sm:text-base text-ink/65 max-w-xl mx-auto">
-              Sin fricciones entre guion, modelado y postproducción. Comunicación clara en cada hito.
-            </p>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={scrollToContact}
-                className="inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-7 py-3.5 transition-colors cursor-pointer"
-              >
-                Cotizar proyecto
-              </button>
-            </div>
-          </div>
-
-          {/* 2-Column Bento Row (exacto a Weekly Syncs + Red Dot de step_29_shot_4.png) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Izquierda: Revisiones semanales con tarjetas flotantes de horario */}
-            <div className="rounded-[24px] bg-paper p-7 sm:p-9 flex flex-col justify-between gap-8 min-h-[380px]">
-              <div className="space-y-3 max-w-md mx-auto w-full">
-                {[
-                  { time: '10:00 AM', label: 'Kickoff y aprobación de styleframes', tag: 'Hito 01' },
-                  { time: '02:00 PM', label: 'Revisión de animatic y ritmo de cámara', tag: 'Hito 02' },
-                  { time: '05:00 PM', label: 'Entrega de masters 4K y adaptaciones', tag: 'Hito 03' }
-                ].map((slot, idx) => (
-                  <div
-                    key={slot.time}
-                    className={`rounded-2xl bg-surface border p-4 flex items-center justify-between gap-4 ${
-                      idx === 1 ? 'border-accent/60 translate-x-2' : 'border-line'
-                    }`}
-                  >
-                    <div className="space-y-0.5 min-w-0">
-                      <span className="text-[11px] font-medium text-accent tabular block">
-                        {slot.time}
-                      </span>
-                      <span className="text-xs sm:text-sm font-medium text-ink block truncate">
-                        {slot.label}
-                      </span>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-lg bg-paper text-[10px] font-medium text-ink/70 shrink-0 tabular">
-                      {slot.tag}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-1.5 pt-2">
-                <h3 className="font-display font-medium text-2xl text-ink">
-                  Revisiones por hito
-                </h3>
-                <p className="text-sm text-ink/65 max-w-md">
-                  Cada semana alineamos prioridades, revisamos avances reproducibles y cerramos
-                  aprobaciones sin correos interminables.
-                </p>
-              </div>
-            </div>
-
-            {/* Derecha: Modelado 3D PBR / Renders de estudio */}
-            <div className="rounded-[24px] bg-paper p-7 sm:p-9 flex flex-col justify-between gap-6 min-h-[380px] overflow-hidden">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <span className="text-[11px] uppercase tracking-[0.14em] text-accent font-medium block">
-                    MODELADO 3D · PBR
-                  </span>
-                  <h3 className="font-display font-medium text-2xl sm:text-3xl text-ink">
-                    Renders de estudio y mapas de material calibrados
-                  </h3>
-                </div>
-                <a
-                  href="/categoria/modelado-3d"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateTo('/categoria/modelado-3d');
-                  }}
-                  className="shrink-0 px-4 py-2 rounded-xl bg-surface border border-line hover:border-accent text-xs font-medium text-ink hover:text-accent inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span>Ver modelado</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <a
-                href="/categoria/modelado-3d"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('/categoria/modelado-3d');
-                }}
-                className="group relative aspect-[16/9] rounded-2xl overflow-hidden bg-surface border border-line hover:border-accent/60 block transition-colors"
-              >
-                <img
-                  src={getPreviewForSlug['modelado-3d']}
-                  alt="Modelado 3D PBR y renders de estudio de producto"
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-surface/90 text-xs text-ink">
-                  <span>Renders 4K · Mapas PBR 2K/4K · GLB opcional</span>
-                  <span className="text-accent font-medium">Ver obras ↗</span>
-                </div>
-              </a>
-            </div>
-          </div>
-
           {/* ==================== TIMELINE & PROCESS INTERACTIVE GANTT (EXACTO A .tl EN COSMOS) ==================== */}
           <div className="rounded-[24px] bg-paper overflow-hidden">
             {/* Header del tablero Gantt */}
