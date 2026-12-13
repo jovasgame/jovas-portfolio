@@ -725,7 +725,7 @@ export const navigateTo = (path: string, hash?: string) => {
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }, 80);
   } else {
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
   }
 };
 

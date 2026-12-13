@@ -156,13 +156,13 @@ export const HeroSection: React.FC = () => {
                 <div className="absolute inset-0 bg-[#121010]/45 group-hover:bg-[#121010]/30 transition-colors" aria-hidden="true" />
 
                 {/* Micro-etiqueta superior centrada */}
-                <div className="absolute top-4 sm:top-6 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#121010]/90 border border-[#F5F1EB]/18 group-hover:border-[#ED8738] transition-colors">
-                  <span className="w-2 h-2 rounded-full bg-[#C62F38] online-pulse" aria-hidden="true" />
-                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] text-[#F5F1EB]">
+                <div className="absolute top-3.5 sm:top-6 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#121010]/90 border border-[#F5F1EB]/18 group-hover:border-[#ED8738] transition-colors whitespace-nowrap">
+                  <span className="w-2 h-2 rounded-full bg-[#C62F38] online-pulse shrink-0" aria-hidden="true" />
+                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-[#F5F1EB] whitespace-nowrap">
                     SHOWREEL 2025
                   </span>
                   <span className="text-[#F5F1EB]/30" aria-hidden="true">|</span>
-                  <span className="text-[11px] sm:text-xs font-medium text-[#ED8738]">
+                  <span className="text-[11px] sm:text-xs font-medium text-[#ED8738] whitespace-nowrap">
                     Reproducir
                   </span>
                 </div>
