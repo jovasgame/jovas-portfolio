@@ -25,12 +25,12 @@ export const IntroMarqueeSection: React.FC = () => {
           ref={introReveal.ref}
           className={`reveal-block ${introReveal.visible ? 'is-visible' : ''}`}
         >
-          <div className="max-w-3xl space-y-7">
+          <div className="max-w-3xl mx-auto text-center space-y-7">
             <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[56px] leading-[1.04] tracking-[-0.036em] text-ink">
               Resuelvo piezas gráficas complejas, del concepto al render final.
             </h2>
 
-            <div className="space-y-4 text-sm sm:text-base text-ink/75 leading-relaxed">
+            <div className="space-y-4 text-sm sm:text-base text-ink/75 leading-relaxed max-w-2xl mx-auto">
               <p>
                 Llevo más de diez años resolviendo problemas gráficos para marcas: spots, identidades
                 animadas, ilustración, empaque, modelado 3D y fotografía. Cuando una pieza necesita
@@ -43,14 +43,14 @@ export const IntroMarqueeSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-baseline gap-3 pt-1">
+            <div className="flex items-baseline justify-center gap-3 pt-1">
               <span className="font-display font-medium text-3xl sm:text-4xl text-ink tabular">
                 10
               </span>
               <span className="text-sm text-ink/60">Años de Experiencia</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
               <button
                 type="button"
                 onClick={() => scrollToSection('contacto')}

@@ -442,8 +442,14 @@ export const ServicesProcessSection: React.FC = () => {
 
             {/* Sistema orbital concéntrico CSS puro 60fps */}
             <div className="relative flex-1 flex items-center justify-center py-10 min-h-[300px]">
-              {/* Órbita exterior: las 5 disciplinas girando alrededor del isotipo */}
+              {/* Anillo exterior en rotación (solo el anillo y sus puntos se mueven) */}
               <div className="w-[236px] h-[236px] sm:w-[300px] sm:h-[300px] rounded-full border border-dashed border-line relative orbit-cw">
+                <span className="absolute -top-1 left-1/2 w-2 h-2 rounded-full bg-ink/25" />
+                <span className="absolute -bottom-1 left-1/2 w-2 h-2 rounded-full bg-accent/60" />
+              </div>
+
+              {/* Etiquetas fijas con el nombre de cada disciplina (no giran) */}
+              <div className="orbit-labels pointer-events-none absolute inset-0">
                 {[
                   'Animación 2D-3D',
                   'Ilustración Conceptual',
@@ -456,17 +462,11 @@ export const ServicesProcessSection: React.FC = () => {
                     <span
                       key={label}
                       style={{
-                        transform: `rotate(${angle}deg) translate(var(--orbit-r)) rotate(${-angle}deg)`
+                        transform: `rotate(${angle}deg) translate(var(--orbit-r)) rotate(${-angle}deg) translate(-50%, -50%)`
                       }}
-                      className="absolute top-1/2 left-1/2 -ml-[60px] -mt-3 w-[120px] text-center px-2 py-1 rounded-full bg-paper text-[10px] sm:text-[11px] font-medium text-ink leading-tight shadow-[0_2px_10px_rgba(0,0,0,0.06)]"
+                      className="absolute top-1/2 left-1/2 whitespace-nowrap rounded-full bg-paper px-2.5 py-1 text-center text-[10px] sm:text-[11px] font-medium text-ink leading-tight shadow-[0_2px_10px_rgba(0,0,0,0.08)]"
                     >
-                      {/* Contrarrotación para que el nombre se lea siempre derecho mientras orbita */}
-                      <span
-                        className="block"
-                        style={{ animation: 'cosmosOrbitCcw 26s linear infinite' }}
-                      >
-                        {label}
-                      </span>
+                      {label}
                     </span>
                   );
                 })}
