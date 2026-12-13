@@ -50,7 +50,7 @@ interface FaqContactSectionProps {
 }
 
 export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
-  showFaq = true,
+  showFaq = false,
   children
 }) => {
   const { addContactMessage } = usePortfolio();
@@ -106,84 +106,6 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
 
   return (
     <>
-      {/* ==================== BLOQUE 9: FAQ ACORDEÓN 880px (EXACTO A COSMOS BLOCK 10) ==================== */}
-      {showFaq && (
-        <section id="faq" className="py-20 sm:py-28 px-3 sm:px-5 bg-paper border-t border-line">
-          <div className="max-w-[880px] mx-auto space-y-10">
-            <div className="text-center space-y-3">
-              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
-                PREGUNTAS FRECUENTES
-              </span>
-              <h2 className="font-display font-medium text-3xl sm:text-5xl text-ink tracking-[-0.035em]">
-                Preguntas frecuentes
-              </h2>
-            </div>
-
-            <div className="space-y-3">
-              {faqs.map((item, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div
-                    key={item.q}
-                    className={`rounded-2xl bg-surface border transition-colors overflow-hidden ${
-                      isOpen ? 'border-accent/60' : 'border-line hover:border-line'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      aria-expanded={isOpen}
-                      className="w-full px-5 sm:px-7 py-5 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer"
-                    >
-                      <div className="flex items-center gap-4 min-w-0">
-                        <span className="w-7 h-7 rounded-full bg-crimson text-chrome-ink text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular">
-                          {idx + 1}
-                        </span>
-                        <h3 className="font-display font-medium text-sm sm:text-lg text-ink leading-snug">
-                          {item.q}
-                        </h3>
-                      </div>
-                      <span
-                        className={`w-8 h-8 rounded-full border border-line inline-flex items-center justify-center shrink-0 text-ink transition-transform duration-200 ${
-                          isOpen ? 'rotate-45 border-accent text-accent' : ''
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </span>
-                    </button>
-
-                    {isOpen && (
-                      <div className="px-5 sm:px-7 pb-6 pl-16 sm:pl-[72px] text-sm text-ink/75 leading-relaxed">
-                        {item.a}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Tarjeta inferior "¿Aún tienes dudas?" exacta a Cosmos */}
-            <div className="rounded-2xl bg-surface p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div className="space-y-1">
-                <h3 className="font-display font-medium text-xl text-ink">
-                  ¿Aún tienes dudas técnicas sobre tu proyecto?
-                </h3>
-                <p className="text-sm text-ink/60">
-                  Cuéntame formato, plazos y objetivo; te respondo directamente con una propuesta clara.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={scrollToForm}
-                className="shrink-0 inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-chrome-ink font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
-              >
-                Cotizar proyecto
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
 
       {children}
 
