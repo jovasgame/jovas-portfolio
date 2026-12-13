@@ -9,8 +9,6 @@ interface ClientWorksSectionProps {
 }
 
 /** Las piezas de marca e ilustración se muestran completas; renders y fotos, recortados. */
-const COVER_CATEGORIES: CategorySlug[] = ['fotografia', 'modelado-3d'];
-
 const SECTION_TITLES: Record<CategorySlug, string> = {
   animacion: 'Piezas de animación por proyecto',
   ilustracion: 'Series y piezas ilustradas',
@@ -115,10 +113,7 @@ const WorkLightbox: React.FC<{ state: LightboxState; onClose: () => void; onNavi
   );
 };
 
-const ClientMiniCarousel: React.FC<{ group: ClientWorkGroup; fit: 'cover' | 'contain' }> = ({
-  group,
-  fit
-}) => {
+const ClientMiniCarousel: React.FC<{ group: ClientWorkGroup }> = ({ group }) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScroll, setCanScroll] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
@@ -196,9 +191,7 @@ const ClientMiniCarousel: React.FC<{ group: ClientWorkGroup; fit: 'cover' | 'con
               decoding="async"
               width={image.width}
               height={image.height}
-              className={`w-full h-full transition-transform duration-500 group-hover:scale-[1.03] ${
-                fit === 'cover' ? 'object-cover' : 'object-contain p-2'
-              }`}
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
 
             <span className="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-chrome/70 text-chrome-ink inline-flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -227,8 +220,6 @@ export const ClientWorksSection: React.FC<ClientWorksSectionProps> = ({ category
   const groups = getClientWorks(category);
   if (groups.length === 0) return null;
 
-  const fit: 'cover' | 'contain' = COVER_CATEGORIES.includes(category) ? 'cover' : 'contain';
-
   return (
     <div className="max-w-[1440px] mx-auto space-y-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -248,7 +239,7 @@ export const ClientWorksSection: React.FC<ClientWorksSectionProps> = ({ category
 
       <div className="space-y-12">
         {groups.map((group) => (
-          <ClientMiniCarousel key={group.id} group={group} fit={fit} />
+          <ClientMiniCarousel key={group.id} group={group} />
         ))}
       </div>
     </div>

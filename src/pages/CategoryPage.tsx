@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { PhotoItem } from '../types';
 import { getDirectThumbnailUrl } from '../utils/mediaUtils';
@@ -21,14 +21,11 @@ interface CategoryPageProps {
 }
 
 /**
- * Página independiente de Categoría / Servicio — Réplica 1:1 de cosmos.studio/services/product-ux-ui-design:
- * Hero con 5 estrellas + Odómetros gigantes -> Split Acordeón + Preview -> 3 Tarjetas de Enfoque ->
- * Obras seleccionadas (Horizontal Split + Sticky Stack / Galería) ->
- * 3 Etapas acotadas -> Categorías relacionadas -> Contacto.
+ * Página de disciplina: hero con estrellas y odómetros -> tarjetas de enfoque ->
+ * obras seleccionadas + archivo real por cliente -> contacto.
  */
 export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const { projects, photos } = usePortfolio();
-  const [activeCapIdx, setActiveCapIdx] = useState(0);
   const [selectedPhotoIdx, setSelectedPhotoIdx] = useState<number | null>(null);
 
   const meta = getCategoryMeta(slug) || CATEGORY_DEFINITIONS[0];
@@ -44,23 +41,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const clientGroups = useMemo(() => getClientWorks(slug), [slug]);
   const hasAnyWorks = hasWorks || clientGroups.length > 0;
 
-  const previewArtwork = useMemo(() => {
-    if (slug === 'fotografia') {
-      return photos[activeCapIdx % Math.max(1, photos.length)]?.imageUrl || '/images/extracted-04.jpg';
-    }
-    if (categoryProjects.length > 0) {
-      const p = categoryProjects[activeCapIdx % categoryProjects.length];
-      return getDirectThumbnailUrl(p.imageUrl || p.videoUrl, p.category);
-    }
-    return '/images/extracted-01.jpg';
-  }, [slug, photos, categoryProjects, activeCapIdx]);
-
-  const otherCategories = useMemo(
-    () => CATEGORY_DEFINITIONS.filter((c) => c.slug !== slug).slice(0, 3),
-    [slug]
-  );
-
-  const activeCap = meta.capabilities[activeCapIdx] || meta.capabilities[0];
   const activePhoto: PhotoItem | null =
     selectedPhotoIdx !== null && photos[selectedPhotoIdx] ? photos[selectedPhotoIdx] : null;
 
@@ -150,100 +130,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                 label={stat.label}
               />
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== 2. ACORDEÓN INTERACTIVO + PREVIEW VISUAL (EXACTO A COSMOS DX SPLIT) ==================== */}
-      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-surface border-y border-line">
-        <div className="max-w-[1280px] mx-auto space-y-12">
-          <div className="max-w-2xl space-y-2.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block">
-              ALCANCE DE {meta.shortLabel.toUpperCase()}
-            </span>
-            <h2 className="font-display font-medium text-3xl sm:text-5xl text-ink tracking-[-0.035em]">
-              Servicios específicos en {meta.shortLabel}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Izquierda (6 cols): Acordeón interactivo */}
-            <div className="lg:col-span-6 divide-y divide-dashed divide-line border-y border-dashed border-line">
-              {meta.capabilities.map((cap, idx) => {
-                const isOpen = idx === activeCapIdx;
-                return (
-                  <div key={cap.title} className="py-5">
-                    <button
-                      type="button"
-                      onClick={() => setActiveCapIdx(idx)}
-                      aria-expanded={isOpen}
-                      className="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <span
-                          className={`text-xs font-semibold tabular shrink-0 ${
-                            isOpen ? 'text-accent' : 'text-ink/40'
-                          }`}
-                        >
-                          0{idx + 1}
-                        </span>
-                        <h3
-                          className={`font-display font-medium text-lg sm:text-xl transition-colors ${
-                            isOpen ? 'text-ink' : 'text-ink/70 group-hover:text-ink'
-                          }`}
-                        >
-                          {cap.title}
-                        </h3>
-                      </div>
-                      <Plus
-                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-45 text-accent' : 'text-ink/45'
-                        }`}
-                      />
-                    </button>
-
-                    {isOpen && (
-                      <div className="pt-3 pl-8 space-y-3 text-sm text-ink/70 leading-relaxed">
-                        <p>{cap.detail}</p>
-                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-paper text-xs text-accent">
-                          <span>Formatos:</span>
-                          <span className="text-ink/85">{cap.formats}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Derecha (6 cols): Preview visual reactivo al acordeón activo */}
-            <div className="lg:col-span-6 rounded-[24px] bg-paper p-5 sm:p-6 space-y-5">
-              <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden bg-surface">
-                <img
-                  key={previewArtwork}
-                  src={previewArtwork}
-                  alt={activeCap.title}
-                  className="w-full h-full object-cover page-transition"
-                />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div>
-                  <span className="text-[11px] uppercase tracking-[0.12em] text-accent block">
-                    Plazo estimado · {meta.turnaround}
-                  </span>
-                  <span className="font-display font-medium text-base text-ink">
-                    {activeCap.title}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => scrollToId('contacto')}
-                  className="inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-xs px-4 py-2.5 transition-colors cursor-pointer"
-                >
-                  Cotizar proyecto
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -425,57 +311,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
               <ClientWorksSection category={slug} />
             </div>
           )}
-        </div>
-      </section>
-
-      {/* ==================== 5. OTRAS CATEGORÍAS RELACIONADAS ==================== */}
-      <section className="py-12 sm:py-16 px-3 sm:px-5 bg-paper border-t border-dashed border-line">
-        <div className="max-w-[1280px] mx-auto space-y-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display font-medium text-2xl sm:text-3xl text-ink">
-              Disciplinas que también puedes necesitar
-            </h2>
-            <a
-              href="/trabajos"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('/trabajos');
-              }}
-              className="text-xs sm:text-sm text-accent hover:text-ink inline-flex items-center gap-1 transition-colors"
-            >
-              <span>Ver archivo completo</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {otherCategories.map((cat) => (
-              <a
-                key={cat.slug}
-                href={`/categoria/${cat.slug}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo(`/categoria/${cat.slug}`);
-                }}
-                className="group p-6 rounded-2xl bg-surface border border-line hover:border-accent transition-colors flex flex-col justify-between gap-6"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-6 h-6 rounded-full bg-crimson text-chrome-ink text-xs font-semibold inline-flex items-center justify-center tabular">
-                    {cat.index}
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 text-ink/45 group-hover:text-accent" />
-                </div>
-                <div className="space-y-1.5">
-                  <h3 className="font-display font-medium text-xl text-ink group-hover:text-accent transition-colors">
-                    {cat.title}
-                  </h3>
-                  <p className="text-xs text-ink/60 line-clamp-2 leading-relaxed">
-                    {cat.description}
-                  </p>
-                </div>
-              </a>
-            ))}
-          </div>
         </div>
       </section>
 

@@ -21,7 +21,6 @@ export interface CategoryMeta {
   deliverableSummary: string;
   tags: string[];
   odometerStats: { value: string; suffix?: string; label: string }[];
-  capabilities: { title: string; detail: string; formats: string }[];
   approachCards: { title: string; body: string }[];
 }
 
@@ -43,32 +42,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
       { value: '16', suffix: '+', label: 'Piezas de animación publicadas' },
       { value: '10', suffix: '+', label: 'Años en Motion Graphics y 3D' },
       { value: '60', suffix: 'fps', label: 'Fluidez máster de entrega' }
-    ],
-    capabilities: [
-      {
-        title: 'Spots publicitarios y campañas digitales',
-        detail:
-          'Producción completa desde guion visual, styleframes y animatic hasta iluminación, composición y máster final listo para pauta en redes, YouTube o broadcast.',
-        formats: 'ProRes 422 · MP4 H.264 · 16:9, 1:1 y 9:16'
-      },
-      {
-        title: 'Animación de logotipos e intros de marca',
-        detail:
-          'Aperturas dinámicas en 2D y 3D que refuerzan el recuerdo de marca en canales corporativos, conferencias, comerciales y contenido digital.',
-        formats: '60 FPS · Canal alfa transparente · Variantes cortas 3s/5s'
-      },
-      {
-        title: 'Motion graphics explicativos y producto',
-        detail:
-          'Piezas enfocadas en traducir servicios complejos, aplicaciones o beneficios técnicos en secuencias visuales claras y persuasivas.',
-        formats: 'Storyboards aprobados · Diseño de sonido · Subtítulos limpios'
-      },
-      {
-        title: 'Empaquetado gráfico para eventos y streaming',
-        detail:
-          'Sistemas completos de pantallas, transiciones, lower-thirds y loops 3D consistentes con el manual visual de tu marca.',
-        formats: 'Loops sin corte · Archivos listos para OBS / vMix / LED'
-      }
     ],
     approachCards: [
       {
@@ -103,32 +76,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
       { value: '4', suffix: 'K', label: 'Mapas PBR y renders de estudio' },
       { value: '100', suffix: '%', label: 'Topología limpia lista para animar' }
     ],
-    capabilities: [
-      {
-        title: 'Visualización publicitaria de producto',
-        detail:
-          'Renders fotorrealistas de empaques, hardware y productos físicos con control milimétrico de reflejos, etiquetas y materiales.',
-        formats: 'PNG/EXR 4K · Fondo transparente · Múltiples ángulos'
-      },
-      {
-        title: 'Escenarios, arquitectura e interiores 3D',
-        detail:
-          'Modelado detallado de espacios y sets virtuales iluminados con Cycles o Redshift para comerciales y presentaciones.',
-        formats: 'Blender / Cinema 4D · Cámaras múltiples · Pases de luz'
-      },
-      {
-        title: 'Hard-surface, maquinaria y props técnicos',
-        detail:
-          'Piezas mecánicas, vehículos y objetos complejos con UVs ordenadas, mapas normales y rugosidad listos para cine o tiempo real.',
-        formats: 'GLB · FBX · OBJ · Mapas PBR 2K/4K'
-      },
-      {
-        title: 'Lookdev de materiales y shaders a medida',
-        detail:
-          'Desarrollo de metales cepillados, cristales, telas y acabados industriales consistentes con las muestras reales del fabricante.',
-        formats: 'Librería de materiales · Iluminación HDRI calibrada'
-      }
-    ],
     approachCards: [
       {
         title: 'Geometría lista para producción',
@@ -161,38 +108,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
       { value: '04', suffix: '+', label: 'Series de ilustración destacadas' },
       { value: '300', suffix: 'dpi', label: 'Calidad lista para impresión y web' },
       { value: '100', suffix: '%', label: 'Capas separadas para animación' }
-    ],
-    capabilities: [
-      {
-        title: 'Ilustración vectorial limpia y geométrica',
-        detail:
-          'Trazos exactos y escalables a cualquier formato, ideales para identidad visual, empaques, sitios web y gigantografías.',
-        formats: 'SVG · PDF vectorial · AI · PNG alta resolución'
-      },
-      {
-        title: 'Key art y piezas narrativas de campaña',
-        detail:
-          'Ilustraciones con composición dramática, iluminación estudiada y atmósfera diseñada para anuncios y lanzamientos.',
-        formats: 'PSD por capas · 300 DPI · Perfiles RGB y CMYK'
-      },
-      {
-        title: 'Diseño de personajes para marca y motion',
-        detail:
-          'Personajes expresivos y coherentes entregados en capas separadas listas para rigging en After Effects o modelado 3D.',
-        formats: 'Vistas clave · Paleta cerrada · Capas nombradas'
-      },
-      {
-        title: 'Sistemas gráficos y visuales editoriales',
-        detail:
-          'Sets de ilustraciones coherentes para sitios corporativos, presentaciones comerciales y artículos especializados.',
-        formats: 'Guía de estilo · Exportación ligera WebP/SVG'
-      },
-      {
-        title: 'Styleframes y dirección de arte de campaña',
-        detail:
-          'Cuadros clave terminados, color scripts y notas de lookdev que permiten aprobar la estética final antes de comprometer horas de render o rodaje.',
-        formats: 'Tableros 4K · Guía de paleta · Notas de lookdev'
-      }
     ],
     approachCards: [
       {
@@ -227,32 +142,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
       { value: '100', suffix: '%', label: 'Archivos fuente editables y manual entregados' },
       { value: '4', suffix: 'K', label: 'Tableros de presentación listos' }
     ],
-    capabilities: [
-      {
-        title: 'Identidad visual y diseño de logotipo',
-        detail:
-          'Construcción de imagotipo con versiones principal, reducida y monocromática, área de resguardo y usos correctos sobre fondo claro, oscuro y fotografía.',
-        formats: 'SVG · AI · PDF vectorial · PNG alta resolución'
-      },
-      {
-        title: 'Sistema de marca y manual accionable',
-        detail:
-          'Paleta, jerarquía tipográfica, retícula, iconografía y tono visual documentados en un manual breve para que tu equipo aplique la marca sin ambigüedades.',
-        formats: 'Brand book PDF · Tokens de color · Guía de uso'
-      },
-      {
-        title: 'Aplicaciones, empaque y papelería',
-        detail:
-          'Etiquetas, empaques, presentaciones, piezas editoriales y material corporativo con pruebas de impresión y archivos listos para producción real.',
-        formats: 'CMYK prensa · Mockups 3D · Dieline de empaque'
-      },
-      {
-        title: 'Brand motion e identidad animada',
-        detail:
-          'Traducción de la identidad a movimiento: apertura de logotipo, transiciones y sistema gráfico 2D/3D consistente con el manual de marca.',
-        formats: 'Logo animado 60 FPS · Canal alfa · Loops y bumpers'
-      }
-    ],
     approachCards: [
       {
         title: 'Diagnóstico antes de diseñar',
@@ -285,32 +174,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
       { value: '07', suffix: '', label: 'Piezas fotográficas en archivo' },
       { value: 'RAW', suffix: '', label: 'Revelado tonal calibrado' },
       { value: '10', suffix: '+', label: 'Años estudiando óptica y luz' }
-    ],
-    capabilities: [
-      {
-        title: 'Composición arquitectónica y urbana',
-        detail:
-          'Encuadres limpios centrados en líneas estructurales, perspectiva y contraste tonal en locaciones reales.',
-        formats: 'Alta resolución · Perfil de color calibrado'
-      },
-      {
-        title: 'Captura de texturas y superficies reales',
-        detail:
-          'Registro de materiales orgánicos e industriales que alimentan bibliotecas PBR y referencias de dirección de arte.',
-        formats: 'Galería curada · Uso editorial y visual'
-      },
-      {
-        title: 'Dirección de luz natural y contraste',
-        detail:
-          'Control de sombras, reflejos y profundidad de campo aplicada a proyectos visuales, portadas y material editorial.',
-        formats: 'Entregables web optimizados y print'
-      },
-      {
-        title: 'Integración de fotografía con 3D',
-        detail:
-          'Captura de backplates y referencias lumínicas reales para integrar objetos tridimensionales en entornos fotográficos.',
-        formats: 'Backplates RAW · Referencias de iluminación'
-      }
     ],
     approachCards: [
       {
