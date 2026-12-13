@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Layers, Save } from 'lucide-react';
+import { Images, Layers, Save } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { CATEGORY_DEFINITIONS, CategorySlug } from '../../utils/router';
 import { ImageUploader } from '../ImageUploader';
+import { WorkImagePicker } from './WorkImagePicker';
 
 const DEFAULT_PREVIEWS: Record<CategorySlug, string> = {
   animacion: '/images/extracted-01.jpg',
@@ -12,6 +13,8 @@ const DEFAULT_PREVIEWS: Record<CategorySlug, string> = {
   fotografia: '/images/extracted-04.jpg'
 };
 
+const categoryLabel = (slug: string): string =>
+  CATEGORY_DEFINITIONS.find((category) => category.slug === slug)?.shortLabel || slug;
 interface ServiceRow {
   image: string;
   title: string;
@@ -33,6 +36,7 @@ export const ServiceImagesEditor: React.FC = () => {
     return initial;
   });
   const [saved, setSaved] = useState(false);
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
 
   const update = (slug: string, patch: Partial<ServiceRow>) => {
     setRows((prev) => ({ ...prev, [slug]: { ...prev[slug], ...patch } }));
@@ -88,6 +92,15 @@ export const ServiceImagesEditor: React.FC = () => {
                 label="Imagen de la disciplina"
               />
 
+              <button
+                type="button"
+                onClick={() => setPickerFor(category.slug)}
+                className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/5 hover:bg-white/10 text-[#ED8738] text-[11px] font-bold border border-[#ED8738]/40 transition-colors cursor-pointer"
+              >
+                <Images className="w-3.5 h-3.5" />
+                Elegir de mis trabajos
+              </button>
+
               <input
                 type="text"
                 value={row.title}
@@ -119,6 +132,15 @@ export const ServiceImagesEditor: React.FC = () => {
           Guardar Servicios
         </button>
       </div>
+
+      <WorkImagePicker
+        open={pickerFor !== null}
+        target={pickerFor ? categoryLabel(pickerFor) : ''}
+        onClose={() => setPickerFor(null)}
+        onSelect={(url) => {
+          if (pickerFor) update(pickerFor, { image: url });
+        }}
+      />
     </form>
   );
 };
