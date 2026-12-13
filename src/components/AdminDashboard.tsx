@@ -3,6 +3,7 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { Project, ProjectCategory, ProjectSpec, SocialLinkItem, PhotoItem } from '../types';
 import { ImageUploader } from './ImageUploader';
 import { SiteTextsEditor } from './admin/SiteTextsEditor';
+import { ArchiveImportPanel } from './admin/ArchiveImportPanel';
 import { ProjectThumbnail } from './ProjectThumbnail';
 import { 
  Plus, 
@@ -1085,7 +1086,9 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  {activeTab === 'projects' && (
  <div className="space-y-6">
 
-  {/* Aviso: los destacados alimentan el slider del inicio */}
+  <ArchiveImportPanel />
+
+ {/* Aviso: los destacados alimentan el slider del inicio */}
   <div className="flex items-start gap-3 bg-[#ED8738]/10 border border-[#ED8738]/30 p-4 rounded-none">
   <Star className="w-4 h-4 text-[#ED8738] fill-current shrink-0 mt-0.5" />
   <p className="text-[11px] leading-relaxed text-[#F5F1EB]/80">

@@ -57,7 +57,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const hasWorks = categoryProjects.length > 0;
   /** Modelado 3D y Fotografía viven del archivo por cliente, sin bloque curado. */
   const showCuratedWorks =
-    !isPhotography && !isIllustration && slug !== 'modelado-3d' && hasWorks;
+    !isPhotography &&
+    !isIllustration &&
+    slug !== 'modelado-3d' &&
+    slug !== 'marcas-branding' &&
+    hasWorks;
   const clientGroups = useMemo(() => getClientWorks(slug), [slug]);
   const hasAnyWorks = hasWorks || clientGroups.length > 0;
 
