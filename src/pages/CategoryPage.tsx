@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { getDirectThumbnailUrl, handleThumbFallback } from '../utils/mediaUtils';
 import {
   CATEGORY_DEFINITIONS,
   CategorySlug,
@@ -10,7 +9,7 @@ import {
   projectMatchesCategory
 } from '../utils/router';
 import { OdometerNumber } from '../components/CosmosPrimitives';
-import { StickyWorksStack } from '../components/StickyWorksStack';
+import { ArchiveChromaGrid } from '../components/ArchiveChromaGrid';
 import { ClientWorksSection } from '../components/ClientWorksSection';
 import { DynamicGridGallery } from '../components/DynamicGridGallery';
 import { ImageViewer } from '../components/ImageViewer';
@@ -52,16 +51,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
     [projects, meta]
   );
 
-  const featuredLeadProject = categoryProjects[0] || null;
-  const remainingProjects = categoryProjects.length > 1 ? categoryProjects.slice(1) : categoryProjects;
   const hasWorks = categoryProjects.length > 0;
-  /** Modelado 3D y Fotografía viven del archivo por cliente, sin bloque curado. */
-  const showCuratedWorks =
-    !isPhotography &&
-    !isIllustration &&
-    slug !== 'modelado-3d' &&
-    slug !== 'marcas-branding' &&
-    hasWorks;
   const clientGroups = useMemo(() => getClientWorks(slug), [slug]);
   const hasAnyWorks = hasWorks || clientGroups.length > 0;
 
@@ -211,16 +201,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             </div>
           )}
 
-          {showCuratedWorks && (
-            <div className="text-center max-w-3xl mx-auto space-y-2.5">
-              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
-                OBRAS
-              </span>
-              <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[54px] text-ink tracking-[-0.036em]">
-                Trabajos seleccionados de {meta.shortLabel}
-              </h2>
-            </div>
-          )}
 
           {/* Ilustración: 12 piezas en tarjetas con nombre y su ficha al abrir */}
           {isIllustration && (
@@ -279,72 +259,10 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                 </a>
               </div>
             </div>
-            ) : !showCuratedWorks ? null : (
-            <div className="space-y-12">
-              {/* Tarjeta horizontal destacada estilo Cosmos ("Loamly: brand, product UX/UI...") */}
-              {featuredLeadProject && (
-                <div className="max-w-[1280px] mx-auto rounded-[26px] bg-surface p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                  <div className="lg:col-span-5 space-y-5">
-                    <span className="text-xs italic text-ink/55 block tabular">
-                      {featuredLeadProject.category} · {featuredLeadProject.year}
-                    </span>
-                    <h3 className="font-display font-medium text-2xl sm:text-4xl text-ink leading-tight">
-                      {featuredLeadProject.title}
-                    </h3>
-                    {featuredLeadProject.description && (
-                      <p className="text-sm text-ink/70 leading-relaxed">
-                        {featuredLeadProject.description}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap gap-2">
-                      {(featuredLeadProject.tags || []).map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-3 py-1 rounded-full bg-paper text-xs text-ink/75"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="pt-2">
-                      <a
-                        href={`/proyecto/${encodeURIComponent(featuredLeadProject.id)}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigateTo(`/proyecto/${encodeURIComponent(featuredLeadProject.id)}`);
-                        }}
-                        className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-ink text-paper hover:bg-accent hover:text-accent-ink font-semibold text-xs sm:text-sm transition-colors"
-                      >
-                        <span>Ver caso de estudio</span>
-                        <ArrowUpRight className="w-4 h-4" />
-                      </a>
-                    </div>
-                  </div>
-
-                  <a
-                    href={`/proyecto/${encodeURIComponent(featuredLeadProject.id)}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateTo(`/proyecto/${encodeURIComponent(featuredLeadProject.id)}`);
-                    }}
-                    className="lg:col-span-7 group block aspect-[16/10] rounded-2xl overflow-hidden bg-paper border border-line hover:border-accent/60 transition-colors"
-                  >
-                    <img
-                      src={getDirectThumbnailUrl(
-                        featuredLeadProject.imageUrl || featuredLeadProject.videoUrl,
-                        featuredLeadProject.category
-                      )}
-                      onError={handleThumbFallback}
-                        alt={featuredLeadProject.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </a>
-                </div>
-              )}
-
-              {/* Resto de obras de esta categoría en StickyWorksStack con efecto overlap */}
-              {remainingProjects.length > 0 && <StickyWorksStack projects={remainingProjects} />}
-            </div>
+            ) : (
+              categoryProjects.length > 0 && (
+                <ArchiveChromaGrid projects={categoryProjects} />
+              )
             ))}
 
           {/* Archivo real por cliente: mini-carrusel por cada marca trabajada */}
