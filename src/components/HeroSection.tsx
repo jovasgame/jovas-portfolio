@@ -1,15 +1,14 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowUpRight, Play, X } from 'lucide-react';
-import { usePortfolio } from '../context/PortfolioContext';
-const extractYouTubeId = (url?: string): string | null => {
-  if (!url) return null;
-  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-  return m ? m[1] : null;
-};
 import { useScrollParallax } from '../hooks/useScrollEffects';
 import { CategorySlug, navigateTo } from '../utils/router';
 import { MonumentalWordmark } from './MonumentalWordmark';
 import { VerticalSlider, VerticalSlide } from './VerticalSlider';
+
+/** Intro oficial del nuevo logo (2026), servido en local y optimizado para web. */
+const INTRO_VIDEO_SRC = '/video/intro-2026.mp4';
+const INTRO_VIDEO_POSTER = '/video/intro-2026-poster.jpg';
+const INTRO_LABEL = 'INTRO 2026';
 
 const HERO_PILLARS: { label: string; slug: CategorySlug }[] = [
   { label: 'Animación 2D-3D', slug: 'animacion' },
@@ -43,23 +42,11 @@ const HERO_SLIDES: VerticalSlide[] = [
 ];
 
 export const HeroSection: React.FC = () => {
-  const { projects } = usePortfolio();
-  const [isPlayingReel, setIsPlayingReel] = useState(false);
+  const [isPlayingIntro, setIsPlayingIntro] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-
-  const showreelProject = useMemo(() => {
-    return (
-      projects.find((p) => p.videoUrl && /intro|reel|showreel/i.test(p.title)) ||
-      projects.find((p) => p.videoUrl) ||
-      projects[0]
-    );
-  }, [projects]);
-
-  const videoUrl = showreelProject?.videoUrl || '';
-  const ytId = extractYouTubeId(videoUrl);
 
   // Scrub de scroll estilo Cosmos Studio: comprime suavemente el wordmark y expande/mueve el showreel a 60fps
   useScrollParallax(sectionRef, ({ scrollY }) => {
@@ -122,25 +109,29 @@ export const HeroSection: React.FC = () => {
           ))}
         </div>
 
-        {/* 3. Escenario Showreel redondeado con tipografía cinética superpuesta y reproductor inline */}
+        {/* 3. Escenario: slider vertical de disciplinas + reproductor del intro del logo */}
         <div
           ref={stageRef}
           className="rounded-[20px] sm:rounded-[28px] overflow-hidden bg-chrome will-change-transform"
         >
           <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/9] w-full bg-chrome overflow-hidden">
-            {isPlayingReel && ytId ? (
+            {isPlayingIntro ? (
               <>
-                <iframe
-                  src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`}
-                  title="JOVAS Motion Designer — Showreel"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full border-0"
+                <video
+                  src={INTRO_VIDEO_SRC}
+                  poster={INTRO_VIDEO_POSTER}
+                  title={`JOVAS Motion Designer — ${INTRO_LABEL}`}
+                  aria-label={`${INTRO_LABEL} — JOVAS Motion Designer`}
+                  className="w-full h-full object-contain bg-black"
+                  controls
+                  autoPlay
+                  playsInline
+                  preload="auto"
                 />
                 <button
                   type="button"
-                  onClick={() => setIsPlayingReel(false)}
-                  aria-label="Cerrar showreel"
+                  onClick={() => setIsPlayingIntro(false)}
+                  aria-label="Cerrar intro"
                   className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-chrome/90 border border-chrome-line text-xs font-medium text-chrome-ink hover:border-accent cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -156,16 +147,16 @@ export const HeroSection: React.FC = () => {
                   slides={HERO_SLIDES}
                 />
 
-                {/* Acceso al showreel sobre el slider */}
+                {/* Reproducir el intro del logo nuevo sobre el slider */}
                 <button
                   type="button"
-                  onClick={() => (ytId ? setIsPlayingReel(true) : navigateTo('/trabajos'))}
-                  aria-label="Reproducir Showreel de JOVAS Motion Designer"
+                  onClick={() => setIsPlayingIntro(true)}
+                  aria-label={`Reproducir ${INTRO_LABEL} de JOVAS Motion Designer`}
                   className="absolute top-4 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-chrome/85 border border-chrome-line hover:border-accent transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <span className="w-2 h-2 rounded-full bg-crimson online-pulse shrink-0" aria-hidden="true" />
                   <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-chrome-ink whitespace-nowrap">
-                    SHOWREEL 2025
+                    {INTRO_LABEL}
                   </span>
                   <span className="text-chrome-ink/30" aria-hidden="true">|</span>
                   <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-accent whitespace-nowrap">
