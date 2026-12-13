@@ -298,7 +298,7 @@ export const ServicesProcessSection: React.FC = () => {
   return (
     <>
       {/* ==================== BLOQUE 6: DISCIPLINAS / SERVICIOS ==================== */}
-      <section id="servicios" className="py-20 sm:py-28 px-3 sm:px-5 bg-surface border-y border-ink/10">
+      <section id="servicios" className="py-20 sm:py-28 px-3 sm:px-5 bg-surface border-y border-line">
         <div
           ref={servicesReveal.ref}
           className={`max-w-[1440px] mx-auto space-y-12 reveal-block ${
@@ -327,7 +327,7 @@ export const ServicesProcessSection: React.FC = () => {
           </div>
 
           {/* Lista de filas con índice #C62F38, tags, botón Ver categoría y preview real a la derecha */}
-          <div className="border-t border-dashed border-ink/18 divide-y divide-dashed divide-ink/18">
+          <div className="border-t border-dashed border-line divide-y divide-dashed divide-line">
             {CATEGORY_DEFINITIONS.map((cat) => (
                   <div
                     key={cat.slug}
@@ -348,7 +348,7 @@ export const ServicesProcessSection: React.FC = () => {
                         {cat.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-3.5 py-1.5 rounded-full bg-paper border border-ink/10 text-xs text-ink/75"
+                            className="px-3.5 py-1.5 rounded-full bg-paper text-xs text-ink/75"
                           >
                             {tag}
                           </span>
@@ -378,7 +378,7 @@ export const ServicesProcessSection: React.FC = () => {
                           e.preventDefault();
                           navigateTo(`/categoria/${cat.slug}`);
                         }}
-                        className="block w-full sm:w-[320px] aspect-[16/10] rounded-2xl overflow-hidden bg-paper border border-ink/12 group-hover:border-accent/60 transition-colors"
+                        className="block w-full sm:w-[320px] aspect-[16/10] rounded-2xl overflow-hidden bg-paper border border-line group-hover:border-accent/60 transition-colors"
                       >
                         <img
                           src={getPreviewForSlug[cat.slug]}
@@ -406,7 +406,7 @@ export const ServicesProcessSection: React.FC = () => {
           }`}
         >
           {/* Tarjeta izquierda: Sobre el estudio */}
-          <div className="lg:col-span-6 rounded-[24px] bg-surface border border-ink/12 p-7 sm:p-11 flex flex-col justify-between gap-10">
+          <div className="lg:col-span-6 rounded-[24px] bg-surface p-7 sm:p-11 flex flex-col justify-between gap-10">
             <div className="space-y-5">
               <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
                 SOBRE EL ESTUDIO
@@ -421,9 +421,9 @@ export const ServicesProcessSection: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-dashed border-ink/14">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-dashed border-line">
               <div className="space-y-2">
-                <span className="w-9 h-9 rounded-full bg-paper border border-ink/15 text-accent inline-flex items-center justify-center">
+                <span className="w-9 h-9 rounded-full bg-paper text-accent inline-flex items-center justify-center">
                   <Globe className="w-4 h-4" />
                 </span>
                 <h3 className="font-display font-medium text-base text-ink">
@@ -434,7 +434,7 @@ export const ServicesProcessSection: React.FC = () => {
                 </p>
               </div>
               <div className="space-y-2">
-                <span className="w-9 h-9 rounded-full bg-paper border border-ink/15 text-accent inline-flex items-center justify-center">
+                <span className="w-9 h-9 rounded-full bg-paper text-accent inline-flex items-center justify-center">
                   <Sparkles className="w-4 h-4" />
                 </span>
                 <h3 className="font-display font-medium text-base text-ink">
@@ -448,7 +448,7 @@ export const ServicesProcessSection: React.FC = () => {
           </div>
 
           {/* Tarjeta derecha: Órbitas concéntricas rotando en torno al isotipo oficial de JOVAS */}
-          <div className="lg:col-span-6 rounded-[24px] bg-surface border border-ink/12 p-7 sm:p-11 flex flex-col justify-between overflow-hidden relative min-h-[460px]">
+          <div className="lg:col-span-6 rounded-[24px] bg-surface p-7 sm:p-11 flex flex-col justify-between overflow-hidden relative min-h-[460px]">
             <div className="relative z-10 flex items-center justify-between gap-4">
               <div>
                 <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block mb-1">
@@ -458,7 +458,7 @@ export const ServicesProcessSection: React.FC = () => {
                   Criterio humano, ejecución 3D ágil
                 </h3>
               </div>
-              <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-paper border border-ink/14 text-[11px] text-ink/75 tabular">
+              <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-paper text-[11px] text-ink/75 tabular">
                 60 FPS · PBR
               </span>
             </div>
@@ -466,11 +466,11 @@ export const ServicesProcessSection: React.FC = () => {
             {/* Sistema orbital concéntrico CSS puro 60fps */}
             <div className="relative flex-1 flex items-center justify-center py-10 min-h-[300px]">
               {/* Órbita exterior */}
-              <div className="w-[268px] h-[268px] sm:w-[310px] sm:h-[310px] rounded-full border border-dashed border-ink/18 relative orbit-cw">
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-paper border border-ink/20 text-[11px] font-medium text-ink whitespace-nowrap">
+              <div className="w-[268px] h-[268px] sm:w-[310px] sm:h-[310px] rounded-full border border-dashed border-line relative orbit-cw">
+                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-paper text-[11px] font-medium text-ink whitespace-nowrap">
                   Blender 3D
                 </span>
-                <span className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-paper border border-ink/20 text-[11px] font-medium text-ink whitespace-nowrap">
+                <span className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-paper text-[11px] font-medium text-ink whitespace-nowrap">
                   After Effects
                 </span>
                 <span className="absolute top-1/2 -left-8 -translate-y-1/2 px-2.5 py-1 rounded-full bg-paper border border-accent/50 text-[11px] font-medium text-accent">
@@ -482,13 +482,13 @@ export const ServicesProcessSection: React.FC = () => {
               </div>
 
               {/* Órbita interior contra-rotación */}
-              <div className="absolute w-[176px] h-[176px] sm:w-[200px] sm:h-[200px] rounded-full border border-ink/14 orbit-ccw">
+              <div className="absolute w-[176px] h-[176px] sm:w-[200px] sm:h-[200px] rounded-full border border-line orbit-ccw">
                 <span className="absolute -top-2.5 right-6 w-2.5 h-2.5 rounded-full bg-accent" />
                 <span className="absolute -bottom-2.5 left-6 w-2.5 h-2.5 rounded-full bg-crimson" />
               </div>
 
               {/* Núcleo: Isotipo oficial de JOVAS */}
-              <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-paper border border-ink/20 flex items-center justify-center p-4">
+              <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-paper flex items-center justify-center p-4">
                 <img
                   src="/brand/isotipo-color.png"
                   alt="Isotipo oficial JOVAS"
@@ -499,7 +499,7 @@ export const ServicesProcessSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-ink/55 pt-2 border-t border-dashed border-ink/12">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-ink/55 pt-2 border-t border-dashed border-line">
               <span>Dirección creativa + Modelado + Animación + Post</span>
               <span className="text-accent font-medium">Un solo estudio</span>
             </div>
@@ -508,7 +508,7 @@ export const ServicesProcessSection: React.FC = () => {
       </section>
 
       {/* ==================== BLOQUE 8: POR QUÉ JOVAS + BENTO + GANTT + 01-04 (EXACTO A STEP_29_SHOT_4 & STEP_34_SHOT_1) ==================== */}
-      <section id="proceso" className="py-20 sm:py-28 px-3 sm:px-5 bg-surface border-t border-ink/10">
+      <section id="proceso" className="py-20 sm:py-28 px-3 sm:px-5 bg-surface border-t border-line">
         <div
           ref={whyReveal.ref}
           className={`max-w-[1440px] mx-auto space-y-14 sm:space-y-16 reveal-block ${
@@ -540,7 +540,7 @@ export const ServicesProcessSection: React.FC = () => {
           {/* 2-Column Bento Row (exacto a Weekly Syncs + Red Dot de step_29_shot_4.png) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Izquierda: Revisiones semanales con tarjetas flotantes de horario */}
-            <div className="rounded-[24px] bg-paper border border-ink/12 p-7 sm:p-9 flex flex-col justify-between gap-8 min-h-[380px]">
+            <div className="rounded-[24px] bg-paper p-7 sm:p-9 flex flex-col justify-between gap-8 min-h-[380px]">
               <div className="space-y-3 max-w-md mx-auto w-full">
                 {[
                   { time: '10:00 AM', label: 'Kickoff y aprobación de styleframes', tag: 'Hito 01' },
@@ -550,7 +550,7 @@ export const ServicesProcessSection: React.FC = () => {
                   <div
                     key={slot.time}
                     className={`rounded-2xl bg-surface border p-4 flex items-center justify-between gap-4 ${
-                      idx === 1 ? 'border-accent/60 translate-x-2' : 'border-ink/10'
+                      idx === 1 ? 'border-accent/60 translate-x-2' : 'border-line'
                     }`}
                   >
                     <div className="space-y-0.5 min-w-0">
@@ -561,7 +561,7 @@ export const ServicesProcessSection: React.FC = () => {
                         {slot.label}
                       </span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-lg bg-paper border border-ink/12 text-[10px] font-medium text-ink/70 shrink-0 tabular">
+                    <span className="px-2.5 py-1 rounded-lg bg-paper text-[10px] font-medium text-ink/70 shrink-0 tabular">
                       {slot.tag}
                     </span>
                   </div>
@@ -580,7 +580,7 @@ export const ServicesProcessSection: React.FC = () => {
             </div>
 
             {/* Derecha: Modelado 3D PBR / Renders de estudio */}
-            <div className="rounded-[24px] bg-paper border border-ink/12 p-7 sm:p-9 flex flex-col justify-between gap-6 min-h-[380px] overflow-hidden">
+            <div className="rounded-[24px] bg-paper p-7 sm:p-9 flex flex-col justify-between gap-6 min-h-[380px] overflow-hidden">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1.5">
                   <span className="text-[11px] uppercase tracking-[0.14em] text-accent font-medium block">
@@ -596,7 +596,7 @@ export const ServicesProcessSection: React.FC = () => {
                     e.preventDefault();
                     navigateTo('/categoria/modelado-3d');
                   }}
-                  className="shrink-0 px-4 py-2 rounded-xl bg-surface border border-ink/18 hover:border-accent text-xs font-medium text-ink hover:text-accent inline-flex items-center gap-1.5 transition-colors"
+                  className="shrink-0 px-4 py-2 rounded-xl bg-surface border border-line hover:border-accent text-xs font-medium text-ink hover:text-accent inline-flex items-center gap-1.5 transition-colors"
                 >
                   <span>Ver modelado</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -609,7 +609,7 @@ export const ServicesProcessSection: React.FC = () => {
                   e.preventDefault();
                   navigateTo('/categoria/modelado-3d');
                 }}
-                className="group relative aspect-[16/9] rounded-2xl overflow-hidden bg-surface border border-ink/12 hover:border-accent/60 block transition-colors"
+                className="group relative aspect-[16/9] rounded-2xl overflow-hidden bg-surface border border-line hover:border-accent/60 block transition-colors"
               >
                 <img
                   src={getPreviewForSlug['modelado-3d']}
@@ -617,7 +617,7 @@ export const ServicesProcessSection: React.FC = () => {
                   loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-surface/90 border border-ink/14 text-xs text-ink">
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-surface/90 text-xs text-ink">
                   <span>Renders 4K · Mapas PBR 2K/4K · GLB opcional</span>
                   <span className="text-accent font-medium">Ver obras ↗</span>
                 </div>
@@ -626,9 +626,9 @@ export const ServicesProcessSection: React.FC = () => {
           </div>
 
           {/* ==================== TIMELINE & PROCESS INTERACTIVE GANTT (EXACTO A .tl EN COSMOS) ==================== */}
-          <div className="rounded-[24px] bg-paper border border-ink/14 overflow-hidden">
+          <div className="rounded-[24px] bg-paper overflow-hidden">
             {/* Header del tablero Gantt */}
-            <div className="p-6 sm:p-8 bg-surface/60 border-b border-ink/10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="p-6 sm:p-8 bg-surface/60 border-b border-line flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-1.5">
                 <h3 className="font-display font-medium text-2xl sm:text-3xl text-ink">
                   Cronograma y proceso
@@ -639,7 +639,7 @@ export const ServicesProcessSection: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-surface border border-ink/12">
+                <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-surface">
                   <img
                     src={avatarSrc}
                     alt="José Luis Vásquez"
@@ -653,7 +653,7 @@ export const ServicesProcessSection: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-surface border border-ink/12">
+                <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-surface">
                   <Calendar className="w-4 h-4 text-accent" />
                   <div className="leading-tight">
                     <span className="text-[10px] uppercase tracking-[0.12em] text-ink/50 block">
@@ -668,8 +668,8 @@ export const ServicesProcessSection: React.FC = () => {
             </div>
 
             {/* Barra de pestañas + chips de alcance */}
-            <div className="px-6 sm:px-8 py-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-ink/10">
-              <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-surface border border-ink/10">
+            <div className="px-6 sm:px-8 py-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-line">
+              <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-surface">
                 {GANTT_LINES.map((line, idx) => {
                   const active = idx === ganttLineIdx;
                   return (
@@ -696,7 +696,7 @@ export const ServicesProcessSection: React.FC = () => {
                 {activeLine.chips.map((chip) => (
                   <span
                     key={chip}
-                    className="px-3 py-1 rounded-full bg-surface border border-ink/12 text-[11px] text-ink/70"
+                    className="px-3 py-1 rounded-full bg-surface text-[11px] text-ink/70"
                   >
                     {chip}
                   </span>
@@ -707,7 +707,7 @@ export const ServicesProcessSection: React.FC = () => {
             {/* Grilla Gantt W1..W6 con conectores verticales y barras clicables */}
             <div className="p-6 sm:p-8 relative">
               {/* Cabeceras verticales W1..W6 */}
-              <div className="hidden md:grid grid-cols-6 text-[11px] uppercase tracking-[0.12em] text-ink/40 pb-4 mb-2 border-b border-dashed border-ink/12 tabular">
+              <div className="hidden md:grid grid-cols-6 text-[11px] uppercase tracking-[0.12em] text-ink/40 pb-4 mb-2 border-b border-dashed border-line tabular">
                 <span>ETAPA 01</span>
                 <span>ETAPA 02</span>
                 <span>ETAPA 03</span>
@@ -734,7 +734,7 @@ export const ServicesProcessSection: React.FC = () => {
                               ? 'bg-surface border-accent text-ink'
                               : phase.highlight
                               ? 'bg-surface border-accent/70 text-ink hover:border-accent'
-                              : 'bg-surface/75 border-ink/14 text-ink/85 hover:border-ink/40'
+                              : 'bg-surface/75 border-line text-ink/85 hover:border-line'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -772,7 +772,7 @@ export const ServicesProcessSection: React.FC = () => {
               </div>
 
               {/* Panel de detalle en vivo de la etapa activa (exacto a .tl-det en step_34_shot_1.png) */}
-              <div className="mt-8 pt-6 border-t border-dashed border-ink/14 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="mt-8 pt-6 border-t border-dashed border-line grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-7 space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-display font-semibold text-lg text-ink">
@@ -820,10 +820,10 @@ export const ServicesProcessSection: React.FC = () => {
               return (
                 <div
                   key={card.num}
-                  className="rounded-[20px] bg-paper border border-ink/10 hover:border-accent/60 p-6 sm:p-7 flex flex-col justify-between gap-10 min-h-[340px] transition-colors"
+                  className="rounded-[20px] bg-paper border border-line hover:border-accent/60 p-6 sm:p-7 flex flex-col justify-between gap-10 min-h-[340px] transition-colors"
                 >
                   <div className="flex items-start justify-between">
-                    <span className="w-11 h-11 rounded-full bg-surface border border-ink/14 text-accent inline-flex items-center justify-center">
+                    <span className="w-11 h-11 rounded-full bg-surface text-accent inline-flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </span>
                     <span className="text-xs text-ink/45 tabular">{card.num}</span>

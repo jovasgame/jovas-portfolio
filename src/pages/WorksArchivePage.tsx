@@ -122,7 +122,7 @@ export const WorksArchivePage: React.FC = () => {
                   className={`min-w-[180px] px-4 py-3 rounded-xl bg-surface border text-sm font-medium flex items-center justify-between gap-4 transition-colors cursor-pointer ${
                     openDrop === 'cat' || selectedCat !== 'Todos'
                       ? 'border-accent text-ink'
-                      : 'border-ink/14 text-ink/85 hover:border-ink/35'
+                      : 'border-line text-ink/85 hover:border-line'
                   }`}
                 >
                   <span>{selectedCat === 'Todos' ? 'Servicios' : selectedCat}</span>
@@ -134,7 +134,7 @@ export const WorksArchivePage: React.FC = () => {
                 </button>
 
                 {openDrop === 'cat' && (
-                  <div className="absolute left-0 top-[calc(100%+8px)] w-[240px] rounded-xl bg-surface border border-ink/16 overflow-hidden divide-y divide-ink/10 z-40">
+                  <div className="absolute left-0 top-[calc(100%+8px)] w-[240px] rounded-xl bg-surface overflow-hidden divide-y divide-line z-40">
                     {categories.map((cat) => {
                       const count =
                         cat === 'Todos'
@@ -173,7 +173,7 @@ export const WorksArchivePage: React.FC = () => {
                   className={`min-w-[165px] px-4 py-3 rounded-xl bg-surface border text-sm font-medium flex items-center justify-between gap-4 transition-colors cursor-pointer ${
                     openDrop === 'fmt' || formatFilter !== 'Todos'
                       ? 'border-accent text-ink'
-                      : 'border-ink/14 text-ink/85 hover:border-ink/35'
+                      : 'border-line text-ink/85 hover:border-line'
                   }`}
                 >
                   <span>{formatFilter === 'Todos' ? 'Formato' : formatFilter}</span>
@@ -185,7 +185,7 @@ export const WorksArchivePage: React.FC = () => {
                 </button>
 
                 {openDrop === 'fmt' && (
-                  <div className="absolute left-0 top-[calc(100%+8px)] w-[210px] rounded-xl bg-surface border border-ink/16 overflow-hidden divide-y divide-ink/10 z-40">
+                  <div className="absolute left-0 top-[calc(100%+8px)] w-[210px] rounded-xl bg-surface overflow-hidden divide-y divide-line z-40">
                     {(['Todos', 'Video', 'Visual'] as FormatFilter[]).map((fmt) => (
                       <button
                         key={fmt}
@@ -217,7 +217,7 @@ export const WorksArchivePage: React.FC = () => {
                     setQuery('');
                     setPage(1);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface border border-ink/14 hover:border-crimson text-xs text-ink/75 hover:text-ink transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface border border-line hover:border-crimson text-xs text-ink/75 hover:text-ink transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Limpiar</span>
@@ -237,7 +237,7 @@ export const WorksArchivePage: React.FC = () => {
                 }}
                 placeholder="Buscar por palabra clave..."
                 aria-label="Buscar proyectos por palabra clave"
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-surface border border-ink/14 focus:border-accent text-sm text-ink placeholder-ink/40 transition-colors"
+                className="w-full pl-10 pr-4 py-3 rounded-xl bg-surface border border-line focus:border-accent text-sm text-ink placeholder-ink/40 transition-colors"
               />
             </div>
           </div>
@@ -251,7 +251,7 @@ export const WorksArchivePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAll((v) => !v)}
-                className="px-4 py-2 rounded-xl bg-surface border border-ink/14 hover:border-accent text-xs font-medium text-ink/80 hover:text-accent transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-surface border border-line hover:border-accent text-xs font-medium text-ink/80 hover:text-accent transition-colors cursor-pointer"
               >
                 {showAll ? `Paginar de ${ITEMS_PER_PAGE} en ${ITEMS_PER_PAGE}` : `Mostrar las ${filtered.length} obras`}
               </button>
@@ -267,7 +267,7 @@ export const WorksArchivePage: React.FC = () => {
                     className={`w-9 h-9 rounded-xl text-xs font-semibold tabular transition-colors cursor-pointer ${
                       n === currentPage
                         ? 'bg-ink text-paper'
-                        : 'bg-surface border border-ink/12 text-ink/75 hover:border-accent'
+                        : 'bg-surface border border-line text-ink/75 hover:border-accent'
                     }`}
                   >
                     {n}
@@ -277,7 +277,7 @@ export const WorksArchivePage: React.FC = () => {
           )}
 
           {/* Accesos directos a las 6 páginas independientes de especialidad */}
-          <div className="max-w-5xl mx-auto pt-12 border-t border-dashed border-ink/15 space-y-6">
+          <div className="max-w-5xl mx-auto pt-12 border-t border-dashed border-line space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="font-display font-medium text-2xl sm:text-3xl text-ink">
                 Páginas dedicadas por disciplina
@@ -301,7 +301,7 @@ export const WorksArchivePage: React.FC = () => {
                       e.preventDefault();
                       navigateTo(`/categoria/${cat.slug}`);
                     }}
-                    className="group p-5 rounded-2xl bg-surface border border-ink/12 hover:border-accent text-left transition-colors flex flex-col justify-between gap-4"
+                    className="group p-5 rounded-2xl bg-surface border border-line hover:border-accent text-left transition-colors flex flex-col justify-between gap-4"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="w-6 h-6 rounded-full bg-crimson text-chrome-ink text-xs font-semibold inline-flex items-center justify-center tabular">

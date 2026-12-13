@@ -21,7 +21,7 @@ export const FounderProfileSection: React.FC = () => {
     <section id="perfil" className="py-20 sm:py-28 px-3 sm:px-5 bg-paper">
       <div className="max-w-[1440px] mx-auto space-y-16 sm:space-y-24">
         {/* Fila de 3 odómetros gigantes estilo Cosmos (500 / 12 / 60+) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 border-b border-dashed border-ink/15 pb-14">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 border-b border-dashed border-line pb-14">
           <OdometerNumber
             value={String(projects.length || 26)}
             suffix="+"
@@ -38,19 +38,19 @@ export const FounderProfileSection: React.FC = () => {
         {/* Tarjeta "Del Director" (exacta a .dx-cta2 de Cosmos Studio) */}
         <div
           ref={founderReveal.ref}
-          className={`max-w-[1220px] mx-auto rounded-[24px] sm:rounded-[30px] bg-surface border border-ink/12 p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch reveal-block ${
+          className={`max-w-[1220px] mx-auto rounded-[24px] sm:rounded-[30px] bg-surface border border-line p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch reveal-block ${
             founderReveal.visible ? 'is-visible' : ''
           }`}
         >
           {/* Izquierda (5 cols): Retrato real de José Luis Vásquez + nameplate + redes */}
-          <div className="lg:col-span-5 relative rounded-2xl overflow-hidden bg-paper border border-ink/10 min-h-[360px] sm:min-h-[460px] flex flex-col justify-end">
+          <div className="lg:col-span-5 relative rounded-2xl overflow-hidden bg-paper min-h-[360px] sm:min-h-[460px] flex flex-col justify-end">
             <img
               src={avatarSrc}
               alt={profile.name || 'José Luis Vásquez — JOVAS Motion Designer'}
               loading="lazy"
               className="absolute inset-0 w-full h-full object-cover object-top"
             />
-            <div className="relative z-10 m-4 p-4 rounded-xl bg-surface/92 border border-ink/16 flex items-end justify-between gap-3">
+            <div className="relative z-10 m-4 p-4 rounded-xl bg-surface/92 flex items-end justify-between gap-3">
               <div>
                 <span className="font-display font-semibold text-base text-ink block">
                   {profile.name || 'José Luis Vásquez'}
@@ -65,7 +65,7 @@ export const FounderProfileSection: React.FC = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={link.name}
-                    className="w-8 h-8 rounded-lg bg-paper border border-ink/15 hover:border-accent text-[10px] font-semibold uppercase text-ink hover:text-accent inline-flex items-center justify-center transition-colors"
+                    className="w-8 h-8 rounded-lg bg-paper border border-line hover:border-accent text-[10px] font-semibold uppercase text-ink hover:text-accent inline-flex items-center justify-center transition-colors"
                   >
                     {link.name.slice(0, 2)}
                   </a>
@@ -99,7 +99,7 @@ export const FounderProfileSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-dashed border-ink/15">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-dashed border-line">
               <div className="space-y-1.5">
                 <h3 className="font-display font-medium text-base text-ink">Ejecución 100% directa</h3>
                 <p className="text-xs sm:text-sm text-ink/60 leading-relaxed">

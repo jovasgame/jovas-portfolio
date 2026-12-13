@@ -106,7 +106,7 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
 
   if (projects.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto rounded-2xl bg-surface border border-ink/12 p-10 text-center text-sm text-ink/65">
+      <div className="max-w-3xl mx-auto rounded-2xl bg-surface p-10 text-center text-sm text-ink/65">
         No se encontraron proyectos con ese filtro.
       </div>
     );
@@ -159,7 +159,7 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                 ref={(el) => {
                   cardRefs.current[idx] = el;
                 }}
-                className="group relative w-full rounded-[20px] sm:rounded-[26px] overflow-hidden bg-surface border border-ink/14 hover:border-accent/70 transition-colors duration-200 origin-top will-change-transform"
+                className="group relative w-full rounded-[20px] sm:rounded-[26px] overflow-hidden bg-surface border border-line hover:border-accent/70 transition-colors duration-200 origin-top will-change-transform"
               >
                 <div
                   ref={(el) => {
@@ -193,7 +193,7 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                         {topTags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-2.5 py-1 rounded-lg bg-chrome/80 border border-chrome-ink/14"
+                            className="px-2.5 py-1 rounded-lg bg-chrome/80 border border-chrome-line"
                           >
                             {tag}
                           </span>
@@ -202,12 +202,12 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                     )}
 
                     {/* Píldora flotante superior centrada: [mini-thumb] Título | Ver obra */}
-                    <div className="absolute top-3.5 sm:top-5 left-1/2 -translate-x-1/2 z-10 max-w-[92%] inline-flex items-center gap-2 sm:gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-chrome/90 border border-chrome-ink/22 group-hover:border-accent transition-colors">
+                    <div className="absolute top-3.5 sm:top-5 left-1/2 -translate-x-1/2 z-10 max-w-[92%] inline-flex items-center gap-2 sm:gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-chrome/90 border border-chrome-line group-hover:border-accent transition-colors">
                       <img
                         src={thumb}
                         alt=""
                         aria-hidden="true"
-                        className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover shrink-0 border border-chrome-ink/15"
+                        className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover shrink-0 border border-chrome-line"
                       />
                       <span className="font-display font-medium text-xs sm:text-sm text-chrome-ink truncate max-w-[175px] sm:max-w-[290px]">
                         {project.title}
@@ -219,7 +219,7 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                       </span>
                     </div>
 
-                    <div className="hidden sm:flex absolute bottom-4 right-5 z-10 items-center gap-2 px-3 py-1.5 rounded-lg bg-chrome/82 border border-chrome-ink/14 text-[11px] text-chrome-ink/85">
+                    <div className="hidden sm:flex absolute bottom-4 right-5 z-10 items-center gap-2 px-3 py-1.5 rounded-lg bg-chrome/82 border border-chrome-line text-[11px] text-chrome-ink/85">
                       <span>{isVideo ? 'Video / Motion' : 'Pieza visual'}</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </div>
@@ -227,7 +227,7 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                 </button>
 
                 {/* Franja inferior móvil/tablet */}
-                <div className="xl:hidden px-4 py-3.5 border-t border-dashed border-ink/12 flex items-center justify-between gap-3 text-xs bg-surface">
+                <div className="xl:hidden px-4 py-3.5 border-t border-dashed border-line flex items-center justify-between gap-3 text-xs bg-surface">
                   <button
                     type="button"
                     onClick={() => navigateTo(`/categoria/${catSlug}`)}

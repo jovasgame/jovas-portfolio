@@ -149,7 +149,7 @@ export const IntroMarqueeSection: React.FC = () => {
                     e.preventDefault();
                     navigateTo('/trabajos');
                   }}
-                  className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-xl bg-surface border border-ink/14 hover:border-accent text-sm font-medium text-ink/85 hover:text-accent transition-colors"
+                  className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-xl bg-surface border border-line hover:border-accent text-sm font-medium text-ink/85 hover:text-accent transition-colors"
                 >
                   <span>Explorar archivo ({projects.length})</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -165,10 +165,10 @@ export const IntroMarqueeSection: React.FC = () => {
                 {[...VERTICAL_HIGHLIGHTS, ...VERTICAL_HIGHLIGHTS].map((item, idx) => (
                   <figure
                     key={`${item.author}-${idx}`}
-                    className="rounded-2xl bg-surface border border-ink/10 p-5 space-y-3"
+                    className="rounded-2xl bg-surface p-5 space-y-3"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-9 h-9 rounded-full bg-paper border border-ink/15 text-xs font-display font-semibold text-accent inline-flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-full bg-paper text-xs font-display font-semibold text-accent inline-flex items-center justify-center shrink-0">
                         {item.initials}
                       </span>
                       <div className="min-w-0">
@@ -213,7 +213,7 @@ export const IntroMarqueeSection: React.FC = () => {
               {[...PIPELINE_CARDS, ...PIPELINE_CARDS].map((card, idx) => (
                 <div
                   key={`${card.num}-${idx}`}
-                  className="w-[260px] sm:w-[290px] shrink-0 rounded-2xl bg-surface border border-ink/10 hover:border-accent/60 p-6 flex flex-col justify-between min-h-[156px] transition-colors"
+                  className="w-[260px] sm:w-[290px] shrink-0 rounded-2xl bg-surface border border-line hover:border-accent/60 p-6 flex flex-col justify-between min-h-[156px] transition-colors"
                 >
                   <span className="text-xs text-ink/45 tabular block text-center">
                     {card.num}

@@ -32,6 +32,7 @@
   --color-paper: var(--jv-paper);
   --color-surface: var(--jv-surface);
   --color-ink: var(--jv-ink);
+  --color-line: var(--jv-line);
 
   /* Marca (fijos en ambos temas) */
   --color-accent: #ED8738;
@@ -40,6 +41,7 @@
   --color-chrome: #121010;
   --color-chrome-soft: #292626;
   --color-chrome-ink: #F5F1EB;
+  --color-chrome-line: var(--jv-chrome-line);
 }
 
 @layer base {
@@ -52,7 +54,8 @@
     --jv-paper: #f5f1eb;
     --jv-surface: #ffffff;
     --jv-ink: #292626;
-    --jv-line: rgba(41, 38, 38, 0.16);
+    --jv-line: rgba(41, 38, 38, 0.09);
+    --jv-chrome-line: rgba(245, 241, 235, 0.12);
     --jv-scroll-thumb: #bcb5a9;
     --jv-scroll-track: #ece6dc;
   }
@@ -63,7 +66,8 @@
     --jv-paper: #292626;
     --jv-surface: #121010;
     --jv-ink: #f5f1eb;
-    --jv-line: rgba(245, 241, 235, 0.16);
+    --jv-line: rgba(245, 241, 235, 0.11);
+    --jv-chrome-line: rgba(245, 241, 235, 0.12);
     --jv-scroll-thumb: #444040;
     --jv-scroll-track: #121010;
   }

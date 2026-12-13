@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Pause, Play, X } from 'lucide-react';
+import { ArrowUpRight, Play, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 const extractYouTubeId = (url?: string): string | null => {
   if (!url) return null;
@@ -9,6 +9,7 @@ const extractYouTubeId = (url?: string): string | null => {
 import { useScrollParallax } from '../hooks/useScrollEffects';
 import { CategorySlug, navigateTo } from '../utils/router';
 import { MonumentalWordmark } from './MonumentalWordmark';
+import { VerticalSlider, VerticalSlide } from './VerticalSlider';
 
 const HERO_PILLARS: { label: string; slug: CategorySlug }[] = [
   { label: 'Animación 2D-3D', slug: 'animacion' },
@@ -18,6 +19,29 @@ const HERO_PILLARS: { label: string; slug: CategorySlug }[] = [
   { label: 'Fotografía', slug: 'fotografia' }
 ];
 
+const HERO_SLIDES: VerticalSlide[] = [
+  {
+    image: '/images/extracted-01.jpg',
+    title: 'Animación 2D/3D',
+    text: 'Spots comerciales, intros de marca y piezas listas para pauta.'
+  },
+  {
+    image: '/images/extracted-03.jpg',
+    title: 'Modelado 3D PBR',
+    text: 'Producto, empaque y lookdev con materiales físicos.'
+  },
+  {
+    image: '/images/extracted-02.jpg',
+    title: 'Ilustración Conceptual',
+    text: 'Styleframes, key art y personajes listos para animar.'
+  },
+  {
+    image: '/images/extracted-04.jpg',
+    title: 'Fotografía',
+    text: 'Luz natural, arquitectura y textura visual.'
+  }
+];
+
 export const HeroSection: React.FC = () => {
   const { projects } = usePortfolio();
   const [isPlayingReel, setIsPlayingReel] = useState(false);
@@ -25,7 +49,6 @@ export const HeroSection: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const coverImgRef = useRef<HTMLImageElement>(null);
 
   const showreelProject = useMemo(() => {
     return (
@@ -37,9 +60,6 @@ export const HeroSection: React.FC = () => {
 
   const videoUrl = showreelProject?.videoUrl || '';
   const ytId = extractYouTubeId(videoUrl);
-
-  // Portada panorámica 16:9 de obra real del autor en paleta cálida (sin bandas negras ni violetas)
-  const reelCover = '/images/extracted-01.jpg';
 
   // Scrub de scroll estilo Cosmos Studio: comprime suavemente el wordmark y expande/mueve el showreel a 60fps
   useScrollParallax(sectionRef, ({ scrollY }) => {
@@ -59,12 +79,6 @@ export const HeroSection: React.FC = () => {
       const stageY = -ratio * 16;
       const stageScale = 0.992 + Math.min(1, ratio * 1.4) * 0.008;
       stageRef.current.style.transform = `translate3d(0, ${stageY.toFixed(1)}px, 0) scale(${stageScale.toFixed(4)})`;
-    }
-
-    if (coverImgRef.current) {
-      const imgShift = ratio * 28;
-      const imgScale = 1.04 + ratio * 0.06;
-      coverImgRef.current.style.transform = `translate3d(0, ${imgShift.toFixed(1)}px, 0) scale(${imgScale.toFixed(4)})`;
     }
   });
 
@@ -98,7 +112,7 @@ export const HeroSection: React.FC = () => {
                 e.preventDefault();
                 navigateTo(`/categoria/${item.slug}`);
               }}
-              className="group pb-3 border-b border-dashed border-ink/25 hover:border-accent text-center transition-colors flex items-center justify-center gap-1.5"
+              className="group pb-3 border-b border-dashed border-line hover:border-accent text-center transition-colors flex items-center justify-center gap-1.5"
             >
               <span className="text-xs sm:text-sm font-medium text-ink/85 group-hover:text-accent transition-colors">
                 {item.label}
@@ -111,7 +125,7 @@ export const HeroSection: React.FC = () => {
         {/* 3. Escenario Showreel redondeado con tipografía cinética superpuesta y reproductor inline */}
         <div
           ref={stageRef}
-          className="rounded-[20px] sm:rounded-[28px] overflow-hidden bg-chrome border border-chrome-ink/12 will-change-transform"
+          className="rounded-[20px] sm:rounded-[28px] overflow-hidden bg-chrome will-change-transform"
         >
           <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/9] w-full bg-chrome overflow-hidden">
             {isPlayingReel && ytId ? (
@@ -127,84 +141,39 @@ export const HeroSection: React.FC = () => {
                   type="button"
                   onClick={() => setIsPlayingReel(false)}
                   aria-label="Cerrar showreel"
-                  className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-chrome/90 border border-chrome-ink/20 text-xs font-medium text-chrome-ink hover:border-accent cursor-pointer"
+                  className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-chrome/90 border border-chrome-line text-xs font-medium text-chrome-ink hover:border-accent cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Cerrar</span>
                 </button>
               </>
             ) : (
-              <button
-                type="button"
-                onClick={() => (ytId ? setIsPlayingReel(true) : navigateTo('/trabajos'))}
-                className="group relative w-full h-full block cursor-pointer text-left"
-                aria-label="Reproducir Showreel de JOVAS Motion Designer"
-              >
-                <img
-                  ref={coverImgRef}
-                  src={reelCover}
-                  onError={(e) => {
-                    const img = e.currentTarget;
-                    if (ytId && img.src.includes('maxresdefault')) {
-                      img.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
-                    } else if (!img.src.includes('/images/extracted-01.jpg')) {
-                      img.src = '/images/extracted-01.jpg';
-                    }
-                  }}
-                  alt="Showreel comercial — JOVAS Motion Designer"
-                  width={1280}
-                  height={720}
-                  fetchPriority="high"
-                  className="w-full h-full object-cover object-center will-change-transform scale-[1.04] opacity-75 group-hover:opacity-90 transition-opacity duration-300"
+              <>
+                <VerticalSlider
+                  className="v-slider--fill"
+                  variant="numbers"
+                  label="Disciplinas de JOVAS Motion Designer"
+                  slides={HERO_SLIDES}
                 />
 
-                {/* Capa oscura plana controlada para contraste legible del texto de showreel (cero degradés) */}
-                <div className="absolute inset-0 bg-chrome/45 group-hover:bg-chrome/30 transition-colors" aria-hidden="true" />
-
-                {/* Micro-etiqueta superior centrada */}
-                <div className="absolute top-3.5 sm:top-6 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-chrome/90 border border-chrome-ink/18 group-hover:border-accent transition-colors whitespace-nowrap">
+                {/* Acceso al showreel sobre el slider */}
+                <button
+                  type="button"
+                  onClick={() => (ytId ? setIsPlayingReel(true) : navigateTo('/trabajos'))}
+                  aria-label="Reproducir Showreel de JOVAS Motion Designer"
+                  className="absolute top-4 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-chrome/85 border border-chrome-line hover:border-accent transition-colors whitespace-nowrap cursor-pointer"
+                >
                   <span className="w-2 h-2 rounded-full bg-crimson online-pulse shrink-0" aria-hidden="true" />
                   <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-chrome-ink whitespace-nowrap">
                     SHOWREEL 2025
                   </span>
                   <span className="text-chrome-ink/30" aria-hidden="true">|</span>
-                  <span className="text-[11px] sm:text-xs font-medium text-accent whitespace-nowrap">
-                    Reproducir
+                  <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-accent whitespace-nowrap">
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>Reproducir</span>
                   </span>
-                </div>
-
-                {/* Composición tipográfica estilo Cosmos dentro del frame del showreel */}
-                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center pointer-events-none">
-                  <p className="font-display font-semibold uppercase tracking-[0.06em] text-2xl sm:text-5xl lg:text-6xl text-chrome-ink leading-[0.98]">
-                    MOTION &amp; 3D
-                  </p>
-                  <p className="font-display font-medium uppercase tracking-[0.12em] text-lg sm:text-3xl lg:text-4xl text-chrome-ink/90 mt-1">
-                    DESIGN STUDIO
-                  </p>
-                </div>
-
-                {/* Metadato esquina inferior izquierda ("desde 2016") */}
-                <div className="hidden sm:flex absolute bottom-6 left-7 z-10 flex-col text-[11px] uppercase tracking-[0.12em] text-chrome-ink/70 tabular leading-tight">
-                  <span>desde</span>
-                  <span className="text-chrome-ink font-medium pl-4">2016</span>
-                </div>
-
-                {/* Metadato esquina inferior derecha + botón circular Play/Pause estilo Cosmos */}
-                <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-7 z-10 flex items-center gap-4">
-                  <div className="hidden md:block text-right text-[10px] uppercase tracking-[0.14em] text-chrome-ink/70 leading-snug">
-                    <span className="block">PRODUCCIÓN</span>
-                    <span className="block">AUDIOVISUAL</span>
-                    <span className="block text-accent">4K · 60 FPS</span>
-                  </div>
-                  <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-chrome/90 border border-chrome-ink/25 group-hover:bg-accent group-hover:border-accent text-chrome-ink group-hover:text-accent-ink flex items-center justify-center transition-colors">
-                    {isPlayingReel ? (
-                      <Pause className="w-4 h-4 fill-current" />
-                    ) : (
-                      <Play className="w-4 h-4 fill-current ml-0.5" />
-                    )}
-                  </span>
-                </div>
-              </button>
+                </button>
+              </>
             )}
           </div>
         </div>

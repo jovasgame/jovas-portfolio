@@ -57,7 +57,7 @@ export const PortfolioSection: React.FC = () => {
                     e.preventDefault();
                     navigateTo(`/categoria/${cat.slug}`);
                   }}
-                  className="px-3.5 py-2 rounded-full bg-surface border border-ink/12 hover:border-accent text-xs font-medium text-ink/80 hover:text-accent transition-colors tabular"
+                  className="px-3.5 py-2 rounded-full bg-surface border border-line hover:border-accent text-xs font-medium text-ink/80 hover:text-accent transition-colors tabular"
                 >
                   {cat.shortLabel} ({count})
                 </a>

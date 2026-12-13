@@ -168,7 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
 
       <div
         ref={navRef}
-        className="max-w-[1440px] mx-auto bg-chrome/96 border border-chrome-ink/12 rounded-2xl px-4 sm:px-6 h-16 md:h-[72px] flex items-center justify-between gap-4 relative"
+        className="max-w-[1440px] mx-auto bg-chrome/96 border border-chrome-line rounded-2xl px-4 sm:px-6 h-16 md:h-[72px] flex items-center justify-between gap-4 relative"
       >
         {/* Izquierda: Logo oficial + micro-tagline rotativo que cambia a wordmark compacto tras el Hero (exacto a Cosmos) */}
         <a
@@ -188,7 +188,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
             className="h-8 md:h-9 w-auto object-contain shrink-0"
           />
 
-          <div className="hidden xl:block pl-3.5 border-l border-dashed border-chrome-ink/18 h-6 overflow-hidden relative min-w-[205px]">
+          <div className="hidden xl:block pl-3.5 border-l border-dashed border-chrome-line h-6 overflow-hidden relative min-w-[205px]">
             {pastHero && currentRoute.view === 'home' ? (
               <div className="h-6 flex items-center">
                 <MonumentalWordmark className="h-4 w-auto block text-chrome-ink" />
@@ -232,7 +232,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
 
             {openMenu === 'servicios' && (
               <div className="absolute left-0 top-full pt-3 z-50">
-                <div className="w-[290px] rounded-xl bg-chrome border border-chrome-ink/16 overflow-hidden divide-y divide-chrome-ink/10">
+                <div className="w-[290px] rounded-xl bg-chrome border border-chrome-line overflow-hidden divide-y divide-chrome-ink/10">
                   {CATEGORY_DEFINITIONS.map((cat) => {
                     const active = currentRoute.view === 'category' && currentRoute.slug === cat.slug;
                     return (
@@ -326,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-chrome-soft border border-chrome-ink/12 hover:border-accent text-chrome-ink hover:text-accent transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-chrome-soft border border-chrome-line hover:border-accent text-chrome-ink hover:text-accent transition-colors cursor-pointer shrink-0"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -334,7 +334,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
           <button
             type="button"
             onClick={() => goSection('contacto')}
-            className="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-chrome-soft border border-chrome-ink/10 hover:border-chrome-ink/30 transition-colors cursor-pointer text-left"
+            className="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-chrome-soft border border-chrome-line hover:border-chrome-line transition-colors cursor-pointer text-left"
           >
             <img
               src={avatarSrc}
@@ -367,7 +367,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-            className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-chrome-ink/15 bg-chrome-soft text-chrome-ink hover:border-accent hover:text-accent transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-chrome-line bg-chrome-soft text-chrome-ink hover:border-accent hover:text-accent transition-colors cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
@@ -375,7 +375,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-chrome-ink/15 bg-chrome-soft text-chrome-ink hover:border-accent transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-chrome-line bg-chrome-soft text-chrome-ink hover:border-accent transition-colors cursor-pointer"
             aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={mobileMenuOpen}
           >
@@ -386,7 +386,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
 
       {/* Drawer móvil completo */}
       {mobileMenuOpen && (
-        <div className="md:hidden max-w-[1440px] mx-auto mt-2 bg-chrome border border-chrome-ink/15 rounded-2xl px-5 py-5 space-y-5 max-h-[82vh] overflow-y-auto">
+        <div className="md:hidden max-w-[1440px] mx-auto mt-2 bg-chrome border border-chrome-line rounded-2xl px-5 py-5 space-y-5 max-h-[82vh] overflow-y-auto">
           <div className="space-y-1.5">
             <span className="text-[11px] uppercase tracking-[0.14em] text-chrome-ink/45 block">
               Servicios y Categorías
@@ -400,7 +400,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
                     e.preventDefault();
                     goPage(`/categoria/${cat.slug}`);
                   }}
-                  className="px-3 py-2.5 rounded-xl bg-chrome-soft border border-chrome-ink/10 text-left text-xs font-medium text-chrome-ink hover:border-accent cursor-pointer flex items-center justify-between gap-1"
+                  className="px-3 py-2.5 rounded-xl bg-chrome-soft border border-chrome-line text-left text-xs font-medium text-chrome-ink hover:border-accent cursor-pointer flex items-center justify-between gap-1"
                 >
                   <span className="truncate">{cat.shortLabel}</span>
                   <span className="text-[10px] text-chrome-ink/50 tabular">

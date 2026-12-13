@@ -76,7 +76,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
   };
 
   return (
-    <footer className="bg-chrome border-t border-chrome-ink/12 pt-16 sm:pt-20 pb-8 px-3 sm:px-5 text-chrome-ink">
+    <footer className="bg-chrome border-t border-chrome-line pt-16 sm:pt-20 pb-8 px-3 sm:px-5 text-chrome-ink">
       <div className="max-w-[1440px] mx-auto space-y-14 sm:space-y-16">
         {/* 1. Grilla superior de 4 columnas (contacto · páginas · servicios · redes) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
@@ -96,7 +96,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                 onClick={copyEmail}
                 aria-label="Copiar correo electrónico"
                 title="Copiar correo"
-                className="w-8 h-8 rounded-lg bg-chrome-soft border border-chrome-ink/14 hover:border-accent text-chrome-ink/75 hover:text-accent inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-lg bg-chrome-soft border border-chrome-line hover:border-accent text-chrome-ink/75 hover:text-accent inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-accent" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
@@ -110,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
             <button
               type="button"
               onClick={() => navigateTo('/', 'contacto')}
-              className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-chrome-soft border border-chrome-ink/14 hover:border-accent text-xs sm:text-sm font-medium text-chrome-ink hover:text-accent transition-colors cursor-pointer"
+              className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-chrome-soft border border-chrome-line hover:border-accent text-xs sm:text-sm font-medium text-chrome-ink hover:text-accent transition-colors cursor-pointer"
             >
               <img
                 src={avatarSrc}
@@ -137,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                   height={54}
                   className="h-12 w-auto object-contain opacity-90"
                 />
-                <div className="text-[11px] leading-snug text-chrome-ink/55 border-l border-chrome-ink/15 pl-3">
+                <div className="text-[11px] leading-snug text-chrome-ink/55 border-l border-chrome-line pl-3">
                   <span className="text-chrome-ink font-medium block">JOVAS STUDIO</span>
                   <span>10+ Años · Motion &amp; 3D</span>
                 </div>
@@ -221,7 +221,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
             return (
               <div
                 key={z.tz}
-                className="rounded-2xl bg-chrome-soft border border-chrome-ink/10 p-5 sm:p-6 space-y-3"
+                className="rounded-2xl bg-chrome-soft border border-chrome-line p-5 sm:p-6 space-y-3"
               >
                 <div className="font-display font-medium text-3xl sm:text-5xl tracking-[-0.04em] text-chrome-ink tabular flex items-baseline gap-1.5">
                   <span>{hm}</span>
@@ -229,7 +229,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                     {ampm}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-chrome-ink/55 pt-2 border-t border-dashed border-chrome-ink/12">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-chrome-ink/55 pt-2 border-t border-dashed border-chrome-line">
                   <span className="text-chrome-ink/80 font-medium">{z.city}</span>
                   <span className="capitalize tabular">{dateStr}</span>
                 </div>
@@ -244,7 +244,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
         </div>
 
         {/* 4. Barra legal inferior con trigger oculto de 5 toques (cero enlaces visibles de admin) */}
-        <div className="pt-4 border-t border-chrome-ink/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-chrome-ink/45">
+        <div className="pt-4 border-t border-chrome-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-chrome-ink/45">
           <button
             type="button"
             onClick={handleSecretTap}

@@ -147,7 +147,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
           </header>
 
           {/* 2. Escenario cinema full-bleed redondeado */}
-          <div className="max-w-[1376px] mx-auto rounded-[22px] sm:rounded-[28px] overflow-hidden bg-surface border border-ink/12">
+          <div className="max-w-[1376px] mx-auto rounded-[22px] sm:rounded-[28px] overflow-hidden bg-surface">
             <div className="relative aspect-video w-full bg-surface flex items-center justify-center">
               {currentMedia && (
                 <MediaViewer
@@ -163,7 +163,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
             </div>
 
             {mediaItems.length > 1 && (
-              <div className="px-4 sm:px-6 py-4 border-t border-ink/12 flex items-center gap-3 overflow-x-auto bg-surface">
+              <div className="px-4 sm:px-6 py-4 border-t border-line flex items-center gap-3 overflow-x-auto bg-surface">
                 {mediaItems.map((m, idx) => (
                   <button
                     key={`${m.url}-${idx}`}
@@ -172,7 +172,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                     className={`relative w-20 h-12 rounded-lg overflow-hidden shrink-0 border transition-colors cursor-pointer ${
                       idx === activeMediaIdx
                         ? 'border-accent'
-                        : 'border-ink/15 opacity-60 hover:opacity-100'
+                        : 'border-line opacity-60 hover:opacity-100'
                     }`}
                   >
                     <img src={m.thumb} alt="" className="w-full h-full object-cover" />
@@ -211,13 +211,13 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                 >
                   {project.category}
                 </a>
-                <span className="px-3.5 py-1.5 rounded-full bg-surface border border-ink/12 text-xs text-ink/75 tabular">
+                <span className="px-3.5 py-1.5 rounded-full bg-surface text-xs text-ink/75 tabular">
                   {project.year}
                 </span>
                 {(project.tags || []).map((tag) => (
                   <span
                     key={tag}
-                    className="px-3.5 py-1.5 rounded-full bg-surface border border-ink/12 text-xs text-ink/75"
+                    className="px-3.5 py-1.5 rounded-full bg-surface text-xs text-ink/75"
                   >
                     {tag}
                   </span>
@@ -233,7 +233,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
 
             {/* Ficha técnica */}
             {project.specs && project.specs.length > 0 && (
-              <div className="rounded-2xl bg-surface border border-ink/12 p-6 sm:p-7 space-y-4">
+              <div className="rounded-2xl bg-surface p-6 sm:p-7 space-y-4">
                 <span className="text-[11px] uppercase tracking-[0.14em] text-ink/50 block">
                   ESPECIFICACIONES TÉCNICAS
                 </span>
@@ -251,7 +251,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
             )}
 
             {/* Llamado a acción contextual */}
-            <div className="rounded-2xl bg-surface border border-ink/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl bg-surface p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <span className="font-display font-medium text-lg text-ink block">
                   ¿Necesitas una pieza similar para tu marca?
@@ -276,7 +276,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
               {mediaItems.slice(1).map((m, i) => (
                 <div
                   key={`${m.url}-extra-${i}`}
-                  className="rounded-2xl overflow-hidden bg-surface border border-ink/12"
+                  className="rounded-2xl overflow-hidden bg-surface"
                 >
                   <img
                     src={m.thumb}
@@ -291,7 +291,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
 
           {/* 5. Proyectos relacionados (exacto a .section_work-other de Cosmos) */}
           {relatedProjects.length > 0 && (
-            <div className="max-w-[1280px] mx-auto pt-12 border-t border-dashed border-ink/15 space-y-6">
+            <div className="max-w-[1280px] mx-auto pt-12 border-t border-dashed border-line space-y-6">
               <div className="flex items-center justify-between gap-4">
                 <h2 className="font-display font-medium text-2xl sm:text-3xl text-ink">
                   Proyectos relacionados
@@ -321,7 +321,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                         setActiveMediaIdx(0);
                         navigateTo(`/proyecto/${encodeURIComponent(rel.id)}`);
                       }}
-                      className="group rounded-2xl overflow-hidden bg-surface border border-ink/12 hover:border-accent transition-colors flex flex-col"
+                      className="group rounded-2xl overflow-hidden bg-surface border border-line hover:border-accent transition-colors flex flex-col"
                     >
                       <div className="aspect-[16/10] w-full overflow-hidden bg-surface">
                         <img

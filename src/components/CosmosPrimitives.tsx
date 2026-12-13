@@ -149,7 +149,7 @@ export const ScrollToTopButton: React.FC = () => {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Volver arriba"
-      className={`fixed bottom-5 right-5 z-40 w-10 h-10 rounded-lg bg-surface border border-ink/20 hover:border-accent text-ink hover:text-accent inline-flex items-center justify-center transition-all duration-300 cursor-pointer ${
+      className={`fixed bottom-5 right-5 z-40 w-10 h-10 rounded-lg bg-surface border border-line hover:border-accent text-ink hover:text-accent inline-flex items-center justify-center transition-all duration-300 cursor-pointer ${
         visible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
       }`}
     >
@@ -219,7 +219,7 @@ export const SummarizeWithAiBar: React.FC<{ projectTitle: string; projectUrl: st
           href={engine.buildUrl(prompt)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-ink/14 hover:border-accent text-xs font-medium text-ink/85 hover:text-accent transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line hover:border-accent text-xs font-medium text-ink/85 hover:text-accent transition-colors"
         >
           <span>{engine.name}</span>
           <ArrowUpRight className="w-3 h-3" />

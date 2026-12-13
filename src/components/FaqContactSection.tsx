@@ -108,7 +108,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
     <>
       {/* ==================== BLOQUE 9: FAQ ACORDEÓN 880px (EXACTO A COSMOS BLOCK 10) ==================== */}
       {showFaq && (
-        <section id="faq" className="py-20 sm:py-28 px-3 sm:px-5 bg-paper border-t border-ink/10">
+        <section id="faq" className="py-20 sm:py-28 px-3 sm:px-5 bg-paper border-t border-line">
           <div className="max-w-[880px] mx-auto space-y-10">
             <div className="text-center space-y-3">
               <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
@@ -126,7 +126,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
                   <div
                     key={item.q}
                     className={`rounded-2xl bg-surface border transition-colors overflow-hidden ${
-                      isOpen ? 'border-accent/60' : 'border-ink/10 hover:border-ink/25'
+                      isOpen ? 'border-accent/60' : 'border-line hover:border-line'
                     }`}
                   >
                     <button
@@ -144,7 +144,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
                         </h3>
                       </div>
                       <span
-                        className={`w-8 h-8 rounded-full border border-ink/15 inline-flex items-center justify-center shrink-0 text-ink transition-transform duration-200 ${
+                        className={`w-8 h-8 rounded-full border border-line inline-flex items-center justify-center shrink-0 text-ink transition-transform duration-200 ${
                           isOpen ? 'rotate-45 border-accent text-accent' : ''
                         }`}
                         aria-hidden="true"
@@ -164,7 +164,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
             </div>
 
             {/* Tarjeta inferior "¿Aún tienes dudas?" exacta a Cosmos */}
-            <div className="rounded-2xl bg-surface border border-ink/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="rounded-2xl bg-surface p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="space-y-1">
                 <h3 className="font-display font-medium text-xl text-ink">
                   ¿Aún tienes dudas técnicas sobre tu proyecto?
@@ -189,7 +189,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
 
       {/* ==================== BLOQUE 11: CTA DE CIERRE + FORMULARIO EXACTO DE 3 CAMPOS ==================== */}
       <section id="contacto" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
-        <div className="max-w-[1440px] mx-auto rounded-[24px] sm:rounded-[30px] bg-chrome border border-chrome-ink/12 p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="max-w-[1440px] mx-auto rounded-[24px] sm:rounded-[30px] bg-chrome border border-chrome-line p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Izquierda (6 cols): Mensaje monumental de cierre */}
           <div className="lg:col-span-6 space-y-6">
             <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
@@ -206,7 +206,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
               alcance, cronograma por hitos y presupuesto cerrado.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 pt-3 max-w-md border-t border-dashed border-chrome-ink/14">
+            <div className="grid grid-cols-2 gap-4 pt-3 max-w-md border-t border-dashed border-chrome-line">
               <div>
                 <span className="text-[11px] uppercase tracking-[0.12em] text-chrome-ink/45 block">
                   Respuesta habitual
@@ -246,7 +246,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="rounded-2xl bg-chrome-soft border border-chrome-ink/12 p-6 sm:p-8 space-y-5"
+                className="rounded-2xl bg-chrome-soft border border-chrome-line p-6 sm:p-8 space-y-5"
               >
                 {/* Campo honeypot anti-spam oculto */}
                 <input
@@ -272,7 +272,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ej. Andrea Morales — Agencia Norte"
-                    className="w-full rounded-xl bg-chrome border border-chrome-ink/14 focus:border-accent px-4 py-3 text-sm text-chrome-ink placeholder-chrome-ink/35 transition-colors"
+                    className="w-full rounded-xl bg-chrome border border-chrome-line focus:border-accent px-4 py-3 text-sm text-chrome-ink placeholder-chrome-ink/35 transition-colors"
                   />
                 </div>
 
@@ -288,7 +288,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="tu@empresa.com"
-                    className="w-full rounded-xl bg-chrome border border-chrome-ink/14 focus:border-accent px-4 py-3 text-sm text-chrome-ink placeholder-chrome-ink/35 transition-colors"
+                    className="w-full rounded-xl bg-chrome border border-chrome-line focus:border-accent px-4 py-3 text-sm text-chrome-ink placeholder-chrome-ink/35 transition-colors"
                   />
                 </div>
 
@@ -304,7 +304,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder="Tipo de pieza (spot 3D, logo animado, modelado PBR...), duración o cantidad y fecha ideal de entrega."
-                    className="w-full rounded-xl bg-chrome border border-chrome-ink/14 focus:border-accent px-4 py-3 text-sm text-chrome-ink placeholder-chrome-ink/35 transition-colors resize-none"
+                    className="w-full rounded-xl bg-chrome border border-chrome-line focus:border-accent px-4 py-3 text-sm text-chrome-ink placeholder-chrome-ink/35 transition-colors resize-none"
                   />
                 </div>
 

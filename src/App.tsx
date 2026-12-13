@@ -128,7 +128,7 @@ const MainPortfolioContent: React.FC = () => {
       )}
 
       {isAdminLoggedIn && !showDashboard && (
-        <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 rounded-full border border-ink/18 bg-surface px-4 py-2 text-xs">
+        <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 rounded-full bg-surface px-4 py-2 text-xs">
           <button
             type="button"
             onClick={() => setShowDashboard(true)}
