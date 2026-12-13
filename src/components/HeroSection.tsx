@@ -1,9 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, Play, X } from 'lucide-react';
 import { useScrollParallax } from '../hooks/useScrollEffects';
 import { CategorySlug, navigateTo } from '../utils/router';
 import { MonumentalWordmark } from './MonumentalWordmark';
 import { VerticalSlider, VerticalSlide } from './VerticalSlider';
+import { usePortfolio } from '../context/PortfolioContext';
+import { getDirectThumbnailUrl } from '../utils/mediaUtils';
 
 /** Intro oficial del nuevo logo (2026), servido en local y optimizado para web. */
 const INTRO_VIDEO_SRC = '/video/intro-2026.mp4';
@@ -18,7 +20,8 @@ const HERO_PILLARS: { label: string; slug: CategorySlug }[] = [
   { label: 'Fotografía', slug: 'fotografia' }
 ];
 
-const HERO_SLIDES: VerticalSlide[] = [
+/** Diapositivas de respaldo cuando no hay proyectos marcados como destacados. */
+const HERO_SLIDES_FALLBACK: VerticalSlide[] = [
   {
     image: '/images/extracted-01.jpg',
     title: 'Animación 2D/3D',
@@ -43,6 +46,22 @@ const HERO_SLIDES: VerticalSlide[] = [
 
 export const HeroSection: React.FC = () => {
   const [isPlayingIntro, setIsPlayingIntro] = useState(false);
+  const { projects } = usePortfolio();
+
+  /**
+   * El inicio se alimenta de los proyectos marcados como destacados en el panel:
+   * título, descripción e imagen de cada uno se editan desde ahí.
+   */
+  const heroSlides = useMemo<VerticalSlide[]>(() => {
+    const featured = projects.filter((project) => project.featured).slice(0, 5);
+    if (featured.length === 0) return HERO_SLIDES_FALLBACK;
+
+    return featured.map((project) => ({
+      image: getDirectThumbnailUrl(project.imageUrl || project.videoUrl, project.category),
+      title: project.title,
+      text: project.description || project.category
+    }));
+  }, [projects]);
 
   const sectionRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
@@ -144,7 +163,7 @@ export const HeroSection: React.FC = () => {
                   className="v-slider--fill"
                   variant="numbers"
                   label="Disciplinas de JOVAS Motion Designer"
-                  slides={HERO_SLIDES}
+                  slides={heroSlides}
                 />
 
                 {/* Reproducir el intro del logo nuevo sobre el slider */}

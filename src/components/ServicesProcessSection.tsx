@@ -1,16 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Box,
-  Calendar,
-  Clock,
-  Globe,
-  Layers,
-  ShieldCheck,
-  Sparkles,
-  Target
-} from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Calendar, Clock, Box, Globe, Layers, ShieldCheck, Sparkles, Target } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useScrollReveal } from '../hooks/useScrollEffects';
 import { getDirectThumbnailUrl } from '../utils/mediaUtils';
@@ -408,38 +397,30 @@ export const ServicesProcessSection: React.FC = () => {
                 SOBRE EL ESTUDIO
               </span>
               <h2 className="font-display font-medium text-3xl sm:text-5xl text-ink leading-[1.06] tracking-[-0.035em]">
-                Un estudio boutique que convierte ideas en piezas audiovisuales memorables
+                Trabajo solo, con la experiencia de un equipo completo
               </h2>
               <p className="text-sm sm:text-base text-ink/70 leading-relaxed max-w-xl">
-                Cada proyecto combina criterio de dirección de arte, precisión técnica en 3D y ritmo de
-                edición comercial. Trabajamos como extensión directa de equipos de marketing, agencias y
-                fundadores.
+                Desde 2016 hago animación, modelado 3D, ilustración, identidad y fotografía para marcas
+                y agencias. No hay intermediarios: hablo contigo, entiendo el problema y ejecuto la
+                pieza completa —del planteamiento gráfico al máster final— con entregas por hitos.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-dashed border-line">
-              <div className="space-y-2">
-                <span className="w-9 h-9 rounded-full bg-paper text-accent inline-flex items-center justify-center">
-                  <Globe className="w-4 h-4" />
+            <div className="flex flex-wrap gap-2 pt-6 border-t border-dashed border-line">
+              {[
+                'Animación 2D-3D',
+                'Ilustración Conceptual',
+                'Marcas & Branding',
+                'Modelado 3D',
+                'Fotografía'
+              ].map((item) => (
+                <span
+                  key={item}
+                  className="px-3 py-1.5 rounded-full bg-paper text-[11px] font-medium text-ink/70"
+                >
+                  {item}
                 </span>
-                <h3 className="font-display font-medium text-base text-ink">
-                  Base en El Salvador · Alcance global
-                </h3>
-                <p className="text-xs text-ink/60 leading-relaxed">
-                  Operación ágil en huso horario CST con entregas remotas para América y Europa.
-                </p>
-              </div>
-              <div className="space-y-2">
-                <span className="w-9 h-9 rounded-full bg-paper text-accent inline-flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" />
-                </span>
-                <h3 className="font-display font-medium text-base text-ink">
-                  Criterio senior, resultados duraderos
-                </h3>
-                <p className="text-xs text-ink/60 leading-relaxed">
-                  Activos 3D y motion escalables para reutilizar en futuras campañas sin empezar de cero.
-                </p>
-              </div>
+              ))}
             </div>
           </div>
 
@@ -461,20 +442,34 @@ export const ServicesProcessSection: React.FC = () => {
 
             {/* Sistema orbital concéntrico CSS puro 60fps */}
             <div className="relative flex-1 flex items-center justify-center py-10 min-h-[300px]">
-              {/* Órbita exterior */}
-              <div className="w-[268px] h-[268px] sm:w-[310px] sm:h-[310px] rounded-full border border-dashed border-line relative orbit-cw">
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-paper text-[11px] font-medium text-ink whitespace-nowrap">
-                  Blender 3D
-                </span>
-                <span className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-paper text-[11px] font-medium text-ink whitespace-nowrap">
-                  After Effects
-                </span>
-                <span className="absolute top-1/2 -left-8 -translate-y-1/2 px-2.5 py-1 rounded-full bg-paper border border-accent/50 text-[11px] font-medium text-accent">
-                  4K
-                </span>
-                <span className="absolute top-1/2 -right-9 -translate-y-1/2 px-2.5 py-1 rounded-full bg-paper border border-accent/50 text-[11px] font-medium text-accent">
-                  GLB
-                </span>
+              {/* Órbita exterior: las 5 disciplinas girando alrededor del isotipo */}
+              <div className="w-[236px] h-[236px] sm:w-[300px] sm:h-[300px] rounded-full border border-dashed border-line relative orbit-cw">
+                {[
+                  'Animación 2D-3D',
+                  'Ilustración Conceptual',
+                  'Marcas & Branding',
+                  'Modelado 3D',
+                  'Fotografía'
+                ].map((label, index) => {
+                  const angle = -90 + index * (360 / 5);
+                  return (
+                    <span
+                      key={label}
+                      style={{
+                        transform: `rotate(${angle}deg) translate(var(--orbit-r)) rotate(${-angle}deg)`
+                      }}
+                      className="absolute top-1/2 left-1/2 -ml-[60px] -mt-3 w-[120px] text-center px-2 py-1 rounded-full bg-paper text-[10px] sm:text-[11px] font-medium text-ink leading-tight shadow-[0_2px_10px_rgba(0,0,0,0.06)]"
+                    >
+                      {/* Contrarrotación para que el nombre se lea siempre derecho mientras orbita */}
+                      <span
+                        className="block"
+                        style={{ animation: 'cosmosOrbitCcw 26s linear infinite' }}
+                      >
+                        {label}
+                      </span>
+                    </span>
+                  );
+                })}
               </div>
 
               {/* Órbita interior contra-rotación */}
@@ -483,14 +478,14 @@ export const ServicesProcessSection: React.FC = () => {
                 <span className="absolute -bottom-2.5 left-6 w-2.5 h-2.5 rounded-full bg-crimson" />
               </div>
 
-              {/* Núcleo: Isotipo oficial de JOVAS */}
-              <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-paper flex items-center justify-center p-4">
+              {/* Núcleo: isotipo en blanco sobre chip oscuro */}
+              <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-chrome flex items-center justify-center p-4">
                 <img
                   src="/brand/isotipo-color.png"
                   alt="Isotipo oficial JOVAS"
                   width={72}
                   height={72}
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain brightness-0 invert"
                 />
               </div>
             </div>

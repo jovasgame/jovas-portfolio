@@ -380,3 +380,13 @@
   outline: 2px solid #c62f38;
   outline-offset: 2px;
 }
+/* Radio de las etiquetas que orbitan alrededor del isotipo (bloque Sobre el estudio) */
+.orbit-cw {
+  --orbit-r: 118px;
+}
+
+@media (min-width: 640px) {
+  .orbit-cw {
+    --orbit-r: 150px;
+  }
+}

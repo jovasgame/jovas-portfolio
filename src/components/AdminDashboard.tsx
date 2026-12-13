@@ -1077,7 +1077,18 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  {/* TAB 2: PROJECTS MANAGEMENT */}
  {activeTab === 'projects' && (
  <div className="space-y-6">
- 
+
+  {/* Aviso: los destacados alimentan el slider del inicio */}
+  <div className="flex items-start gap-3 bg-[#ED8738]/10 border border-[#ED8738]/30 p-4 rounded-none">
+  <Star className="w-4 h-4 text-[#ED8738] fill-current shrink-0 mt-0.5" />
+  <p className="text-[11px] leading-relaxed text-[#F5F1EB]/80">
+  <span className="text-[#ED8738] font-bold">Imágenes del inicio:</span> el slider de la
+  portada muestra los proyectos marcados con la estrella (hasta 5, en el orden de la lista).
+  Su imagen, título y descripción se editan aquí mismo; el resto del scroll principal
+  también sale de estos proyectos.
+  </p>
+  </div>
+
  {/* Toolbar */}
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#292626]/90 p-4 rounded-none border border-white/10 backdrop-blur-xl">
  <div className="flex items-center gap-3 flex-1 max-w-lg">

@@ -9,7 +9,7 @@ import {
   navigateTo,
   projectMatchesCategory
 } from '../utils/router';
-import { FiveStarsBadge, OdometerNumber } from '../components/CosmosPrimitives';
+import { OdometerNumber } from '../components/CosmosPrimitives';
 import { StickyWorksStack } from '../components/StickyWorksStack';
 import { ClientWorksSection } from '../components/ClientWorksSection';
 import { DynamicGridGallery } from '../components/DynamicGridGallery';
@@ -101,12 +101,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             </div>
           </div>
 
-          {/* Título monumental + Estrellas + CTAs */}
+          {/* Título monumental + CTAs */}
           <div className="max-w-4xl mx-auto text-center space-y-6">
-            <div className="flex justify-center">
-              <FiveStarsBadge label={`${meta.eyebrow} · Producción directa`} />
-            </div>
-
             <h1 className="font-display font-medium text-4xl sm:text-6xl lg:text-[68px] leading-[1.03] tracking-[-0.038em] text-ink">
               {meta.headline}
             </h1>
