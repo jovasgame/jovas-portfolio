@@ -102,6 +102,3 @@ export const PHOTOGRAPHY_ITEMS: PhotographyItem[] = [
     alt: 'Empaque de cerveza León en primer plano con fondo de selva'
   }
 ];
-
-/** Selección que se muestra en la retícula dinámica (3 × 2). */
-export const PHOTOGRAPHY_FEATURED = PHOTOGRAPHY_ITEMS.slice(0, 6);

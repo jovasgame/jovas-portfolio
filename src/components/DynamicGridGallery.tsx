@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 export interface GalleryItem {
   id: string | number;
@@ -8,8 +8,10 @@ export interface GalleryItem {
 }
 
 export interface DynamicGridGalleryProps {
-  /** Imágenes a mostrar (la retícula es de 3 columnas; las filas se calculan solas) */
+  /** Imágenes a mostrar (las filas se calculan según `columns`) */
   items?: GalleryItem[];
+  /** Columnas de la retícula */
+  columns?: number;
   /** Separación entre celdas en píxeles */
   gap?: number;
   /** Factor de expansión de la fila/columna activa */
@@ -21,14 +23,17 @@ export interface DynamicGridGalleryProps {
   className?: string;
 }
 
-const COLUMNS = 3;
+/** Bloqueo tras cada cambio para evitar que la expansión re-dispare el hover (jitter). */
+const HOVER_LOCK_MS = 320;
 
 /**
- * Retícula dinámica 3×N con expansión al pasar el cursor: la celda enfocada
- * agranda su fila y su columna con una transición suave.
+ * Retícula dinámica con expansión al pasar el cursor: la celda enfocada agranda
+ * su fila y su columna con una transición suave. Con bloqueo temporal para que
+ * el movimiento de las celdas no provoque saltos.
  */
 export const DynamicGridGallery: React.FC<DynamicGridGalleryProps> = ({
   items = [],
+  columns = 3,
   gap = 10.1,
   expandFactor = 1.95,
   rounded = 'rounded-none',
@@ -36,22 +41,32 @@ export const DynamicGridGallery: React.FC<DynamicGridGalleryProps> = ({
   className = ''
 }) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const lockedUntil = useRef(0);
 
-  const rows = Math.max(1, Math.ceil(items.length / COLUMNS));
+  const cols = Math.max(1, columns);
+  const rows = Math.max(1, Math.ceil(items.length / cols));
+
+  const handleEnter = (index: number) => {
+    const now = performance.now();
+    if (now < lockedUntil.current) return;
+    if (index === hoveredIndex) return;
+    lockedUntil.current = now + HOVER_LOCK_MS;
+    setHoveredIndex(index);
+  };
 
   const gridStyles = (() => {
     if (hoveredIndex === null) {
       return {
-        gridTemplateColumns: `repeat(${COLUMNS}, 1fr)`,
+        gridTemplateColumns: `repeat(${cols}, 1fr)`,
         gridTemplateRows: `repeat(${rows}, 1fr)`
       };
     }
 
-    const hoveredRow = Math.floor(hoveredIndex / COLUMNS);
-    const hoveredCol = hoveredIndex % COLUMNS;
+    const hoveredRow = Math.floor(hoveredIndex / cols);
+    const hoveredCol = hoveredIndex % cols;
 
     return {
-      gridTemplateColumns: Array.from({ length: COLUMNS }, (_, c) =>
+      gridTemplateColumns: Array.from({ length: cols }, (_, c) =>
         c === hoveredCol ? `${expandFactor}fr` : '0.9fr'
       ).join(' '),
       gridTemplateRows: Array.from({ length: rows }, (_, r) =>
@@ -63,10 +78,13 @@ export const DynamicGridGallery: React.FC<DynamicGridGalleryProps> = ({
   return (
     <div
       className={`relative h-full min-h-0 w-full select-none ${className}`}
-      onMouseLeave={() => setHoveredIndex(null)}
+      onMouseLeave={() => {
+        lockedUntil.current = 0;
+        setHoveredIndex(null);
+      }}
     >
       <div
-        className="w-full h-full grid transition-[grid-template-columns,grid-template-rows] duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]"
+        className="w-full h-full grid transition-[grid-template-columns,grid-template-rows] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[grid-template-columns,grid-template-rows]"
         style={{
           gridTemplateColumns: gridStyles.gridTemplateColumns,
           gridTemplateRows: gridStyles.gridTemplateRows,
@@ -79,7 +97,7 @@ export const DynamicGridGallery: React.FC<DynamicGridGalleryProps> = ({
           return (
             <div
               key={item.id ?? index}
-              onMouseEnter={() => setHoveredIndex(index)}
+              onMouseEnter={() => handleEnter(index)}
               className={`relative w-full h-full overflow-hidden ${rounded} cursor-pointer select-none bg-paper group`}
             >
               <img
@@ -92,14 +110,14 @@ export const DynamicGridGallery: React.FC<DynamicGridGalleryProps> = ({
 
               {/* Viñeta ambiental suave */}
               <div
-                className={`absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10 transition-opacity duration-300 pointer-events-none ${
+                className={`absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-black/10 transition-opacity duration-500 pointer-events-none ${
                   isHovered ? 'opacity-0' : 'opacity-40'
                 }`}
               />
 
               {/* Nombre de la foto según su contenido */}
               {showTitles && item.title && (
-                <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500">
                   <span className="font-display font-medium text-sm sm:text-base text-[#F5F1EB] leading-snug">
                     {item.title}
                   </span>

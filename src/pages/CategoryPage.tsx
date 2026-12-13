@@ -30,9 +30,9 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const { projects } = usePortfolio();
   const isPhotography = slug === 'fotografia';
   const isWideScreen = useMediaQuery('(min-width: 768px)');
-  const featuredPhotos = useMemo(
+  const photographyItems = useMemo(
     () =>
-      PHOTOGRAPHY_ITEMS.slice(0, 6).map((photo) => ({
+      PHOTOGRAPHY_ITEMS.map((photo) => ({
         id: photo.id,
         src: photo.src,
         title: photo.title,
@@ -161,14 +161,16 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                   </h2>
                 </div>
                 <span className="text-xs text-ink/50 tabular">
-                  {featuredPhotos.length} de {PHOTOGRAPHY_ITEMS.length} piezas
+                  {photographyItems.length} piezas
                 </span>
               </div>
 
               {isWideScreen ? (
-                <div className="h-[480px] lg:h-[620px]">
+                <div className="h-[920px] sm:h-[1180px] lg:h-[1420px]">
                   <DynamicGridGallery
-                    items={featuredPhotos}
+                    items={photographyItems}
+                    columns={3}
+                    expandFactor={1.55}
                     rounded="rounded-2xl"
                     showTitles
                     className="h-full"
@@ -176,7 +178,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
-                  {featuredPhotos.map((photo) => (
+                  {photographyItems.map((photo) => (
                     <figure key={photo.id} className="space-y-2">
                       <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface">
                         <img
