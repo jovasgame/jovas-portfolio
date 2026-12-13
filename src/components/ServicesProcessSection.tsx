@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Calendar, Clock, Box, Globe, Layers, ShieldCheck, Sparkles, Target } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { getSiteTexts } from '../data/siteTexts';
 import { useScrollReveal } from '../hooks/useScrollEffects';
 import { getDirectThumbnailUrl } from '../utils/mediaUtils';
 import {
@@ -247,7 +248,8 @@ const PHILOSOPHY_CARDS = [
 ];
 
 export const ServicesProcessSection: React.FC = () => {
-  const { projects, photos, profile } = usePortfolio();
+  const { projects, photos, profile, brandAssets } = usePortfolio();
+  const texts = getSiteTexts(brandAssets);
   const [ganttLineIdx, setGanttLineIdx] = useState(0);
   const [selectedPhaseIdx, setSelectedPhaseIdx] = useState(2);
 
@@ -397,12 +399,10 @@ export const ServicesProcessSection: React.FC = () => {
                 SOBRE EL ESTUDIO
               </span>
               <h2 className="font-display font-medium text-3xl sm:text-5xl text-ink leading-[1.06] tracking-[-0.035em]">
-                Trabajo solo, con la experiencia de un equipo completo
+                {texts.aboutTitle}
               </h2>
               <p className="text-sm sm:text-base text-ink/70 leading-relaxed max-w-xl">
-                Desde 2016 hago animación, modelado 3D, ilustración, identidad y fotografía para marcas
-                y agencias. No hay intermediarios: hablo contigo, entiendo el problema y ejecuto la
-                pieza completa —del planteamiento gráfico al máster final— con entregas por hitos.
+                {texts.aboutBody}
               </p>
             </div>
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { Project, ProjectCategory, ProjectSpec, SocialLinkItem, PhotoItem } from '../types';
 import { ImageUploader } from './ImageUploader';
+import { SiteTextsEditor } from './admin/SiteTextsEditor';
 import { ProjectThumbnail } from './ProjectThumbnail';
 import { 
  Plus, 
@@ -58,6 +59,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseDashboard
  updateProject,
  deleteProject,
  toggleFeatured,
+ toggleShowInHome,
  photos,
  addPhotoItem,
  updatePhotoItem,
@@ -186,6 +188,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseDashboard
  const [tagsInput, setTagsInput] = useState('');
  const [client, setClient] = useState('');
  const [featured, setFeatured] = useState(false);
+ const [showInHome, setShowInHome] = useState(true);
  const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
 
  // Specifications
@@ -293,6 +296,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onCloseDashboard
  setTagsInput('Motion Graphics, 3D Render');
  setClient('');
  setFeatured(false);
+ setShowInHome(true);
  setSpecs([
  { label: 'Resolución', value: '4K Ultra HD' },
  { label: 'FPS', value: '60 FPS' }
@@ -393,6 +397,7 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  setTagsInput(p.tags.join(', '));
  setClient(p.client || '');
  setFeatured(p.featured);
+ setShowInHome(p.showInHome !== false);
  setSpecs(p.specs || []);
  };
 
@@ -449,6 +454,7 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  thumbnailUrl: thumbnailUrl || undefined,
  tags: tagsArray,
  featured,
+ showInHome,
  client: client || undefined,
  specs
  });
@@ -466,6 +472,7 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  thumbnailUrl: thumbnailUrl || undefined,
  tags: tagsArray,
  featured,
+ showInHome,
  client: client || undefined,
  specs
  });
@@ -1113,6 +1120,8 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  <option value="Ilustración">Ilustración</option>
  <option value="Modelado 3D">Modelado 3D</option>
  <option value="Arte Conceptual">Arte Conceptual</option>
+ <option value="Marcas & Branding">Marcas & Branding</option>
+ <option value="Fotografía">Fotografía</option>
  </select>
  </div>
 
@@ -1166,6 +1175,7 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  <th className="p-4">Proyecto / Portada</th>
  <th className="p-4">Categoría</th>
  <th className="p-4">Año</th>
+ <th className="p-4 text-center">En Inicio</th>
  <th className="p-4 text-center">Slider Destacado</th>
  <th className="p-4 text-right">Acciones</th>
  </tr>
@@ -1193,6 +1203,21 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  {proj.year}
  </td>
 
+ <td className="p-4 text-center">
+ <button
+ title={proj.showInHome === false ? "Mostrar en el inicio" : "Ocultar del inicio"}
+ onClick={() => {
+ toggleShowInHome(proj.id);
+ }}
+ className={`p-2.5 border transition-colors cursor-pointer ${
+ proj.showInHome !== false
+ ? "bg-white/10 border-white/20 text-[#F5F1EB]"
+ : "bg-white/5 border-white/10 text-[#F5F1EB]/40"
+ }`}
+ >
+ <Eye className="w-4 h-4" />
+ </button>
+ </td>
  <td className="p-4 text-center">
  <button
  onClick={() => {
@@ -1583,6 +1608,8 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  )}
 
  {/* TAB 5: MEDIA GALLERY MANAGER */}
+ <SiteTextsEditor />
+
  {activeTab === 'images' && (
  <div className="space-y-6">
  <div className="p-6 sm:p-8 rounded-none bg-[#292626]/90 backdrop-blur-xl border border-white/10 ">
@@ -1759,6 +1786,8 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  <option value="Ilustración">Ilustración</option>
  <option value="Modelado 3D">Modelado 3D</option>
  <option value="Arte Conceptual">Arte Conceptual</option>
+ <option value="Marcas & Branding">Marcas & Branding</option>
+ <option value="Fotografía">Fotografía</option>
  </select>
  </div>
 
@@ -1897,6 +1926,19 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  />
  <label htmlFor="featured-check" className="text-xs font-bold text-white cursor-pointer">
  Destacar en el Slider Principal de la Página de Inicio
+ </label>
+ </div>
+
+ <div className="flex items-center gap-3 p-4 rounded-none bg-white/5 border border-white/10">
+ <input
+ type="checkbox"
+ id="showinhome-check"
+ checked={showInHome}
+ onChange={(e) => setShowInHome(e.target.checked)}
+ className="w-4 h-4 accent-[#ED8738] cursor-pointer"
+ />
+ <label htmlFor="showinhome-check" className="text-xs font-bold text-white cursor-pointer">
+ Mostrar en los paneles "Trabajos seleccionados" del inicio
  </label>
  </div>
 

@@ -4,13 +4,15 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { useScrollReveal } from '../hooks/useScrollEffects';
 import { navigateTo } from '../utils/router';
 import { CertificatesSection } from './CertificatesSection';
+import { getSiteTexts } from '../data/siteTexts';
 
 /**
  * Bloque ENFOQUE + Certificaciones.
  * Se renderiza entre el acordeón de preguntas frecuentes y el formulario de contacto.
  */
 export const IntroMarqueeSection: React.FC = () => {
-  const { projects } = usePortfolio();
+  const { projects, brandAssets } = usePortfolio();
+  const texts = getSiteTexts(brandAssets);
   const introReveal = useScrollReveal(0.08);
 
   const scrollToSection = (id: string) => {
@@ -27,19 +29,15 @@ export const IntroMarqueeSection: React.FC = () => {
         >
           <div className="max-w-3xl mx-auto text-center space-y-7">
             <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[56px] leading-[1.04] tracking-[-0.036em] text-ink">
-              Resuelvo piezas gráficas complejas, del concepto al render final.
+              {texts.enfoqueTitle}
             </h2>
 
             <div className="space-y-4 text-sm sm:text-base text-ink/75 leading-relaxed max-w-2xl mx-auto">
               <p>
-                Llevo más de diez años resolviendo problemas gráficos para marcas: spots, identidades
-                animadas, ilustración, empaque, modelado 3D y fotografía. Cuando una pieza necesita
-                varias disciplinas a la vez, la dirijo yo de principio a fin.
+                {texts.enfoqueBody1}
               </p>
               <p>
-                Mi trabajo es traducir una necesidad de comunicación en una solución que se pueda
-                producir: elijo la técnica, defino el alcance y entrego archivos listos para pauta,
-                impresión o web, sin depender de tres proveedores distintos.
+                {texts.enfoqueBody2}
               </p>
             </div>
 

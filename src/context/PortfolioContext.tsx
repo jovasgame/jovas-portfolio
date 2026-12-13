@@ -35,6 +35,7 @@ interface PortfolioContextType {
   updateProject: (id: string, p: Partial<Project>) => void;
   deleteProject: (id: string) => void;
   toggleFeatured: (id: string) => void;
+  toggleShowInHome: (id: string) => void;
   addPhotoItem: (photo: Omit<PhotoItem, 'id' | 'createdAt'>) => void;
   updatePhotoItem: (id: string, photo: Partial<PhotoItem>) => void;
   deletePhotoItem: (id: string) => void;
@@ -705,6 +706,15 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     syncToCloud(updated);
   };
 
+  /** Muestra u oculta un proyecto en los paneles del inicio (sigue en /trabajos). */
+  const toggleShowInHome = (id: string) => {
+    const updated = projects.map(p =>
+      p.id === id ? { ...p, showInHome: p.showInHome === false } : p
+    );
+    setProjects(updated);
+    syncToCloud(updated);
+  };
+
   const addPhotoItem = (photoData: Omit<PhotoItem, 'id' | 'createdAt'>) => {
     const newPhoto: PhotoItem = {
       ...photoData,
@@ -858,6 +868,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         updateProject,
         deleteProject,
         toggleFeatured,
+        toggleShowInHome,
         addPhotoItem,
         updatePhotoItem,
         deletePhotoItem,

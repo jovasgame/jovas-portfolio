@@ -10,8 +10,10 @@ export const PortfolioSection: React.FC = () => {
   const headerReveal = useScrollReveal(0.1);
 
   const featuredProjects = useMemo(() => {
-    const starred = projects.filter((p) => p.featured);
-    const ordered = starred.length >= 4 ? [...starred, ...projects.filter((p) => !p.featured)] : projects;
+    // Solo los proyectos visibles en el inicio (controlado desde el panel)
+    const visible = projects.filter((p) => p.showInHome !== false);
+    const starred = visible.filter((p) => p.featured);
+    const ordered = starred.length >= 4 ? [...starred, ...visible.filter((p) => !p.featured)] : visible;
     return ordered.slice(0, 6);
   }, [projects]);
 

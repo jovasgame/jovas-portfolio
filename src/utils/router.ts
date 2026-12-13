@@ -129,7 +129,7 @@ const CATEGORY_DATA: CategoryMeta[] = [
     index: 3,
     title: 'Marcas & Branding',
     shortLabel: 'Marcas & Branding',
-    projectCategories: [],
+    projectCategories: ['Marcas & Branding'],
     eyebrow: 'DISCIPLINA 03 · BRANDING & IDENTIDAD',
     headline: 'Identidad de marca, sistema visual y branding aplicado',
     description:

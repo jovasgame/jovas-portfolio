@@ -1,4 +1,10 @@
-export type ProjectCategory = 'Animación' | 'Ilustración' | 'Modelado 3D' | 'Arte Conceptual';
+export type ProjectCategory =
+  | 'Animación'
+  | 'Ilustración'
+  | 'Modelado 3D'
+  | 'Arte Conceptual'
+  | 'Marcas & Branding'
+  | 'Fotografía';
 
 export interface ProjectSpec {
   label: string;
@@ -18,6 +24,8 @@ export interface Project {
   thumbnailUrl?: string;
   tags: string[];
   featured: boolean;
+  /** Si es false, no aparece en los paneles del inicio (sigue visible en /trabajos) */
+  showInHome?: boolean;
   client?: string;
   specs?: ProjectSpec[];
   createdAt: string;
@@ -70,6 +78,14 @@ export interface UserProfile {
   customSocialLinks?: SocialLinkItem[];
 }
 
+export interface SiteTexts {
+  enfoqueTitle: string;
+  enfoqueBody1: string;
+  enfoqueBody2: string;
+  aboutTitle: string;
+  aboutBody: string;
+}
+
 export interface BrandAssets {
   logoUrl?: string;
   brandText?: string;
@@ -78,6 +94,8 @@ export interface BrandAssets {
   heroSubtext: string;
   heroBgUrl?: string;
   metallicIconUrl?: string;
+  /** Textos editables de la pagina de inicio */
+  siteTexts?: SiteTexts;
 }
 
 export interface Stats {
