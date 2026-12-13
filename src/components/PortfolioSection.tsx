@@ -16,7 +16,7 @@ export const PortfolioSection: React.FC = () => {
   }, [projects]);
 
   return (
-    <section id="proyectos" className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">
+    <section id="proyectos" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
       <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
         {/* Cabecera centrada exacta a .works_head de Cosmos Studio */}
         <div
@@ -25,10 +25,10 @@ export const PortfolioSection: React.FC = () => {
             headerReveal.visible ? 'is-visible' : ''
           }`}
         >
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/55 block">
+          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55 block">
             OBRAS
           </span>
-          <h2 className="font-display font-medium text-4xl sm:text-6xl text-[#F5F1EB] tracking-[-0.038em]">
+          <h2 className="font-display font-medium text-4xl sm:text-6xl text-ink tracking-[-0.038em]">
             Trabajos seleccionados
           </h2>
 
@@ -40,7 +40,7 @@ export const PortfolioSection: React.FC = () => {
                 e.preventDefault();
                 navigateTo('/trabajos');
               }}
-              className="px-4 py-2 rounded-full bg-[#F5F1EB] text-[#121010] hover:bg-[#ED8738] text-xs font-semibold transition-colors tabular"
+              className="px-4 py-2 rounded-full bg-ink text-paper hover:bg-accent hover:text-accent-ink text-xs font-semibold transition-colors tabular"
             >
               Todas ({projects.length})
             </a>
@@ -57,7 +57,7 @@ export const PortfolioSection: React.FC = () => {
                     e.preventDefault();
                     navigateTo(`/categoria/${cat.slug}`);
                   }}
-                  className="px-3.5 py-2 rounded-full bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738] text-xs font-medium text-[#F5F1EB]/80 hover:text-[#ED8738] transition-colors tabular"
+                  className="px-3.5 py-2 rounded-full bg-surface border border-ink/12 hover:border-accent text-xs font-medium text-ink/80 hover:text-accent transition-colors tabular"
                 >
                   {cat.shortLabel} ({count})
                 </a>
@@ -77,7 +77,7 @@ export const PortfolioSection: React.FC = () => {
               e.preventDefault();
               navigateTo('/trabajos');
             }}
-            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#F5F1EB] text-[#121010] hover:bg-[#ED8738] font-semibold text-sm transition-colors"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-ink text-paper hover:bg-accent hover:text-accent-ink font-semibold text-sm transition-colors"
           >
             <span>Ver todos los trabajos ({projects.length})</span>
             <ArrowUpRight className="w-4 h-4" />

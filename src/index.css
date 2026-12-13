@@ -3,7 +3,8 @@
 /* ------------------------------------------------------------------
    JOVAS Motion Designer — Cosmos Studio 1:1 System
    2 fuentes exactas (Switzer + Inter) · Paleta 60-30-10 sin violeta:
-   60% #292626 · 30% #F5F1EB · 10% #ED8738 · Soporte #121010 & #C62F38
+   Modo CLARO (principal): 60% #F5F1EB · 30% #292626 · 10% #ED8738
+   Modo OSCURO (secundario, interruptor): 60% #292626 · 30% #F5F1EB · 10% #ED8738
    ------------------------------------------------------------------ */
 
 @font-face {
@@ -27,27 +28,61 @@
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --color-canvas: #292626;
-  --color-deep: #121010;
-  --color-cream: #F5F1EB;
+  /* Tokens de tema (cambian con html[data-theme]) */
+  --color-paper: var(--jv-paper);
+  --color-surface: var(--jv-surface);
+  --color-ink: var(--jv-ink);
+
+  /* Marca (fijos en ambos temas) */
   --color-accent: #ED8738;
+  --color-accent-ink: #121010;
   --color-crimson: #C62F38;
+  --color-chrome: #121010;
+  --color-chrome-soft: #292626;
+  --color-chrome-ink: #F5F1EB;
 }
 
 @layer base {
   :root {
     --ease-cosmos: cubic-bezier(0.25, 0.6, 0.3, 1);
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --bg-canvas: #292626;
-    --bg-deep: #121010;
-    --ink-cream: #F5F1EB;
-    --accent-orange: #ED8738;
-    --accent-crimson: #C62F38;
+
+    /* MODO CLARO (principal) — 60-30-10 */
+    color-scheme: light;
+    --jv-paper: #f5f1eb;
+    --jv-surface: #ffffff;
+    --jv-ink: #292626;
+    --jv-line: rgba(41, 38, 38, 0.16);
+    --jv-scroll-thumb: #bcb5a9;
+    --jv-scroll-track: #ece6dc;
+  }
+
+  /* MODO OSCURO (secundario) — misma regla 60-30-10 invertida */
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    --jv-paper: #292626;
+    --jv-surface: #121010;
+    --jv-ink: #f5f1eb;
+    --jv-line: rgba(245, 241, 235, 0.16);
+    --jv-scroll-thumb: #444040;
+    --jv-scroll-track: #121010;
+  }
+
+  /* Alias heredados usados por modales/estados de error: se mantienen oscuros
+     en ambos temas para que overlays y paneles de sistema no pierdan contraste. */
+  :root {
+    --ink: #121010;
+    --ink-1: #121010;
+    --ink-2: #292626;
+    --paper: #f5f1eb;
+    --line: rgba(245, 241, 235, 0.16);
+    --brand: #ed8738;
+    --muted: rgba(245, 241, 235, 0.6);
   }
 
   html {
-    background-color: #292626;
-    color: #F5F1EB;
+    background-color: var(--jv-paper);
+    color: var(--jv-ink);
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
     -webkit-text-size-adjust: 100%;
@@ -61,8 +96,8 @@
     width: 100%;
     max-width: 100vw;
     overflow-x: clip;
-    background-color: #292626;
-    color: #F5F1EB;
+    background-color: var(--jv-paper);
+    color: var(--jv-ink);
   }
 
   body {
@@ -310,12 +345,12 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #121010;
+  background: var(--jv-scroll-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #444040;
-  border: 2px solid #121010;
+  background: var(--jv-scroll-thumb);
+  border: 2px solid var(--jv-scroll-track);
   border-radius: 99px;
 }
 

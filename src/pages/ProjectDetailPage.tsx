@@ -67,11 +67,11 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
   if (!project) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center px-5 text-center space-y-4">
-        <h1 className="font-display text-2xl text-[#F5F1EB]">Proyecto no encontrado</h1>
+        <h1 className="font-display text-2xl text-ink">Proyecto no encontrado</h1>
         <button
           type="button"
           onClick={() => navigateTo('/trabajos')}
-          className="px-5 py-2.5 rounded-xl bg-[#ED8738] text-[#121010] font-semibold text-sm cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-accent text-accent-ink font-semibold text-sm cursor-pointer"
         >
           Volver al archivo
         </button>
@@ -89,18 +89,18 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
   };
 
   return (
-    <div className="bg-[#292626] text-[#F5F1EB]">
+    <div className="bg-paper text-ink">
       <article className="pt-8 sm:pt-12 pb-16 sm:pb-24 px-3 sm:px-5">
         <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
           {/* Breadcrumb */}
-          <div className="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[#F5F1EB]/60">
+          <div className="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-ink/60">
             <a
               href={`/categoria/${catSlug}`}
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo(`/categoria/${catSlug}`);
               }}
-              className="inline-flex items-center gap-1.5 hover:text-[#ED8738] transition-colors"
+              className="inline-flex items-center gap-1.5 hover:text-accent transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Volver a {project.category}</span>
@@ -113,42 +113,42 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                   e.preventDefault();
                   navigateTo('/');
                 }}
-                className="hover:text-[#ED8738] transition-colors"
+                className="hover:text-accent transition-colors"
               >
                 Inicio
               </a>
-              <span className="text-[#F5F1EB]/30">/</span>
+              <span className="text-ink/30">/</span>
               <a
                 href={`/categoria/${catSlug}`}
                 onClick={(e) => {
                   e.preventDefault();
                   navigateTo(`/categoria/${catSlug}`);
                 }}
-                className="hover:text-[#ED8738] transition-colors"
+                className="hover:text-accent transition-colors"
               >
                 {project.category}
               </a>
-              <span className="text-[#F5F1EB]/30">/</span>
-              <span className="text-[#F5F1EB] truncate max-w-[200px]">{project.title}</span>
+              <span className="text-ink/30">/</span>
+              <span className="text-ink truncate max-w-[200px]">{project.title}</span>
             </div>
           </div>
 
           {/* 1. H1 monumental centrado (exacto a step_80_shot_1.png) */}
           <header className="max-w-4xl mx-auto text-center space-y-4">
-            <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#ED8738] tabular">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C62F38]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-accent tabular">
+              <span className="w-1.5 h-1.5 rounded-full bg-crimson" aria-hidden="true" />
               <span>{project.category}</span>
-              <span className="text-[#F5F1EB]/30">·</span>
+              <span className="text-ink/30">·</span>
               <span>{project.year}</span>
             </span>
-            <h1 className="font-display font-medium text-4xl sm:text-6xl lg:text-[64px] leading-[1.04] tracking-[-0.038em] text-[#F5F1EB]">
+            <h1 className="font-display font-medium text-4xl sm:text-6xl lg:text-[64px] leading-[1.04] tracking-[-0.038em] text-ink">
               {project.title}
             </h1>
           </header>
 
           {/* 2. Escenario cinema full-bleed redondeado */}
-          <div className="max-w-[1376px] mx-auto rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#121010] border border-[#F5F1EB]/12">
-            <div className="relative aspect-video w-full bg-[#121010] flex items-center justify-center">
+          <div className="max-w-[1376px] mx-auto rounded-[22px] sm:rounded-[28px] overflow-hidden bg-surface border border-ink/12">
+            <div className="relative aspect-video w-full bg-surface flex items-center justify-center">
               {currentMedia && (
                 <MediaViewer
                   src={currentMedia.url}
@@ -163,7 +163,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
             </div>
 
             {mediaItems.length > 1 && (
-              <div className="px-4 sm:px-6 py-4 border-t border-[#F5F1EB]/12 flex items-center gap-3 overflow-x-auto bg-[#121010]">
+              <div className="px-4 sm:px-6 py-4 border-t border-ink/12 flex items-center gap-3 overflow-x-auto bg-surface">
                 {mediaItems.map((m, idx) => (
                   <button
                     key={`${m.url}-${idx}`}
@@ -171,14 +171,14 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                     onClick={() => setActiveMediaIdx(idx)}
                     className={`relative w-20 h-12 rounded-lg overflow-hidden shrink-0 border transition-colors cursor-pointer ${
                       idx === activeMediaIdx
-                        ? 'border-[#ED8738]'
-                        : 'border-[#F5F1EB]/15 opacity-60 hover:opacity-100'
+                        ? 'border-accent'
+                        : 'border-ink/15 opacity-60 hover:opacity-100'
                     }`}
                   >
                     <img src={m.thumb} alt="" className="w-full h-full object-cover" />
                     {m.type === 'video' && (
-                      <span className="absolute inset-0 bg-[#121010]/45 flex items-center justify-center">
-                        <Play className="w-3.5 h-3.5 text-[#F5F1EB] fill-current" />
+                      <span className="absolute inset-0 bg-surface/45 flex items-center justify-center">
+                        <Play className="w-3.5 h-3.5 text-ink fill-current" />
                       </span>
                     )}
                   </button>
@@ -190,10 +190,10 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
           {/* 3. Columna editorial centrada (740px exacto a .case-container de Cosmos) + Resumir con IA */}
           <div className="max-w-[740px] mx-auto space-y-10">
             <div className="space-y-5">
-              <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+              <h2 className="font-display font-medium text-2xl sm:text-3xl text-ink">
                 Acerca del proyecto
               </h2>
-              <p className="text-base text-[#F5F1EB]/80 leading-relaxed whitespace-pre-line">
+              <p className="text-base text-ink/80 leading-relaxed whitespace-pre-line">
                 {project.fullDescription ||
                   project.description ||
                   `Pieza producida en la disciplina de ${project.category} (${project.year}) por José Luis Vásquez, enfocada en dirección visual limpia, ritmo comercial y estándares técnicos de entrega profesional.`}
@@ -207,17 +207,17 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                     e.preventDefault();
                     navigateTo(`/categoria/${catSlug}`);
                   }}
-                  className="px-3.5 py-1.5 rounded-full bg-[#121010] border border-[#ED8738]/50 text-xs font-medium text-[#ED8738] hover:bg-[#ED8738] hover:text-[#121010] transition-colors"
+                  className="px-3.5 py-1.5 rounded-full bg-surface border border-accent/50 text-xs font-medium text-accent hover:bg-accent hover:text-accent-ink transition-colors"
                 >
                   {project.category}
                 </a>
-                <span className="px-3.5 py-1.5 rounded-full bg-[#121010] border border-[#F5F1EB]/12 text-xs text-[#F5F1EB]/75 tabular">
+                <span className="px-3.5 py-1.5 rounded-full bg-surface border border-ink/12 text-xs text-ink/75 tabular">
                   {project.year}
                 </span>
                 {(project.tags || []).map((tag) => (
                   <span
                     key={tag}
-                    className="px-3.5 py-1.5 rounded-full bg-[#121010] border border-[#F5F1EB]/12 text-xs text-[#F5F1EB]/75"
+                    className="px-3.5 py-1.5 rounded-full bg-surface border border-ink/12 text-xs text-ink/75"
                   >
                     {tag}
                   </span>
@@ -233,15 +233,15 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
 
             {/* Ficha técnica */}
             {project.specs && project.specs.length > 0 && (
-              <div className="rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 p-6 sm:p-7 space-y-4">
-                <span className="text-[11px] uppercase tracking-[0.14em] text-[#F5F1EB]/50 block">
+              <div className="rounded-2xl bg-surface border border-ink/12 p-6 sm:p-7 space-y-4">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-ink/50 block">
                   ESPECIFICACIONES TÉCNICAS
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
                   {project.specs.map((spec) => (
                     <div key={`${spec.label}-${spec.value}`} className="space-y-1">
-                      <span className="text-xs text-[#F5F1EB]/50 block">{spec.label}</span>
-                      <span className="font-display font-medium text-sm sm:text-base text-[#F5F1EB] tabular">
+                      <span className="text-xs text-ink/50 block">{spec.label}</span>
+                      <span className="font-display font-medium text-sm sm:text-base text-ink tabular">
                         {spec.value}
                       </span>
                     </div>
@@ -251,19 +251,19 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
             )}
 
             {/* Llamado a acción contextual */}
-            <div className="rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl bg-surface border border-ink/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
-                <span className="font-display font-medium text-lg text-[#F5F1EB] block">
+                <span className="font-display font-medium text-lg text-ink block">
                   ¿Necesitas una pieza similar para tu marca?
                 </span>
-                <span className="text-xs sm:text-sm text-[#F5F1EB]/60">
+                <span className="text-xs sm:text-sm text-ink/60">
                   Misma dirección visual, entregables cerrados y trato directo.
                 </span>
               </div>
               <button
                 type="button"
                 onClick={scrollToContact}
-                className="shrink-0 inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-6 py-3 transition-colors cursor-pointer"
+                className="shrink-0 inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-6 py-3 transition-colors cursor-pointer"
               >
                 Cotizar proyecto
               </button>
@@ -276,7 +276,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
               {mediaItems.slice(1).map((m, i) => (
                 <div
                   key={`${m.url}-extra-${i}`}
-                  className="rounded-2xl overflow-hidden bg-[#121010] border border-[#F5F1EB]/12"
+                  className="rounded-2xl overflow-hidden bg-surface border border-ink/12"
                 >
                   <img
                     src={m.thumb}
@@ -291,9 +291,9 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
 
           {/* 5. Proyectos relacionados (exacto a .section_work-other de Cosmos) */}
           {relatedProjects.length > 0 && (
-            <div className="max-w-[1280px] mx-auto pt-12 border-t border-dashed border-[#F5F1EB]/15 space-y-6">
+            <div className="max-w-[1280px] mx-auto pt-12 border-t border-dashed border-ink/15 space-y-6">
               <div className="flex items-center justify-between gap-4">
-                <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+                <h2 className="font-display font-medium text-2xl sm:text-3xl text-ink">
                   Proyectos relacionados
                 </h2>
                 <a
@@ -302,7 +302,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                     e.preventDefault();
                     navigateTo('/trabajos');
                   }}
-                  className="text-xs sm:text-sm text-[#ED8738] hover:text-[#F5F1EB] inline-flex items-center gap-1 transition-colors"
+                  className="text-xs sm:text-sm text-accent hover:text-ink inline-flex items-center gap-1 transition-colors"
                 >
                   <span>Ver todos</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -321,9 +321,9 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                         setActiveMediaIdx(0);
                         navigateTo(`/proyecto/${encodeURIComponent(rel.id)}`);
                       }}
-                      className="group rounded-2xl overflow-hidden bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738] transition-colors flex flex-col"
+                      className="group rounded-2xl overflow-hidden bg-surface border border-ink/12 hover:border-accent transition-colors flex flex-col"
                     >
-                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#121010]">
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-surface">
                         <img
                           src={relThumb}
                           alt={rel.title}
@@ -333,14 +333,14 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                       </div>
                       <div className="p-4 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <span className="font-display font-medium text-sm text-[#F5F1EB] group-hover:text-[#ED8738] block truncate transition-colors">
+                          <span className="font-display font-medium text-sm text-ink group-hover:text-accent block truncate transition-colors">
                             {rel.title}
                           </span>
-                          <span className="text-xs text-[#F5F1EB]/55 tabular">
+                          <span className="text-xs text-ink/55 tabular">
                             {rel.category} · {rel.year}
                           </span>
                         </div>
-                        <span className="text-xs text-[#ED8738] shrink-0">Ver obra</span>
+                        <span className="text-xs text-accent shrink-0">Ver obra</span>
                       </div>
                     </a>
                   );

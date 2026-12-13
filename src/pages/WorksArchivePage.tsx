@@ -72,18 +72,18 @@ export const WorksArchivePage: React.FC = () => {
   const hasActiveFilter = selectedCat !== 'Todos' || formatFilter !== 'Todos' || query.trim() !== '';
 
   return (
-    <div className="bg-[#292626] text-[#F5F1EB]">
+    <div className="bg-paper text-ink">
       <section className="pt-8 sm:pt-12 pb-16 sm:pb-24 px-3 sm:px-5">
         <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-12">
           {/* Breadcrumb */}
-          <div className="max-w-[1160px] mx-auto flex items-center justify-between text-xs text-[#F5F1EB]/60">
+          <div className="max-w-[1160px] mx-auto flex items-center justify-between text-xs text-ink/60">
             <a
               href="/"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo('/');
               }}
-              className="inline-flex items-center gap-1.5 hover:text-[#ED8738] transition-colors"
+              className="inline-flex items-center gap-1.5 hover:text-accent transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Volver al inicio</span>
@@ -95,13 +95,13 @@ export const WorksArchivePage: React.FC = () => {
 
           {/* Cabecera centrada exacta a cosmos.studio/projects */}
           <div className="max-w-3xl mx-auto text-center space-y-4">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/55 block">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55 block">
               NUESTRAS OBRAS
             </span>
-            <h1 className="font-display font-medium text-4xl sm:text-6xl lg:text-[68px] text-[#F5F1EB] tracking-[-0.038em] leading-[1.03]">
+            <h1 className="font-display font-medium text-4xl sm:text-6xl lg:text-[68px] text-ink tracking-[-0.038em] leading-[1.03]">
               Trabajos seleccionados
             </h1>
-            <p className="text-sm sm:text-base text-[#F5F1EB]/70 leading-relaxed max-w-2xl mx-auto">
+            <p className="text-sm sm:text-base text-ink/70 leading-relaxed max-w-2xl mx-auto">
               Catálogo completo de producción en animación 2D/3D, modelado PBR, ilustración comercial y
               arte conceptual. Filtra por servicio, formato o palabra clave.
             </p>
@@ -119,22 +119,22 @@ export const WorksArchivePage: React.FC = () => {
                   type="button"
                   onClick={() => setOpenDrop((d) => (d === 'cat' ? null : 'cat'))}
                   aria-expanded={openDrop === 'cat'}
-                  className={`min-w-[180px] px-4 py-3 rounded-xl bg-[#121010] border text-sm font-medium flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                  className={`min-w-[180px] px-4 py-3 rounded-xl bg-surface border text-sm font-medium flex items-center justify-between gap-4 transition-colors cursor-pointer ${
                     openDrop === 'cat' || selectedCat !== 'Todos'
-                      ? 'border-[#ED8738] text-[#F5F1EB]'
-                      : 'border-[#F5F1EB]/14 text-[#F5F1EB]/85 hover:border-[#F5F1EB]/35'
+                      ? 'border-accent text-ink'
+                      : 'border-ink/14 text-ink/85 hover:border-ink/35'
                   }`}
                 >
                   <span>{selectedCat === 'Todos' ? 'Servicios' : selectedCat}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
-                      openDrop === 'cat' ? 'rotate-180 text-[#ED8738]' : 'text-[#F5F1EB]/55'
+                      openDrop === 'cat' ? 'rotate-180 text-accent' : 'text-ink/55'
                     }`}
                   />
                 </button>
 
                 {openDrop === 'cat' && (
-                  <div className="absolute left-0 top-[calc(100%+8px)] w-[240px] rounded-xl bg-[#121010] border border-[#F5F1EB]/16 overflow-hidden divide-y divide-[#F5F1EB]/10 z-40">
+                  <div className="absolute left-0 top-[calc(100%+8px)] w-[240px] rounded-xl bg-surface border border-ink/16 overflow-hidden divide-y divide-ink/10 z-40">
                     {categories.map((cat) => {
                       const count =
                         cat === 'Todos'
@@ -151,12 +151,12 @@ export const WorksArchivePage: React.FC = () => {
                           }}
                           className={`w-full px-4 py-3 text-left text-sm flex items-center justify-between transition-colors cursor-pointer ${
                             selectedCat === cat
-                              ? 'bg-[#292626] text-[#ED8738] font-medium'
-                              : 'text-[#F5F1EB]/85 hover:bg-[#292626]'
+                              ? 'bg-paper text-accent font-medium'
+                              : 'text-ink/85 hover:bg-paper'
                           }`}
                         >
                           <span>{cat === 'Todos' ? 'Todos los servicios' : cat}</span>
-                          <span className="text-xs text-[#F5F1EB]/45 tabular">{count}</span>
+                          <span className="text-xs text-ink/45 tabular">{count}</span>
                         </button>
                       );
                     })}
@@ -170,22 +170,22 @@ export const WorksArchivePage: React.FC = () => {
                   type="button"
                   onClick={() => setOpenDrop((d) => (d === 'fmt' ? null : 'fmt'))}
                   aria-expanded={openDrop === 'fmt'}
-                  className={`min-w-[165px] px-4 py-3 rounded-xl bg-[#121010] border text-sm font-medium flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+                  className={`min-w-[165px] px-4 py-3 rounded-xl bg-surface border text-sm font-medium flex items-center justify-between gap-4 transition-colors cursor-pointer ${
                     openDrop === 'fmt' || formatFilter !== 'Todos'
-                      ? 'border-[#ED8738] text-[#F5F1EB]'
-                      : 'border-[#F5F1EB]/14 text-[#F5F1EB]/85 hover:border-[#F5F1EB]/35'
+                      ? 'border-accent text-ink'
+                      : 'border-ink/14 text-ink/85 hover:border-ink/35'
                   }`}
                 >
                   <span>{formatFilter === 'Todos' ? 'Formato' : formatFilter}</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
-                      openDrop === 'fmt' ? 'rotate-180 text-[#ED8738]' : 'text-[#F5F1EB]/55'
+                      openDrop === 'fmt' ? 'rotate-180 text-accent' : 'text-ink/55'
                     }`}
                   />
                 </button>
 
                 {openDrop === 'fmt' && (
-                  <div className="absolute left-0 top-[calc(100%+8px)] w-[210px] rounded-xl bg-[#121010] border border-[#F5F1EB]/16 overflow-hidden divide-y divide-[#F5F1EB]/10 z-40">
+                  <div className="absolute left-0 top-[calc(100%+8px)] w-[210px] rounded-xl bg-surface border border-ink/16 overflow-hidden divide-y divide-ink/10 z-40">
                     {(['Todos', 'Video', 'Visual'] as FormatFilter[]).map((fmt) => (
                       <button
                         key={fmt}
@@ -197,8 +197,8 @@ export const WorksArchivePage: React.FC = () => {
                         }}
                         className={`w-full px-4 py-3 text-left text-sm transition-colors cursor-pointer ${
                           formatFilter === fmt
-                            ? 'bg-[#292626] text-[#ED8738] font-medium'
-                            : 'text-[#F5F1EB]/85 hover:bg-[#292626]'
+                            ? 'bg-paper text-accent font-medium'
+                            : 'text-ink/85 hover:bg-paper'
                         }`}
                       >
                         {fmt === 'Todos' ? 'Todos los formatos' : fmt === 'Video' ? 'Video / Motion' : 'Pieza visual / 3D'}
@@ -217,7 +217,7 @@ export const WorksArchivePage: React.FC = () => {
                     setQuery('');
                     setPage(1);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#121010] border border-[#F5F1EB]/14 hover:border-[#C62F38] text-xs text-[#F5F1EB]/75 hover:text-[#F5F1EB] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface border border-ink/14 hover:border-crimson text-xs text-ink/75 hover:text-ink transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Limpiar</span>
@@ -227,7 +227,7 @@ export const WorksArchivePage: React.FC = () => {
 
             {/* Buscador derecho exacto a Cosmos ("Search by keywords...") */}
             <div className="relative md:w-72 shrink-0">
-              <Search className="w-4 h-4 text-[#F5F1EB]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-ink/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={query}
@@ -237,7 +237,7 @@ export const WorksArchivePage: React.FC = () => {
                 }}
                 placeholder="Buscar por palabra clave..."
                 aria-label="Buscar proyectos por palabra clave"
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#121010] border border-[#F5F1EB]/14 focus:border-[#ED8738] text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/40 transition-colors"
+                className="w-full pl-10 pr-4 py-3 rounded-xl bg-surface border border-ink/14 focus:border-accent text-sm text-ink placeholder-ink/40 transition-colors"
               />
             </div>
           </div>
@@ -251,7 +251,7 @@ export const WorksArchivePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAll((v) => !v)}
-                className="px-4 py-2 rounded-xl bg-[#121010] border border-[#F5F1EB]/14 hover:border-[#ED8738] text-xs font-medium text-[#F5F1EB]/80 hover:text-[#ED8738] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-surface border border-ink/14 hover:border-accent text-xs font-medium text-ink/80 hover:text-accent transition-colors cursor-pointer"
               >
                 {showAll ? `Paginar de ${ITEMS_PER_PAGE} en ${ITEMS_PER_PAGE}` : `Mostrar las ${filtered.length} obras`}
               </button>
@@ -266,8 +266,8 @@ export const WorksArchivePage: React.FC = () => {
                     }}
                     className={`w-9 h-9 rounded-xl text-xs font-semibold tabular transition-colors cursor-pointer ${
                       n === currentPage
-                        ? 'bg-[#F5F1EB] text-[#121010]'
-                        : 'bg-[#121010] border border-[#F5F1EB]/12 text-[#F5F1EB]/75 hover:border-[#ED8738]'
+                        ? 'bg-ink text-paper'
+                        : 'bg-surface border border-ink/12 text-ink/75 hover:border-accent'
                     }`}
                   >
                     {n}
@@ -277,12 +277,12 @@ export const WorksArchivePage: React.FC = () => {
           )}
 
           {/* Accesos directos a las 6 páginas independientes de especialidad */}
-          <div className="max-w-5xl mx-auto pt-12 border-t border-dashed border-[#F5F1EB]/15 space-y-6">
+          <div className="max-w-5xl mx-auto pt-12 border-t border-dashed border-ink/15 space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+              <h2 className="font-display font-medium text-2xl sm:text-3xl text-ink">
                 Páginas dedicadas por disciplina
               </h2>
-              <span className="text-xs text-[#F5F1EB]/50 tabular">
+              <span className="text-xs text-ink/50 tabular">
                 {CATEGORY_DEFINITIONS.length} categorías
               </span>
             </div>
@@ -301,19 +301,19 @@ export const WorksArchivePage: React.FC = () => {
                       e.preventDefault();
                       navigateTo(`/categoria/${cat.slug}`);
                     }}
-                    className="group p-5 rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738] text-left transition-colors flex flex-col justify-between gap-4"
+                    className="group p-5 rounded-2xl bg-surface border border-ink/12 hover:border-accent text-left transition-colors flex flex-col justify-between gap-4"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="w-6 h-6 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center tabular">
+                      <span className="w-6 h-6 rounded-full bg-crimson text-chrome-ink text-xs font-semibold inline-flex items-center justify-center tabular">
                         {cat.index}
                       </span>
-                      <ArrowUpRight className="w-4 h-4 text-[#F5F1EB]/50 group-hover:text-[#ED8738] transition-colors" />
+                      <ArrowUpRight className="w-4 h-4 text-ink/50 group-hover:text-accent transition-colors" />
                     </div>
                     <div>
-                      <span className="font-display font-medium text-base text-[#F5F1EB] group-hover:text-[#ED8738] block transition-colors">
+                      <span className="font-display font-medium text-base text-ink group-hover:text-accent block transition-colors">
                         {cat.title}
                       </span>
-                      <span className="text-xs text-[#F5F1EB]/55 tabular mt-1 block">
+                      <span className="text-xs text-ink/55 tabular mt-1 block">
                         {count} piezas · {cat.turnaround}
                       </span>
                     </div>

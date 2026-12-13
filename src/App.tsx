@@ -4,7 +4,7 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { IntroMarqueeSection } from './components/IntroMarqueeSection';
 import { PortfolioSection } from './components/PortfolioSection';
-import { ReferencesFounderSection } from './components/ReferencesFounderSection';
+import { FounderProfileSection } from './components/FounderProfileSection';
 import { ServicesProcessSection } from './components/ServicesProcessSection';
 import { FaqContactSection } from './components/FaqContactSection';
 import { Footer } from './components/Footer';
@@ -76,7 +76,7 @@ const MainPortfolioContent: React.FC = () => {
     return (
       <React.Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#121010] text-xs uppercase tracking-[0.16em] text-[#F5F1EB]/60">
+          <div className="flex min-h-screen items-center justify-center bg-surface text-xs uppercase tracking-[0.16em] text-ink/60">
             Cargando panel de control...
           </div>
         }
@@ -94,7 +94,7 @@ const MainPortfolioContent: React.FC = () => {
       : route.view;
 
   return (
-    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[#292626] text-[#F5F1EB] selection:bg-[#ED8738] selection:text-[#121010]">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-paper text-ink selection:bg-accent selection:text-accent-ink">
       <Navbar currentRoute={route} />
 
       <main key={routeKey} className="page-transition w-full max-w-full overflow-x-clip">
@@ -102,7 +102,7 @@ const MainPortfolioContent: React.FC = () => {
           <>
             <HeroSection />
             <PortfolioSection />
-            <ReferencesFounderSection />
+            <FounderProfileSection />
             <ServicesProcessSection />
             {/* La sección ENFOQUE se inserta entre el acordeón de FAQ y el formulario de contacto */}
             <FaqContactSection>
@@ -128,19 +128,19 @@ const MainPortfolioContent: React.FC = () => {
       )}
 
       {isAdminLoggedIn && !showDashboard && (
-        <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 rounded-full border border-[#F5F1EB]/18 bg-[#121010] px-4 py-2 text-xs">
+        <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 rounded-full border border-ink/18 bg-surface px-4 py-2 text-xs">
           <button
             type="button"
             onClick={() => setShowDashboard(true)}
-            className="font-medium text-[#ED8738] hover:text-[#F5F1EB] transition-colors cursor-pointer"
+            className="font-medium text-accent hover:text-ink transition-colors cursor-pointer"
           >
             Abrir panel
           </button>
-          <span className="h-3 w-px bg-[#F5F1EB]/20" />
+          <span className="h-3 w-px bg-ink/20" />
           <button
             type="button"
             onClick={logoutAdmin}
-            className="text-[#F5F1EB]/60 hover:text-[#F5F1EB] transition-colors cursor-pointer"
+            className="text-ink/60 hover:text-ink transition-colors cursor-pointer"
           >
             Salir
           </button>

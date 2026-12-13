@@ -23,7 +23,6 @@ export interface CategoryMeta {
   odometerStats: { value: string; suffix?: string; label: string }[];
   capabilities: { title: string; detail: string; formats: string }[];
   approachCards: { title: string; body: string }[];
-  deliveryStages: { step: string; title: string; items: string[] }[];
 }
 
 const CATEGORY_DATA: CategoryMeta[] = [
@@ -85,23 +84,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
         body: 'Quien diseña los gráficos es quien modela, ilumina y compone en Blender y After Effects: lo que apruebas es exactamente lo que sale.'
       }
     ],
-    deliveryStages: [
-      {
-        step: '01',
-        title: 'Brief y Styleframes',
-        items: ['Alineación de objetivos y formato', 'Guion visual y referencias de ritmo', '2–3 styleframes cerrados para aprobación']
-      },
-      {
-        step: '02',
-        title: 'Animatic y Producción',
-        items: ['Bloqueo de cámaras y duración exacta', 'Modelado 3D, shaders y animación 2D/3D', 'Dos rondas ordenadas de revisión por hito']
-      },
-      {
-        step: '03',
-        title: 'Composición y Masters',
-        items: ['Iluminación final, etalonaje y SFX', 'Adaptaciones 16:9, 1:1 y 9:16', 'Entrega de masters 4K listos para publicar']
-      }
-    ]
   },
   {
     slug: 'modelado-3d',
@@ -161,23 +143,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
         body: 'Primero validas proporciones y ángulos en malla gris limpia, asegurando exactitud antes de aplicar texturas y render final.'
       }
     ],
-    deliveryStages: [
-      {
-        step: '01',
-        title: 'Referencias y Bloqueo',
-        items: ['Revisión de planos, fotos o CAD del producto', 'Bloqueo de proporciones exactas', 'Aprobación de clay renders y cámaras']
-      },
-      {
-        step: '02',
-        title: 'Texturizado PBR y Luz',
-        items: ['Despliegue UV limpio sin distorsiones', 'Aplicación de etiquetas, relieve y shaders', 'Pruebas de iluminación de estudio']
-      },
-      {
-        step: '03',
-        title: 'Render Final y Activos',
-        items: ['Renders 4K en PNG/EXR con canal alfa', 'Post-producción y ajuste tonal', 'Entrega de archivo 3D fuente si se solicita']
-      }
-    ]
   },
   {
     slug: 'ilustracion',
@@ -243,23 +208,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
         body: 'Respetamos tu paleta, tono de marca y aplicaciones reales tanto en pantallas como en material impreso.'
       }
     ],
-    deliveryStages: [
-      {
-        step: '01',
-        title: 'Boceto y Composición',
-        items: ['Exploración de encuadre y narrativa', 'Definición de estilo y referencias', 'Aprobación del boceto base']
-      },
-      {
-        step: '02',
-        title: 'Color y Acabado',
-        items: ['Trazado vectorial o pintura digital detallada', 'Iluminación, textura y ajuste cromático', 'Revisión de detalles finos']
-      },
-      {
-        step: '03',
-        title: 'Archivos Finales',
-        items: ['Exportación vectorial y raster en alta', 'Versiones RGB web y CMYK prensa', 'Editables organizados por capas']
-      }
-    ]
   },
   {
     slug: 'marcas-branding',
@@ -275,7 +223,7 @@ const CATEGORY_DATA: CategoryMeta[] = [
     deliverableSummary: 'Manual de marca · Kit aplicado',
     tags: ['Identidad', 'Logotipo', 'Packaging', 'Sistema Visual', 'Brand Motion'],
     odometerStats: [
-      { value: '06', suffix: '', label: 'Disciplinas integradas bajo una sola dirección' },
+      { value: '05', suffix: '', label: 'Disciplinas integradas bajo una sola dirección' },
       { value: '100', suffix: '%', label: 'Archivos fuente editables y manual entregados' },
       { value: '4', suffix: 'K', label: 'Tableros de presentación listos' }
     ],
@@ -319,23 +267,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
         body: 'Validamos la identidad en su versión animada y en pantalla real antes de cerrar el manual, evitando logotipos que se rompen al animarse.'
       }
     ],
-    deliveryStages: [
-      {
-        step: '01',
-        title: 'Diagnóstico y Territorio',
-        items: ['Entrevista de marca y objetivos comerciales', 'Auditoría visual de tu categoría', 'Definición de territorio, valores y tono']
-      },
-      {
-        step: '02',
-        title: 'Diseño y Sistema',
-        items: ['Rutas de logotipo y exploración tipográfica', 'Paleta, retícula e iconografía', 'Aprobación de la ruta ganadora']
-      },
-      {
-        step: '03',
-        title: 'Manual y Aplicaciones',
-        items: ['Manual de marca breve y accionable', 'Aplicaciones principales y empaque', 'Kit de brand motion y archivos fuente']
-      }
-    ]
   },
   {
     slug: 'fotografia',
@@ -395,23 +326,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
         body: 'Tratamiento de color limpio sin filtros artificiales agresivos, preservando detalle en luces y sombras.'
       }
     ],
-    deliveryStages: [
-      {
-        step: '01',
-        title: 'Plan de Encuadre',
-        items: ['Definición de sujetos y luz natural', 'Selección óptica y locación', 'Lista de tomas clave']
-      },
-      {
-        step: '02',
-        title: 'Captura y Selección',
-        items: ['Sesión controlada por luz y perspectiva', 'Curaduría estricta de las mejores tomas', 'Control técnico de nitidez']
-      },
-      {
-        step: '03',
-        title: 'Revelado y Entrega',
-        items: ['Revelado RAW y corrección de lente', 'Versiones de alta resolución y web', 'Entrega lista para publicación']
-      }
-    ]
   }
 ];
 
@@ -422,89 +336,6 @@ const CATEGORY_DATA: CategoryMeta[] = [
 export const CATEGORY_DEFINITIONS: CategoryMeta[] = [...CATEGORY_DATA].sort(
   (a, b) => a.index - b.index
 );
-
-export interface IndustryMeta {
-  id: string;
-  index: number;
-  title: string;
-  shortLabel: string;
-  tags: string[];
-  description: string;
-  targetCategory: CategorySlug;
-}
-
-export const INDUSTRY_DEFINITIONS: IndustryMeta[] = [
-  {
-    id: 'marcas-consumo',
-    index: 1,
-    title: 'Marcas y Consumo Masivo',
-    shortLabel: 'Marcas y Consumo',
-    tags: ['Spots TV', 'Empaques 3D', 'Campañas', 'Social 9:16'],
-    description:
-      'Visualización publicitaria de producto, lanzamientos y spots comerciales que elevan la presencia de marca en pauta digital y televisión.',
-    targetCategory: 'animacion'
-  },
-  {
-    id: 'agencias-publicidad',
-    index: 2,
-    title: 'Agencias Creativas y Productoras',
-    shortLabel: 'Agencias Creativas',
-    tags: ['Partner 3D', 'Styleframes', 'Pitches', 'Motion'],
-    description:
-      'Ejecución directa de motion graphics, lookdev y piezas 3D para equipos creativos que necesitan velocidad, criterio senior y entregas listas para cliente.',
-    targetCategory: 'ilustracion'
-  },
-  {
-    id: 'tecnologia-saas',
-    index: 3,
-    title: 'Tecnología, Software y SaaS',
-    shortLabel: 'Tecnología y SaaS',
-    tags: ['Explicativos', 'UI Motion', 'Intros', 'Producto'],
-    description:
-      'Videos de lanzamiento y motion graphics claros que traducen plataformas técnicas y flujos digitales en mensajes directos para equipos B2B.',
-    targetCategory: 'animacion'
-  },
-  {
-    id: 'gaming-streaming',
-    index: 4,
-    title: 'Gaming, Esports y Creadores',
-    shortLabel: 'Gaming y Creadores',
-    tags: ['Intros 3D', 'Personajes', 'Identidad', 'Loops'],
-    description:
-      'Aperturas 3D de alto impacto, ilustración de personajes y sistemas gráficos animados para canales, estudios y marcas de entretenimiento.',
-    targetCategory: 'ilustracion'
-  },
-  {
-    id: 'marcas-branding',
-    index: 5,
-    title: 'Marcas, Identidad y Branding',
-    shortLabel: 'Marcas y Branding',
-    tags: ['Identidad', 'Manual de Marca', 'Packaging', 'Brand Motion'],
-    description:
-      'Sistemas de identidad y aplicaciones coherentes para empresas que necesitan verse consistentes en web, empaque, redes y campañas.',
-    targetCategory: 'marcas-branding'
-  },
-  {
-    id: 'arquitectura-industria',
-    index: 6,
-    title: 'Arquitectura, Producto e Industria',
-    shortLabel: 'Arquitectura y 3D',
-    tags: ['Renders 4K', 'Hard-Surface', 'PBR', 'WebGL'],
-    description:
-      'Modelado técnico, interiores tridimensionales y visores GLB 360° para presentar productos físicos y espacios antes de construirlos.',
-    targetCategory: 'modelado-3d'
-  },
-  {
-    id: 'comercio-digital',
-    index: 7,
-    title: 'Comercio Electrónico y Catálogos 3D',
-    shortLabel: 'Catálogos WebGL',
-    tags: ['GLB 360°', 'Renders Fondo Alfa', 'Lookdev'],
-    description:
-      'Activos tridimensionales interactivos y renders de estudio consistentes que muestran cada detalle de material y forma en escritorio y móvil.',
-    targetCategory: 'modelado-3d'
-  }
-];
 
 export const getCategorySlugFromName = (category: string): CategorySlug => {
   switch (category) {

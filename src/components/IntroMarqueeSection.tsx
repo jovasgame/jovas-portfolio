@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useScrollReveal } from '../hooks/useScrollEffects';
 import { navigateTo } from '../utils/router';
@@ -96,7 +96,7 @@ export const IntroMarqueeSection: React.FC = () => {
   };
 
   return (
-    <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">
+    <section className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
       <div className="max-w-[1440px] mx-auto space-y-20 sm:space-y-24">
         {/* Parte superior 2 columnas: H1 + Copy editorial + Stars | Marquesina vertical infinita */}
         <div
@@ -107,15 +107,15 @@ export const IntroMarqueeSection: React.FC = () => {
         >
           {/* Izquierda (8 cols) */}
           <div className="lg:col-span-8 space-y-7">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/55 block">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55 block">
               ENFOQUE
             </span>
 
-            <h2 className="font-display font-medium text-4xl sm:text-6xl lg:text-[68px] leading-[1.02] tracking-[-0.038em] text-[#F5F1EB]">
+            <h2 className="font-display font-medium text-4xl sm:text-6xl lg:text-[68px] leading-[1.02] tracking-[-0.038em] text-ink">
               Animación 3D y motion design para marcas y agencias.
             </h2>
 
-            <div className="space-y-4 max-w-2xl text-sm sm:text-base text-[#F5F1EB]/75 leading-relaxed">
+            <div className="space-y-4 max-w-2xl text-sm sm:text-base text-ink/75 leading-relaxed">
               <p>
                 JOVAS es el estudio independiente de José Luis Vásquez, enfocado en spots comerciales,
                 identidades animadas, visualización de producto y modelado 3D PBR. Un solo responsable
@@ -139,7 +139,7 @@ export const IntroMarqueeSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => scrollToSection('contacto')}
-                  className="inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-7 py-3.5 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-7 py-3.5 transition-colors cursor-pointer"
                 >
                   Cotizar proyecto
                 </button>
@@ -149,7 +149,7 @@ export const IntroMarqueeSection: React.FC = () => {
                     e.preventDefault();
                     navigateTo('/trabajos');
                   }}
-                  className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-xl bg-[#121010] border border-[#F5F1EB]/14 hover:border-[#ED8738] text-sm font-medium text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-xl bg-surface border border-ink/14 hover:border-accent text-sm font-medium text-ink/85 hover:text-accent transition-colors"
                 >
                   <span>Explorar archivo ({projects.length})</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -165,25 +165,25 @@ export const IntroMarqueeSection: React.FC = () => {
                 {[...VERTICAL_HIGHLIGHTS, ...VERTICAL_HIGHLIGHTS].map((item, idx) => (
                   <figure
                     key={`${item.author}-${idx}`}
-                    className="rounded-2xl bg-[#121010] border border-[#F5F1EB]/10 p-5 space-y-3"
+                    className="rounded-2xl bg-surface border border-ink/10 p-5 space-y-3"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-9 h-9 rounded-full bg-[#292626] border border-[#F5F1EB]/15 text-xs font-display font-semibold text-[#ED8738] inline-flex items-center justify-center shrink-0">
+                      <span className="w-9 h-9 rounded-full bg-paper border border-ink/15 text-xs font-display font-semibold text-accent inline-flex items-center justify-center shrink-0">
                         {item.initials}
                       </span>
                       <div className="min-w-0">
-                        <figcaption className="text-xs font-semibold text-[#F5F1EB] truncate">
+                        <figcaption className="text-xs font-semibold text-ink truncate">
                           {item.author}
                         </figcaption>
-                        <span className="text-[11px] text-[#F5F1EB]/50 block truncate">
+                        <span className="text-[11px] text-ink/50 block truncate">
                           {item.role}
                         </span>
                       </div>
                     </div>
-                    <blockquote className="text-xs sm:text-[13px] text-[#F5F1EB]/80 leading-relaxed">
+                    <blockquote className="text-xs sm:text-[13px] text-ink/80 leading-relaxed">
                       “{item.quote}”
                     </blockquote>
-                    <div className="text-[11px] text-[#F5F1EB]/45 text-right tabular">
+                    <div className="text-[11px] text-ink/45 text-right tabular">
                       {item.meta}
                     </div>
                   </figure>
@@ -191,14 +191,6 @@ export const IntroMarqueeSection: React.FC = () => {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => scrollToSection('referencias')}
-              className="w-full inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium text-[#F5F1EB]/80 hover:text-[#ED8738] py-2 transition-colors cursor-pointer"
-            >
-              <span>Ver todas las referencias</span>
-              <ArrowDown className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
 
@@ -208,10 +200,10 @@ export const IntroMarqueeSection: React.FC = () => {
           className={`space-y-6 reveal-block ${stripReveal.visible ? 'is-visible' : ''}`}
         >
           <div className="space-y-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/55 block">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/55 block">
               PIPELINE Y ESTÁNDARES
             </span>
-            <h2 className="font-display font-medium text-2xl sm:text-4xl text-[#F5F1EB] tracking-tight">
+            <h2 className="font-display font-medium text-2xl sm:text-4xl text-ink tracking-tight">
               Producción técnica preparada para broadcast, pauta y WebGL
             </h2>
           </div>
@@ -221,16 +213,16 @@ export const IntroMarqueeSection: React.FC = () => {
               {[...PIPELINE_CARDS, ...PIPELINE_CARDS].map((card, idx) => (
                 <div
                   key={`${card.num}-${idx}`}
-                  className="w-[260px] sm:w-[290px] shrink-0 rounded-2xl bg-[#121010] border border-[#F5F1EB]/10 hover:border-[#ED8738]/60 p-6 flex flex-col justify-between min-h-[156px] transition-colors"
+                  className="w-[260px] sm:w-[290px] shrink-0 rounded-2xl bg-surface border border-ink/10 hover:border-accent/60 p-6 flex flex-col justify-between min-h-[156px] transition-colors"
                 >
-                  <span className="text-xs text-[#F5F1EB]/45 tabular block text-center">
+                  <span className="text-xs text-ink/45 tabular block text-center">
                     {card.num}
                   </span>
                   <div className="text-center space-y-1.5 pt-4">
-                    <h3 className="font-display font-medium text-base sm:text-lg text-[#F5F1EB]">
+                    <h3 className="font-display font-medium text-base sm:text-lg text-ink">
                       {card.title}
                     </h3>
-                    <p className="text-xs text-[#F5F1EB]/55 leading-relaxed">{card.subtitle}</p>
+                    <p className="text-xs text-ink/55 leading-relaxed">{card.subtitle}</p>
                   </div>
                 </div>
               ))}

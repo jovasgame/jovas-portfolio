@@ -106,7 +106,7 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
 
   if (projects.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 p-10 text-center text-sm text-[#F5F1EB]/65">
+      <div className="max-w-3xl mx-auto rounded-2xl bg-surface border border-ink/12 p-10 text-center text-sm text-ink/65">
         No se encontraron proyectos con ese filtro.
       </div>
     );
@@ -140,14 +140,14 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
               }}
               className="hidden xl:flex xl:col-span-2 flex-col items-start justify-center space-y-1 text-left will-change-transform"
             >
-              <span className="text-[11px] uppercase tracking-[0.14em] text-[#F5F1EB]/45">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-ink/45">
                 Año
               </span>
-              <span className="text-sm font-medium text-[#F5F1EB] tabular">
+              <span className="text-sm font-medium text-ink tabular">
                 {project.year}
               </span>
               {showCounter && (
-                <span className="text-[11px] text-[#F5F1EB]/40 pt-2 tabular">
+                <span className="text-[11px] text-ink/40 pt-2 tabular">
                   {String(idx + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
                 </span>
               )}
@@ -159,13 +159,13 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                 ref={(el) => {
                   cardRefs.current[idx] = el;
                 }}
-                className="group relative w-full rounded-[20px] sm:rounded-[26px] overflow-hidden bg-[#121010] border border-[#F5F1EB]/14 hover:border-[#ED8738]/70 transition-colors duration-200 origin-top will-change-transform"
+                className="group relative w-full rounded-[20px] sm:rounded-[26px] overflow-hidden bg-surface border border-ink/14 hover:border-accent/70 transition-colors duration-200 origin-top will-change-transform"
               >
                 <div
                   ref={(el) => {
                     dimRefs.current[idx] = el;
                   }}
-                  className="pointer-events-none absolute inset-0 z-20 bg-[#121010] opacity-0 transition-none"
+                  className="pointer-events-none absolute inset-0 z-20 bg-paper opacity-0 transition-none"
                   aria-hidden="true"
                 />
 
@@ -175,7 +175,7 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                   className="relative block w-full text-left cursor-pointer"
                   aria-label={`Abrir caso de estudio: ${project.title}`}
                 >
-                  <div className="relative aspect-[16/10] sm:aspect-[3/2] w-full overflow-hidden bg-[#121010]">
+                  <div className="relative aspect-[16/10] sm:aspect-[3/2] w-full overflow-hidden bg-surface">
                     <img
                       ref={(el) => {
                         imgRefs.current[idx] = el;
@@ -189,11 +189,11 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
 
                     {/* Etiquetas superiores izquierdas */}
                     {topTags.length > 0 && (
-                      <div className="hidden lg:flex absolute top-5 left-6 z-10 items-center gap-2 text-xs font-medium text-[#F5F1EB]/85">
+                      <div className="hidden lg:flex absolute top-5 left-6 z-10 items-center gap-2 text-xs font-medium text-chrome-ink/85">
                         {topTags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-2.5 py-1 rounded-lg bg-[#121010]/80 border border-[#F5F1EB]/14"
+                            className="px-2.5 py-1 rounded-lg bg-chrome/80 border border-chrome-ink/14"
                           >
                             {tag}
                           </span>
@@ -202,40 +202,40 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                     )}
 
                     {/* Píldora flotante superior centrada: [mini-thumb] Título | Ver obra */}
-                    <div className="absolute top-3.5 sm:top-5 left-1/2 -translate-x-1/2 z-10 max-w-[92%] inline-flex items-center gap-2 sm:gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#121010]/90 border border-[#F5F1EB]/22 group-hover:border-[#ED8738] transition-colors">
+                    <div className="absolute top-3.5 sm:top-5 left-1/2 -translate-x-1/2 z-10 max-w-[92%] inline-flex items-center gap-2 sm:gap-3 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-chrome/90 border border-chrome-ink/22 group-hover:border-accent transition-colors">
                       <img
                         src={thumb}
                         alt=""
                         aria-hidden="true"
-                        className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover shrink-0 border border-[#F5F1EB]/15"
+                        className="w-6 h-6 sm:w-7 sm:h-7 rounded-md object-cover shrink-0 border border-chrome-ink/15"
                       />
-                      <span className="font-display font-medium text-xs sm:text-sm text-[#F5F1EB] truncate max-w-[175px] sm:max-w-[290px]">
+                      <span className="font-display font-medium text-xs sm:text-sm text-chrome-ink truncate max-w-[175px] sm:max-w-[290px]">
                         {project.title}
                       </span>
-                      <span className="text-[#F5F1EB]/25" aria-hidden="true">|</span>
-                      <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-[#ED8738] shrink-0">
+                      <span className="text-chrome-ink/25" aria-hidden="true">|</span>
+                      <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-accent shrink-0">
                         {isVideo ? <Play className="w-3 h-3 fill-current" /> : <ArrowUpRight className="w-3.5 h-3.5" />}
                         <span>Ver obra</span>
                       </span>
                     </div>
 
-                    <div className="hidden sm:flex absolute bottom-4 right-5 z-10 items-center gap-2 px-3 py-1.5 rounded-lg bg-[#121010]/82 border border-[#F5F1EB]/14 text-[11px] text-[#F5F1EB]/85">
+                    <div className="hidden sm:flex absolute bottom-4 right-5 z-10 items-center gap-2 px-3 py-1.5 rounded-lg bg-chrome/82 border border-chrome-ink/14 text-[11px] text-chrome-ink/85">
                       <span>{isVideo ? 'Video / Motion' : 'Pieza visual'}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#ED8738] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </div>
                   </div>
                 </button>
 
                 {/* Franja inferior móvil/tablet */}
-                <div className="xl:hidden px-4 py-3.5 border-t border-dashed border-[#F5F1EB]/12 flex items-center justify-between gap-3 text-xs bg-[#121010]">
+                <div className="xl:hidden px-4 py-3.5 border-t border-dashed border-ink/12 flex items-center justify-between gap-3 text-xs bg-surface">
                   <button
                     type="button"
                     onClick={() => navigateTo(`/categoria/${catSlug}`)}
-                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] font-medium truncate cursor-pointer"
+                    className="text-ink/85 hover:text-accent font-medium truncate cursor-pointer"
                   >
                     {project.category}
                   </button>
-                  <span className="text-[#F5F1EB]/55 tabular shrink-0">{project.year}</span>
+                  <span className="text-ink/55 tabular shrink-0">{project.year}</span>
                 </div>
               </div>
             </div>
@@ -247,17 +247,17 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
               }}
               className="hidden xl:flex xl:col-span-2 flex-col items-end justify-center space-y-1 text-right will-change-transform"
             >
-              <span className="text-[11px] uppercase tracking-[0.14em] text-[#F5F1EB]/45">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-ink/45">
                 Disciplina
               </span>
               <button
                 type="button"
                 onClick={() => navigateTo(`/categoria/${catSlug}`)}
-                className="text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738] transition-colors cursor-pointer"
+                className="text-sm font-medium text-ink hover:text-accent transition-colors cursor-pointer"
               >
                 {project.category}
               </button>
-              <span className="text-[11px] text-[#F5F1EB]/45 pt-2">
+              <span className="text-[11px] text-ink/45 pt-2">
                 {isVideo ? 'Video / Motion' : 'Pieza visual'}
               </span>
             </div>

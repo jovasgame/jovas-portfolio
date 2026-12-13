@@ -12,7 +12,7 @@ interface MonumentalWordmarkProps {
  */
 export const MonumentalWordmark: React.FC<MonumentalWordmarkProps> = ({
   className = 'w-full h-auto block',
-  color = '#F5F1EB',
+  color = 'currentColor',
   showAccentDot = true
 }) => {
   return (

@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { usePageScrollProgress } from '../hooks/useScrollEffects';
+import { useTheme } from '../hooks/useTheme';
 import {
   CATEGORY_DEFINITIONS,
   CategorySlug,
-  INDUSTRY_DEFINITIONS,
   navigateTo,
   projectMatchesCategory,
   RouteState
@@ -26,8 +26,9 @@ const ROTATING_TAGLINES = [
 
 export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
   const { brandAssets, profile, projects, photos } = usePortfolio();
+  const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [openMenu, setOpenMenu] = useState<'servicios' | 'sectores' | null>(null);
+  const [openMenu, setOpenMenu] = useState<'servicios' | null>(null);
   const [taglineIdx, setTaglineIdx] = useState(0);
   const [navHidden, setNavHidden] = useState(false);
   const [pastHero, setPastHero] = useState(false);
@@ -107,7 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
     return projects.filter((p) => projectMatchesCategory(meta, p.category)).length;
   };
 
-  const handleMouseEnterMenu = (menu: 'servicios' | 'sectores') => {
+  const handleMouseEnterMenu = (menu: 'servicios') => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     if (openMenu !== menu) {
       hoverOpenedAtRef.current = Date.now();
@@ -115,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
     setOpenMenu(menu);
   };
 
-  const handleToggleMenuClick = (menu: 'servicios' | 'sectores') => {
+  const handleToggleMenuClick = (menu: 'servicios') => {
     if (Date.now() - hoverOpenedAtRef.current < 500) {
       setOpenMenu(menu);
       return;
@@ -158,16 +159,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
       }`}
     >
       {/* Barra superior 2px de progreso de lectura */}
-      <div className="fixed top-0 left-0 right-0 h-[2px] bg-[#121010] z-50 pointer-events-none">
+      <div className="fixed top-0 left-0 right-0 h-[2px] bg-chrome z-50 pointer-events-none">
         <div
           ref={progressBarRef}
-          className="h-full w-full bg-[#ED8738] origin-left scale-x-0 will-change-transform"
+          className="h-full w-full bg-accent origin-left scale-x-0 will-change-transform"
         />
       </div>
 
       <div
         ref={navRef}
-        className="max-w-[1440px] mx-auto bg-[#121010]/96 border border-[#F5F1EB]/12 rounded-2xl px-4 sm:px-6 h-16 md:h-[72px] flex items-center justify-between gap-4 relative"
+        className="max-w-[1440px] mx-auto bg-chrome/96 border border-chrome-ink/12 rounded-2xl px-4 sm:px-6 h-16 md:h-[72px] flex items-center justify-between gap-4 relative"
       >
         {/* Izquierda: Logo oficial + micro-tagline rotativo que cambia a wordmark compacto tras el Hero (exacto a Cosmos) */}
         <a
@@ -187,15 +188,15 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
             className="h-8 md:h-9 w-auto object-contain shrink-0"
           />
 
-          <div className="hidden xl:block pl-3.5 border-l border-dashed border-[#F5F1EB]/18 h-6 overflow-hidden relative min-w-[205px]">
+          <div className="hidden xl:block pl-3.5 border-l border-dashed border-chrome-ink/18 h-6 overflow-hidden relative min-w-[205px]">
             {pastHero && currentRoute.view === 'home' ? (
               <div className="h-6 flex items-center">
-                <MonumentalWordmark className="h-4 w-auto block" color="#F5F1EB" />
+                <MonumentalWordmark className="h-4 w-auto block text-chrome-ink" />
               </div>
             ) : (
               <span
                 key={taglineIdx}
-                className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#F5F1EB]/65 h-6 flex items-center whitespace-nowrap page-transition"
+                className="text-[11px] font-medium uppercase tracking-[0.14em] text-chrome-ink/65 h-6 flex items-center whitespace-nowrap page-transition"
               >
                 {ROTATING_TAGLINES[taglineIdx]}
               </span>
@@ -217,21 +218,21 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
               aria-expanded={openMenu === 'servicios'}
               className={`inline-flex items-center gap-1.5 text-sm font-medium py-2 transition-colors cursor-pointer ${
                 currentRoute.view === 'category' || openMenu === 'servicios'
-                  ? 'text-[#ED8738]'
-                  : 'text-[#F5F1EB]/80 hover:text-[#F5F1EB]'
+                  ? 'text-accent'
+                  : 'text-chrome-ink/80 hover:text-chrome-ink'
               }`}
             >
               <span>Servicios</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  openMenu === 'servicios' ? 'rotate-180 text-[#ED8738]' : ''
+                  openMenu === 'servicios' ? 'rotate-180 text-accent' : ''
                 }`}
               />
             </button>
 
             {openMenu === 'servicios' && (
               <div className="absolute left-0 top-full pt-3 z-50">
-                <div className="w-[290px] rounded-xl bg-[#121010] border border-[#F5F1EB]/16 overflow-hidden divide-y divide-[#F5F1EB]/10">
+                <div className="w-[290px] rounded-xl bg-chrome border border-chrome-ink/16 overflow-hidden divide-y divide-chrome-ink/10">
                   {CATEGORY_DEFINITIONS.map((cat) => {
                     const active = currentRoute.view === 'category' && currentRoute.slug === cat.slug;
                     return (
@@ -244,12 +245,12 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
                         }}
                         className={`group px-4 py-3 flex items-center justify-between gap-3 text-sm transition-colors ${
                           active
-                            ? 'bg-[#292626] text-[#ED8738]'
-                            : 'text-[#F5F1EB]/85 hover:bg-[#292626] hover:text-[#F5F1EB]'
+                            ? 'bg-chrome-soft text-accent'
+                            : 'text-chrome-ink/85 hover:bg-chrome-soft hover:text-chrome-ink'
                         }`}
                       >
                         <span className="font-medium truncate">{cat.title}</span>
-                        <span className="text-[11px] text-[#F5F1EB]/45 group-hover:text-[#ED8738] tabular shrink-0">
+                        <span className="text-[11px] text-chrome-ink/45 group-hover:text-accent tabular shrink-0">
                           ({getCountForCategory(cat.slug)})
                         </span>
                       </a>
@@ -261,57 +262,11 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
                       e.preventDefault();
                       goPage('/trabajos');
                     }}
-                    className="px-4 py-3 flex items-center justify-between text-xs font-medium uppercase tracking-[0.1em] text-[#ED8738] hover:bg-[#292626] transition-colors"
+                    className="px-4 py-3 flex items-center justify-between text-xs font-medium uppercase tracking-[0.1em] text-accent hover:bg-chrome-soft transition-colors"
                   >
                     <span>Archivo completo ({projects.length})</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Dropdown 2: Sectores / Industrias (hover + clic, estilo Cosmos Industries) */}
-          <div
-            className="relative"
-            onMouseEnter={() => handleMouseEnterMenu('sectores')}
-            onMouseLeave={handleMouseLeaveMenu}
-          >
-            <button
-              type="button"
-              onClick={() => handleToggleMenuClick('sectores')}
-              aria-expanded={openMenu === 'sectores'}
-              className={`inline-flex items-center gap-1.5 text-sm font-medium py-2 transition-colors cursor-pointer ${
-                openMenu === 'sectores'
-                  ? 'text-[#ED8738]'
-                  : 'text-[#F5F1EB]/80 hover:text-[#F5F1EB]'
-              }`}
-            >
-              <span>Sectores</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  openMenu === 'sectores' ? 'rotate-180 text-[#ED8738]' : ''
-                }`}
-              />
-            </button>
-
-            {openMenu === 'sectores' && (
-              <div className="absolute left-0 top-full pt-3 z-50">
-                <div className="w-[270px] rounded-xl bg-[#121010] border border-[#F5F1EB]/16 overflow-hidden divide-y divide-[#F5F1EB]/10">
-                  {INDUSTRY_DEFINITIONS.map((ind) => (
-                    <a
-                      key={ind.id}
-                      href={`/categoria/${ind.targetCategory}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        goPage(`/categoria/${ind.targetCategory}`);
-                      }}
-                      className="group px-4 py-3 flex items-center justify-between gap-2 text-sm text-[#F5F1EB]/85 hover:bg-[#292626] hover:text-[#F5F1EB] transition-colors"
-                    >
-                      <span className="truncate">{ind.title}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#F5F1EB]/35 group-hover:text-[#ED8738] shrink-0" />
-                    </a>
-                  ))}
                 </div>
               </div>
             )}
@@ -324,7 +279,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
               goPage('/trabajos');
             }}
             className={`text-sm font-medium transition-colors ${
-              currentRoute.view === 'works' ? 'text-[#ED8738]' : 'text-[#F5F1EB]/80 hover:text-[#F5F1EB]'
+              currentRoute.view === 'works' ? 'text-accent' : 'text-chrome-ink/80 hover:text-chrome-ink'
             }`}
           >
             <SplitHoverText text="Trabajos" />
@@ -336,7 +291,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
               e.preventDefault();
               goSection('perfil');
             }}
-            className="text-sm font-medium text-[#F5F1EB]/80 hover:text-[#F5F1EB] transition-colors"
+            className="text-sm font-medium text-chrome-ink/80 hover:text-chrome-ink transition-colors"
           >
             <SplitHoverText text="Perfil" />
           </a>
@@ -347,7 +302,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
               e.preventDefault();
               goSection('proceso');
             }}
-            className="text-sm font-medium text-[#F5F1EB]/80 hover:text-[#F5F1EB] transition-colors"
+            className="text-sm font-medium text-chrome-ink/80 hover:text-chrome-ink transition-colors"
           >
             <SplitHoverText text="Proceso" />
           </a>
@@ -358,7 +313,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
               e.preventDefault();
               goSection('contacto');
             }}
-            className="text-sm font-medium text-[#F5F1EB]/80 hover:text-[#F5F1EB] transition-colors"
+            className="text-sm font-medium text-chrome-ink/80 hover:text-chrome-ink transition-colors"
           >
             <SplitHoverText text="Contacto" />
           </a>
@@ -368,8 +323,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
         <div className="hidden md:flex items-center gap-3">
           <button
             type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+            className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-chrome-soft border border-chrome-ink/12 hover:border-accent text-chrome-ink hover:text-accent transition-colors cursor-pointer shrink-0"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
             onClick={() => goSection('contacto')}
-            className="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#292626] border border-[#F5F1EB]/10 hover:border-[#F5F1EB]/30 transition-colors cursor-pointer text-left"
+            className="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-chrome-soft border border-chrome-ink/10 hover:border-chrome-ink/30 transition-colors cursor-pointer text-left"
           >
             <img
               src={avatarSrc}
@@ -379,40 +344,51 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
               className="w-8 h-8 rounded-lg object-cover shrink-0"
             />
             <div className="leading-tight">
-              <span className="text-xs font-medium text-[#F5F1EB] flex items-center gap-1.5">
+              <span className="text-xs font-medium text-chrome-ink flex items-center gap-1.5">
                 <span>Hablar con José Luis</span>
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#ED8738] online-pulse" aria-hidden="true" />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent online-pulse" aria-hidden="true" />
               </span>
-              <span className="text-[11px] text-[#F5F1EB]/55 block">Motion &amp; 3D Director</span>
+              <span className="text-[11px] text-chrome-ink/55 block">Motion &amp; 3D Director</span>
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => goSection('contacto')}
-            className="inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-5 py-2.5 transition-colors duration-150 cursor-pointer"
+            className="inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-5 py-2.5 transition-colors duration-150 cursor-pointer"
           >
             Cotizar proyecto
           </button>
         </div>
 
-        {/* Botón menú móvil */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((prev) => !prev)}
-          className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#F5F1EB]/15 bg-[#292626] text-[#F5F1EB] hover:border-[#ED8738] transition-colors cursor-pointer"
-          aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          aria-expanded={mobileMenuOpen}
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        {/* Controles móviles: interruptor de tema + menú */}
+        <div className="md:hidden flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-chrome-ink/15 bg-chrome-soft text-chrome-ink hover:border-accent hover:text-accent transition-colors cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-chrome-ink/15 bg-chrome-soft text-chrome-ink hover:border-accent transition-colors cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Drawer móvil completo */}
       {mobileMenuOpen && (
-        <div className="md:hidden max-w-[1440px] mx-auto mt-2 bg-[#121010] border border-[#F5F1EB]/15 rounded-2xl px-5 py-5 space-y-5 max-h-[82vh] overflow-y-auto">
+        <div className="md:hidden max-w-[1440px] mx-auto mt-2 bg-chrome border border-chrome-ink/15 rounded-2xl px-5 py-5 space-y-5 max-h-[82vh] overflow-y-auto">
           <div className="space-y-1.5">
-            <span className="text-[11px] uppercase tracking-[0.14em] text-[#F5F1EB]/45 block">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-chrome-ink/45 block">
               Servicios y Categorías
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -424,10 +400,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
                     e.preventDefault();
                     goPage(`/categoria/${cat.slug}`);
                   }}
-                  className="px-3 py-2.5 rounded-xl bg-[#292626] border border-[#F5F1EB]/10 text-left text-xs font-medium text-[#F5F1EB] hover:border-[#ED8738] cursor-pointer flex items-center justify-between gap-1"
+                  className="px-3 py-2.5 rounded-xl bg-chrome-soft border border-chrome-ink/10 text-left text-xs font-medium text-chrome-ink hover:border-accent cursor-pointer flex items-center justify-between gap-1"
                 >
                   <span className="truncate">{cat.shortLabel}</span>
-                  <span className="text-[10px] text-[#F5F1EB]/50 tabular">
+                  <span className="text-[10px] text-chrome-ink/50 tabular">
                     {getCountForCategory(cat.slug)}
                   </span>
                 </a>
@@ -435,35 +411,35 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
             </div>
           </div>
 
-          <nav aria-label="Menú móvil" className="flex flex-col divide-y divide-dashed divide-[#F5F1EB]/12">
+          <nav aria-label="Menú móvil" className="flex flex-col divide-y divide-dashed divide-chrome-ink/12">
             <a
               href="/trabajos"
               onClick={(e) => {
                 e.preventDefault();
                 goPage('/trabajos');
               }}
-              className="py-3 text-left text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738]"
+              className="py-3 text-left text-sm font-medium text-chrome-ink hover:text-accent"
             >
               Trabajos ({projects.length})
             </a>
             <button
               type="button"
               onClick={() => goSection('perfil')}
-              className="py-3 text-left text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738] cursor-pointer"
+              className="py-3 text-left text-sm font-medium text-chrome-ink hover:text-accent cursor-pointer"
             >
               Perfil
             </button>
             <button
               type="button"
               onClick={() => goSection('proceso')}
-              className="py-3 text-left text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738] cursor-pointer"
+              className="py-3 text-left text-sm font-medium text-chrome-ink hover:text-accent cursor-pointer"
             >
               Proceso
             </button>
             <button
               type="button"
               onClick={() => goSection('contacto')}
-              className="py-3 text-left text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738] cursor-pointer"
+              className="py-3 text-left text-sm font-medium text-chrome-ink hover:text-accent cursor-pointer"
             >
               Contacto
             </button>
@@ -472,7 +448,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
           <button
             type="button"
             onClick={() => goSection('contacto')}
-            className="w-full inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-5 py-3.5 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-5 py-3.5 transition-colors cursor-pointer"
           >
             Cotizar proyecto
           </button>

@@ -82,7 +82,7 @@ export const OdometerNumber: React.FC<OdometerNumberProps> = ({ value, suffix = 
 
   return (
     <div ref={ref} className="text-center space-y-3 py-4">
-      <div className="inline-flex items-baseline justify-center font-display font-medium text-[64px] sm:text-[88px] lg:text-[108px] leading-none tracking-[-0.045em] text-[#F5F1EB] tabular">
+      <div className="inline-flex items-baseline justify-center font-display font-medium text-[64px] sm:text-[88px] lg:text-[108px] leading-none tracking-[-0.045em] text-ink tabular">
         {chars.map((ch, idx) => {
           const digit = Number(ch);
           const isNumeric = ch >= '0' && ch <= '9';
@@ -117,12 +117,12 @@ export const OdometerNumber: React.FC<OdometerNumberProps> = ({ value, suffix = 
         })}
         <span className="sr-only">{value}</span>
         {suffix && (
-          <span className="text-[#ED8738] text-[40px] sm:text-[56px] lg:text-[64px] ml-1">
+          <span className="text-accent text-[40px] sm:text-[56px] lg:text-[64px] ml-1">
             {suffix}
           </span>
         )}
       </div>
-      <p className="text-xs sm:text-sm text-[#F5F1EB]/65 max-w-[240px] mx-auto leading-snug">
+      <p className="text-xs sm:text-sm text-ink/65 max-w-[240px] mx-auto leading-snug">
         {label}
       </p>
     </div>
@@ -149,7 +149,7 @@ export const ScrollToTopButton: React.FC = () => {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Volver arriba"
-      className={`fixed bottom-5 right-5 z-40 w-10 h-10 rounded-lg bg-[#121010] border border-[#F5F1EB]/20 hover:border-[#ED8738] text-[#F5F1EB] hover:text-[#ED8738] inline-flex items-center justify-center transition-all duration-300 cursor-pointer ${
+      className={`fixed bottom-5 right-5 z-40 w-10 h-10 rounded-lg bg-surface border border-ink/20 hover:border-accent text-ink hover:text-accent inline-flex items-center justify-center transition-all duration-300 cursor-pointer ${
         visible ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
       }`}
     >
@@ -165,20 +165,20 @@ export const FiveStarsBadge: React.FC<{ label?: string; score?: string }> = ({
   label = '10 años de producción directa · El Salvador',
   score
 }) => (
-  <div className="inline-flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-[#F5F1EB]/75">
+  <div className="inline-flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-ink/75">
     {score && (
-      <span className="font-display font-semibold text-2xl sm:text-3xl text-[#F5F1EB] tabular mr-1">
+      <span className="font-display font-semibold text-2xl sm:text-3xl text-ink tabular mr-1">
         {score}
       </span>
     )}
     <span className="inline-flex items-center gap-0.5" aria-label="5 de 5 estrellas">
       {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-[#C62F38]" aria-hidden="true">
+        <svg key={i} viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-crimson" aria-hidden="true">
           <path d="M8 1.2l2.05 4.15 4.58.67-3.32 3.23.78 4.56L8 11.65l-4.09 2.16.78-4.56L1.37 6.02l4.58-.67L8 1.2z" />
         </svg>
       ))}
     </span>
-    <span className="text-[#F5F1EB]/75">{label}</span>
+    <span className="text-ink/75">{label}</span>
   </div>
 );
 
@@ -212,14 +212,14 @@ export const SummarizeWithAiBar: React.FC<{ projectTitle: string; projectUrl: st
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 pt-2">
-      <span className="text-xs text-[#F5F1EB]/50 mr-1">Resumir con</span>
+      <span className="text-xs text-ink/50 mr-1">Resumir con</span>
       {AI_ENGINES.map((engine) => (
         <a
           key={engine.name}
           href={engine.buildUrl(prompt)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#121010] border border-[#F5F1EB]/14 hover:border-[#ED8738] text-xs font-medium text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-ink/14 hover:border-accent text-xs font-medium text-ink/85 hover:text-accent transition-colors"
         >
           <span>{engine.name}</span>
           <ArrowUpRight className="w-3 h-3" />

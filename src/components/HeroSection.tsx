@@ -72,7 +72,7 @@ export const HeroSection: React.FC = () => {
     <section
       id="inicio"
       ref={sectionRef}
-      className="pt-4 sm:pt-6 pb-8 sm:pb-12 px-3 sm:px-5 bg-[#292626]"
+      className="pt-4 sm:pt-6 pb-8 sm:pb-12 px-3 sm:px-5 bg-paper"
     >
       <div className="max-w-[1440px] mx-auto space-y-5 sm:space-y-6">
         {/* H1 real de la página (el bloque ENFOQUE que lo acompañaba ahora vive bajo las FAQ) */}
@@ -85,7 +85,7 @@ export const HeroSection: React.FC = () => {
           ref={wordmarkRef}
           className="w-full pt-1 sm:pt-2 origin-top will-change-transform"
         >
-          <MonumentalWordmark className="w-full h-auto block" color="#F5F1EB" />
+          <MonumentalWordmark className="w-full h-auto block text-ink" />
         </div>
 
         {/* 2. 5 disciplinas con borde inferior punteado (exacto a .home-header_services) */}
@@ -98,12 +98,12 @@ export const HeroSection: React.FC = () => {
                 e.preventDefault();
                 navigateTo(`/categoria/${item.slug}`);
               }}
-              className="group pb-3 border-b border-dashed border-[#F5F1EB]/25 hover:border-[#ED8738] text-center transition-colors flex items-center justify-center gap-1.5"
+              className="group pb-3 border-b border-dashed border-ink/25 hover:border-accent text-center transition-colors flex items-center justify-center gap-1.5"
             >
-              <span className="text-xs sm:text-sm font-medium text-[#F5F1EB]/85 group-hover:text-[#ED8738] transition-colors">
+              <span className="text-xs sm:text-sm font-medium text-ink/85 group-hover:text-accent transition-colors">
                 {item.label}
               </span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#ED8738] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-accent opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
             </a>
           ))}
         </div>
@@ -111,9 +111,9 @@ export const HeroSection: React.FC = () => {
         {/* 3. Escenario Showreel redondeado con tipografía cinética superpuesta y reproductor inline */}
         <div
           ref={stageRef}
-          className="rounded-[20px] sm:rounded-[28px] overflow-hidden bg-[#121010] border border-[#F5F1EB]/12 will-change-transform"
+          className="rounded-[20px] sm:rounded-[28px] overflow-hidden bg-chrome border border-chrome-ink/12 will-change-transform"
         >
-          <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/9] w-full bg-[#121010] overflow-hidden">
+          <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/9] w-full bg-chrome overflow-hidden">
             {isPlayingReel && ytId ? (
               <>
                 <iframe
@@ -127,7 +127,7 @@ export const HeroSection: React.FC = () => {
                   type="button"
                   onClick={() => setIsPlayingReel(false)}
                   aria-label="Cerrar showreel"
-                  className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#121010]/90 border border-[#F5F1EB]/20 text-xs font-medium text-[#F5F1EB] hover:border-[#ED8738] cursor-pointer"
+                  className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-chrome/90 border border-chrome-ink/20 text-xs font-medium text-chrome-ink hover:border-accent cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Cerrar</span>
@@ -159,44 +159,44 @@ export const HeroSection: React.FC = () => {
                 />
 
                 {/* Capa oscura plana controlada para contraste legible del texto de showreel (cero degradés) */}
-                <div className="absolute inset-0 bg-[#121010]/45 group-hover:bg-[#121010]/30 transition-colors" aria-hidden="true" />
+                <div className="absolute inset-0 bg-chrome/45 group-hover:bg-chrome/30 transition-colors" aria-hidden="true" />
 
                 {/* Micro-etiqueta superior centrada */}
-                <div className="absolute top-3.5 sm:top-6 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#121010]/90 border border-[#F5F1EB]/18 group-hover:border-[#ED8738] transition-colors whitespace-nowrap">
-                  <span className="w-2 h-2 rounded-full bg-[#C62F38] online-pulse shrink-0" aria-hidden="true" />
-                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-[#F5F1EB] whitespace-nowrap">
+                <div className="absolute top-3.5 sm:top-6 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-chrome/90 border border-chrome-ink/18 group-hover:border-accent transition-colors whitespace-nowrap">
+                  <span className="w-2 h-2 rounded-full bg-crimson online-pulse shrink-0" aria-hidden="true" />
+                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-chrome-ink whitespace-nowrap">
                     SHOWREEL 2025
                   </span>
-                  <span className="text-[#F5F1EB]/30" aria-hidden="true">|</span>
-                  <span className="text-[11px] sm:text-xs font-medium text-[#ED8738] whitespace-nowrap">
+                  <span className="text-chrome-ink/30" aria-hidden="true">|</span>
+                  <span className="text-[11px] sm:text-xs font-medium text-accent whitespace-nowrap">
                     Reproducir
                   </span>
                 </div>
 
                 {/* Composición tipográfica estilo Cosmos dentro del frame del showreel */}
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center pointer-events-none">
-                  <p className="font-display font-semibold uppercase tracking-[0.06em] text-2xl sm:text-5xl lg:text-6xl text-[#F5F1EB] leading-[0.98]">
+                  <p className="font-display font-semibold uppercase tracking-[0.06em] text-2xl sm:text-5xl lg:text-6xl text-chrome-ink leading-[0.98]">
                     MOTION &amp; 3D
                   </p>
-                  <p className="font-display font-medium uppercase tracking-[0.12em] text-lg sm:text-3xl lg:text-4xl text-[#F5F1EB]/90 mt-1">
+                  <p className="font-display font-medium uppercase tracking-[0.12em] text-lg sm:text-3xl lg:text-4xl text-chrome-ink/90 mt-1">
                     DESIGN STUDIO
                   </p>
                 </div>
 
                 {/* Metadato esquina inferior izquierda ("desde 2016") */}
-                <div className="hidden sm:flex absolute bottom-6 left-7 z-10 flex-col text-[11px] uppercase tracking-[0.12em] text-[#F5F1EB]/70 tabular leading-tight">
+                <div className="hidden sm:flex absolute bottom-6 left-7 z-10 flex-col text-[11px] uppercase tracking-[0.12em] text-chrome-ink/70 tabular leading-tight">
                   <span>desde</span>
-                  <span className="text-[#F5F1EB] font-medium pl-4">2016</span>
+                  <span className="text-chrome-ink font-medium pl-4">2016</span>
                 </div>
 
                 {/* Metadato esquina inferior derecha + botón circular Play/Pause estilo Cosmos */}
                 <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-7 z-10 flex items-center gap-4">
-                  <div className="hidden md:block text-right text-[10px] uppercase tracking-[0.14em] text-[#F5F1EB]/70 leading-snug">
+                  <div className="hidden md:block text-right text-[10px] uppercase tracking-[0.14em] text-chrome-ink/70 leading-snug">
                     <span className="block">PRODUCCIÓN</span>
                     <span className="block">AUDIOVISUAL</span>
-                    <span className="block text-[#ED8738]">4K · 60 FPS</span>
+                    <span className="block text-accent">4K · 60 FPS</span>
                   </div>
-                  <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#121010]/90 border border-[#F5F1EB]/25 group-hover:bg-[#ED8738] group-hover:border-[#ED8738] text-[#F5F1EB] group-hover:text-[#121010] flex items-center justify-center transition-colors">
+                  <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-chrome/90 border border-chrome-ink/25 group-hover:bg-accent group-hover:border-accent text-chrome-ink group-hover:text-accent-ink flex items-center justify-center transition-colors">
                     {isPlayingReel ? (
                       <Pause className="w-4 h-4 fill-current" />
                     ) : (

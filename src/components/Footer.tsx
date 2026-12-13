@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Copy } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { CATEGORY_DEFINITIONS, INDUSTRY_DEFINITIONS, navigateTo } from '../utils/router';
+import { CATEGORY_DEFINITIONS, navigateTo } from '../utils/router';
 import { MonumentalWordmark } from './MonumentalWordmark';
 import { SplitHoverText } from './CosmosPrimitives';
 
@@ -76,18 +76,18 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
   };
 
   return (
-    <footer className="bg-[#121010] border-t border-[#F5F1EB]/12 pt-16 sm:pt-20 pb-8 px-3 sm:px-5 text-[#F5F1EB]">
+    <footer className="bg-chrome border-t border-chrome-ink/12 pt-16 sm:pt-20 pb-8 px-3 sm:px-5 text-chrome-ink">
       <div className="max-w-[1440px] mx-auto space-y-14 sm:space-y-16">
-        {/* 1. Grilla superior de 5 columnas exacta al Footer de Cosmos Studio (step_42_shot_3.png) */}
+        {/* 1. Grilla superior de 4 columnas (contacto · páginas · servicios · redes) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Col 1 (4 cols): Contacto directo + botón copiar correo + píldora avatar + sello */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-5">
-            <span className="text-xs text-[#F5F1EB]/55 block">Hablemos de tu proyecto:</span>
+            <span className="text-xs text-chrome-ink/55 block">Hablemos de tu proyecto:</span>
 
             <div className="flex items-center gap-2.5 flex-wrap">
               <a
                 href={`mailto:${email}`}
-                className="font-display font-medium text-xl sm:text-2xl text-[#F5F1EB] hover:text-[#ED8738] transition-colors break-all"
+                className="font-display font-medium text-xl sm:text-2xl text-chrome-ink hover:text-accent transition-colors break-all"
               >
                 {email}
               </a>
@@ -96,21 +96,21 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                 onClick={copyEmail}
                 aria-label="Copiar correo electrónico"
                 title="Copiar correo"
-                className="w-8 h-8 rounded-lg bg-[#292626] border border-[#F5F1EB]/14 hover:border-[#ED8738] text-[#F5F1EB]/75 hover:text-[#ED8738] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-8 h-8 rounded-lg bg-chrome-soft border border-chrome-ink/14 hover:border-accent text-chrome-ink/75 hover:text-accent inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-[#ED8738]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-accent" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
-              {copied && <span className="text-[11px] text-[#ED8738]">Copiado</span>}
+              {copied && <span className="text-[11px] text-accent">Copiado</span>}
             </div>
 
-            <p className="text-xs text-[#F5F1EB]/55">
+            <p className="text-xs text-chrome-ink/55">
               San Salvador, El Salvador · Producción remota internacional
             </p>
 
             <button
               type="button"
               onClick={() => navigateTo('/', 'contacto')}
-              className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#292626] border border-[#F5F1EB]/14 hover:border-[#ED8738] text-xs sm:text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-chrome-soft border border-chrome-ink/14 hover:border-accent text-xs sm:text-sm font-medium text-chrome-ink hover:text-accent transition-colors cursor-pointer"
             >
               <img
                 src={avatarSrc}
@@ -137,8 +137,8 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                   height={54}
                   className="h-12 w-auto object-contain opacity-90"
                 />
-                <div className="text-[11px] leading-snug text-[#F5F1EB]/55 border-l border-[#F5F1EB]/15 pl-3">
-                  <span className="text-[#F5F1EB] font-medium block">JOVAS STUDIO</span>
+                <div className="text-[11px] leading-snug text-chrome-ink/55 border-l border-chrome-ink/15 pl-3">
+                  <span className="text-chrome-ink font-medium block">JOVAS STUDIO</span>
                   <span>10+ Años · Motion &amp; 3D</span>
                 </div>
               </button>
@@ -147,7 +147,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
 
           {/* Col 2 (2 cols): Páginas */}
           <div className="lg:col-span-2 space-y-3">
-            <span className="text-xs font-medium text-[#F5F1EB]/45 block">Páginas:</span>
+            <span className="text-xs font-medium text-chrome-ink/45 block">Páginas:</span>
             <ul className="space-y-2.5 text-sm">
               {[
                 { label: 'Inicio', path: '/' },
@@ -164,7 +164,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                       e.preventDefault();
                       navigateTo(item.path, item.hash);
                     }}
-                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
+                    className="text-chrome-ink/85 hover:text-accent transition-colors inline-block"
                   >
                     <SplitHoverText text={item.label} />
                   </a>
@@ -175,7 +175,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
 
           {/* Col 3 (2 cols): Categorías independientes */}
           <div className="lg:col-span-2 space-y-3">
-            <span className="text-xs font-medium text-[#F5F1EB]/45 block">Servicios:</span>
+            <span className="text-xs font-medium text-chrome-ink/45 block">Servicios:</span>
             <ul className="space-y-2.5 text-sm">
               {CATEGORY_DEFINITIONS.map((cat) => (
                 <li key={cat.slug}>
@@ -185,7 +185,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                       e.preventDefault();
                       navigateTo(`/categoria/${cat.slug}`);
                     }}
-                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
+                    className="text-chrome-ink/85 hover:text-accent transition-colors inline-block"
                   >
                     <SplitHoverText text={cat.shortLabel} />
                   </a>
@@ -194,30 +194,9 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
             </ul>
           </div>
 
-          {/* Col 4 (2 cols): Sectores */}
-          <div className="lg:col-span-2 space-y-3">
-            <span className="text-xs font-medium text-[#F5F1EB]/45 block">Sectores:</span>
-            <ul className="space-y-2.5 text-sm">
-              {INDUSTRY_DEFINITIONS.map((ind) => (
-                <li key={ind.id}>
-                  <a
-                    href={`/categoria/${ind.targetCategory}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateTo(`/categoria/${ind.targetCategory}`);
-                    }}
-                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
-                  >
-                    <SplitHoverText text={ind.shortLabel} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Col 5 (2 cols): Redes reales desde D1 */}
-          <div className="lg:col-span-2 space-y-3">
-            <span className="text-xs font-medium text-[#F5F1EB]/45 block">Redes:</span>
+          {/* Col 4 (3 cols): Redes reales desde D1 */}
+          <div className="lg:col-span-3 space-y-3">
+            <span className="text-xs font-medium text-chrome-ink/45 block">Redes:</span>
             <ul className="space-y-2.5 text-sm">
               {(profile.customSocialLinks || []).map((link) => (
                 <li key={link.id}>
@@ -225,7 +204,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
+                    className="text-chrome-ink/85 hover:text-accent transition-colors inline-block"
                   >
                     <SplitHoverText text={link.name} />
                   </a>
@@ -242,16 +221,16 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
             return (
               <div
                 key={z.tz}
-                className="rounded-2xl bg-[#292626] border border-[#F5F1EB]/10 p-5 sm:p-6 space-y-3"
+                className="rounded-2xl bg-chrome-soft border border-chrome-ink/10 p-5 sm:p-6 space-y-3"
               >
-                <div className="font-display font-medium text-3xl sm:text-5xl tracking-[-0.04em] text-[#F5F1EB] tabular flex items-baseline gap-1.5">
+                <div className="font-display font-medium text-3xl sm:text-5xl tracking-[-0.04em] text-chrome-ink tabular flex items-baseline gap-1.5">
                   <span>{hm}</span>
-                  <span className="text-xs sm:text-sm text-[#ED8738] font-semibold uppercase">
+                  <span className="text-xs sm:text-sm text-accent font-semibold uppercase">
                     {ampm}
                   </span>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#F5F1EB]/55 pt-2 border-t border-dashed border-[#F5F1EB]/12">
-                  <span className="text-[#F5F1EB]/80 font-medium">{z.city}</span>
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-chrome-ink/55 pt-2 border-t border-dashed border-chrome-ink/12">
+                  <span className="text-chrome-ink/80 font-medium">{z.city}</span>
                   <span className="capitalize tabular">{dateStr}</span>
                 </div>
               </div>
@@ -261,15 +240,15 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
 
         {/* 3. Wordmark Monumental Edge-to-Edge al cierre del Footer (exacto a COSMOS STUDIO) */}
         <div className="pt-2">
-          <MonumentalWordmark className="w-full h-auto block" color="#F5F1EB" />
+          <MonumentalWordmark className="w-full h-auto block text-chrome-ink" />
         </div>
 
         {/* 4. Barra legal inferior con trigger oculto de 5 toques (cero enlaces visibles de admin) */}
-        <div className="pt-4 border-t border-[#F5F1EB]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#F5F1EB]/45">
+        <div className="pt-4 border-t border-chrome-ink/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-chrome-ink/45">
           <button
             type="button"
             onClick={handleSecretTap}
-            className="cursor-default select-none hover:text-[#F5F1EB]/60 transition-colors"
+            className="cursor-default select-none hover:text-chrome-ink/60 transition-colors"
           >
             © {new Date().getFullYear()} JOVAS Motion Designer — José Luis Vásquez. Todos los derechos reservados.
           </button>
@@ -281,7 +260,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                 e.preventDefault();
                 navigateTo('/trabajos');
               }}
-              className="hover:text-[#F5F1EB] transition-colors"
+              className="hover:text-chrome-ink transition-colors"
             >
               Archivo completo
             </a>

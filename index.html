@@ -1,8 +1,19 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
 
 <head>
   <meta charset="UTF-8" />
+  <script>
+    // El modo claro es el principal; el oscuro queda como versión secundaria guardada.
+    (function () {
+      try {
+        var stored = localStorage.getItem('jovas_theme');
+        document.documentElement.dataset.theme = stored === 'dark' ? 'dark' : 'light';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -16,7 +27,7 @@
   <meta name="author" content="José Luis Vásquez (JOVAS)" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="https://jovas-motiondesigner.art/" />
-  <meta name="theme-color" content="#292626" />
+  <meta name="theme-color" content="#F5F1EB" />
 
   <!-- OpenGraph -->
   <meta property="og:type" content="website" />
@@ -38,9 +49,11 @@
   <meta name="twitter:image" content="https://jovas-motiondesigner.art/og-image.jpg" />
 
   <!-- Favicons (Isotipo Oficial JOVAS) -->
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
   <link rel="shortcut icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
   <!-- Exactamente 2 fuentes autoalojadas (Switzer display + Inter texto, idéntico a Cosmos Studio) -->
   <link rel="preload" href="/fonts/switzer-variable.woff2" as="font" type="font/woff2" crossorigin />
@@ -92,7 +105,7 @@
   </script>
 </head>
 
-<body class="bg-[#292626] text-[#F5F1EB] selection:bg-[#ED8738] selection:text-[#121010] overflow-x-clip antialiased">
+<body class="bg-paper text-ink selection:bg-accent selection:text-accent-ink overflow-x-clip antialiased">
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
