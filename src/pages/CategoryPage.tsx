@@ -134,40 +134,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
         </div>
       </section>
 
-      {/* ==================== 3. 3 TARJETAS DE ENFOQUE TÉCNICO (EXACTO A STEP_61_SHOT_4 TOP) ==================== */}
-      <section id="metodologia" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
-        <div className="max-w-[1280px] mx-auto space-y-10">
-          <div className="max-w-2xl space-y-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
-              METODOLOGÍA
-            </span>
-            <h2 className="font-display font-medium text-3xl sm:text-5xl text-ink tracking-[-0.035em]">
-              Nuestro enfoque en {meta.shortLabel}
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {meta.approachCards.map((card, idx) => (
-              <div
-                key={card.title}
-                className="rounded-[22px] bg-surface border border-line hover:border-accent/60 p-7 flex flex-col justify-between gap-8 transition-colors"
-              >
-                <span className="w-7 h-7 rounded-full bg-crimson text-chrome-ink text-xs font-semibold inline-flex items-center justify-center tabular">
-                  {idx + 1}
-                </span>
-                <div className="space-y-3">
-                  <h3 className="font-display font-medium text-xl sm:text-2xl text-ink leading-snug">
-                    {card.title}
-                  </h3>
-                  <p className="text-sm text-ink/65 leading-relaxed">{card.body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== 4. OBRAS SELECCIONADAS DE ESTA CATEGORÍA (EXACTO A STEP_61_SHOT_4 BOTTOM) ==================== */}
+      {/* ==================== 2. OBRAS SELECCIONADAS DE ESTA CATEGORÍA (EXACTO A STEP_61_SHOT_4 BOTTOM) ==================== */}
       <section id="obras-categoria" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper border-t border-line">
         <div className="max-w-[1440px] mx-auto space-y-12">
           {hasWorks && (
@@ -314,7 +281,40 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
         </div>
       </section>
 
-      {/* ==================== 6. CONTACTO 3 CAMPOS (las FAQ solo viven en la página de inicio) ==================== */}
+      {/* ==================== 3. TARJETAS DE ENFOQUE (metodología, arriba del contacto) (EXACTO A STEP_61_SHOT_4 TOP) ==================== */}
+      <section id="metodologia" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
+        <div className="max-w-[1280px] mx-auto space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">
+              METODOLOGÍA
+            </span>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl text-ink tracking-[-0.035em]">
+              Nuestro enfoque en {meta.shortLabel}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {meta.approachCards.map((card, idx) => (
+              <div
+                key={card.title}
+                className="rounded-[22px] bg-surface border border-line hover:border-accent/60 p-7 flex flex-col justify-between gap-8 transition-colors"
+              >
+                <span className="w-7 h-7 rounded-full bg-crimson text-chrome-ink text-xs font-semibold inline-flex items-center justify-center tabular">
+                  {idx + 1}
+                </span>
+                <div className="space-y-3">
+                  <h3 className="font-display font-medium text-xl sm:text-2xl text-ink leading-snug">
+                    {card.title}
+                  </h3>
+                  <p className="text-sm text-ink/65 leading-relaxed">{card.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 4. CONTACTO 3 CAMPOS (las FAQ solo viven en la página de inicio) ==================== */}
       <FaqContactSection showFaq={false} />
 
       {/* Lightbox de fotografía */}

@@ -45,3 +45,22 @@ export const useTheme = () => {
 
   return { theme, toggleTheme };
 };
+
+/** Lee el tema activo del documento y se mantiene sincronizado con el interruptor. */
+export const useCurrentTheme = (): Theme => {
+  const [theme, setTheme] = useState<Theme>(readStoredTheme);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const observer = new MutationObserver(() => {
+      setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return theme;
+};
