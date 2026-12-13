@@ -1,13 +1,45 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import { Project } from '../types';
-import { getDirectThumbnailUrl, handleThumbFallback } from '../utils/mediaUtils';
+import { getDirectThumbnailUrl, getCategoryFallbackImage, handleThumbFallback } from '../utils/mediaUtils';
 import { getCategorySlugFromName, navigateTo } from '../utils/router';
 
 interface StickyWorksStackProps {
   projects: Project[];
   showCounter?: boolean;
 }
+
+/**
+ * Miniatura de la tarjeta con red de seguridad: si la imagen del proyecto falla
+ * (URL rota, archivo movido), cae a la portada de su categoría en lugar de
+ * dejar un bloque vacío dentro de la tarjeta.
+ */
+const StackThumb: React.FC<{
+  project: Project;
+  imgRef: (el: HTMLImageElement | null) => void;
+  eager: boolean;
+}> = ({ project, imgRef, eager }) => {
+  const initial = getDirectThumbnailUrl(project.imageUrl || project.videoUrl, project.category);
+  const [src, setSrc] = useState(initial);
+
+  return (
+    <img
+      ref={imgRef}
+      src={src}
+      alt={project.title}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      onError={(event) => {
+        handleThumbFallback(event);
+        const fallback = getCategoryFallbackImage(project.category);
+        if (event.currentTarget.src !== fallback && src !== fallback) {
+          setSrc(fallback);
+        }
+      }}
+      className="w-full h-full object-cover will-change-transform scale-[1.09]"
+    />
+  );
+};
 
 /**
  * Stack interactivo 1:1 con efecto Sticky Card Overlap + Scroll Parallax 60fps
@@ -176,16 +208,12 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                   aria-label={`Abrir caso de estudio: ${project.title}`}
                 >
                   <div className="relative aspect-[16/10] sm:aspect-[3/2] w-full overflow-hidden bg-surface">
-                    <img
-                      ref={(el) => {
+                    <StackThumb
+                      project={project}
+                      imgRef={(el) => {
                         imgRefs.current[idx] = el;
                       }}
-                      src={thumb}
-                      alt={project.title}
-                      onError={handleThumbFallback}
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      className="w-full h-full object-cover will-change-transform scale-[1.09]"
+                      eager={idx === 0}
                     />
 
                     {/* Etiquetas superiores izquierdas */}

@@ -111,6 +111,10 @@ export function getCategoryFallbackImage(category?: string): string {
       return 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1200&q=80';
     case 'Arte Conceptual':
       return 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=1200&q=80';
+    case 'Marcas & Branding':
+      return '/images/extracted-02.jpg';
+    case 'Fotografía':
+      return '/images/extracted-04.jpg';
     case 'Animación':
     default:
       return 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80';
