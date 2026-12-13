@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Plus } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { AskAiSection } from './CosmosPrimitives';
 
 interface FaqItem {
   q: string;
@@ -44,15 +43,15 @@ const HOME_FAQS: FaqItem[] = [
 ];
 
 interface FaqContactSectionProps {
-  customFaqs?: FaqItem[];
-  showAskAi?: boolean;
-  eyebrow?: string;
+  /** Las preguntas frecuentes solo viven en la página de inicio. */
+  showFaq?: boolean;
+  /** Bloque opcional que se inserta entre el acordeón de FAQ y el formulario de contacto. */
+  children?: React.ReactNode;
 }
 
 export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
-  customFaqs,
-  showAskAi = true,
-  eyebrow = 'PREGUNTAS FRECUENTES'
+  showFaq = true,
+  children
 }) => {
   const { addContactMessage } = usePortfolio();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -63,7 +62,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const faqs = customFaqs && customFaqs.length > 0 ? customFaqs : HOME_FAQS;
+  const faqs = HOME_FAQS;
 
   const scrollToForm = () => {
     const el = document.getElementById('contacto');
@@ -108,84 +107,85 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
   return (
     <>
       {/* ==================== BLOQUE 9: FAQ ACORDEÓN 880px (EXACTO A COSMOS BLOCK 10) ==================== */}
-      <section id="faq" className="py-20 sm:py-28 px-3 sm:px-5 bg-[#292626] border-t border-[#F5F1EB]/10">
-        <div className="max-w-[880px] mx-auto space-y-10">
-          <div className="text-center space-y-3">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
-              {eyebrow}
-            </span>
-            <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] tracking-[-0.035em]">
-              Preguntas frecuentes
-            </h2>
-          </div>
-
-          <div className="space-y-3">
-            {faqs.map((item, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div
-                  key={item.q}
-                  className={`rounded-2xl bg-[#121010] border transition-colors overflow-hidden ${
-                    isOpen ? 'border-[#ED8738]/60' : 'border-[#F5F1EB]/10 hover:border-[#F5F1EB]/25'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                    className="w-full px-5 sm:px-7 py-5 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer"
-                  >
-                    <div className="flex items-center gap-4 min-w-0">
-                      <span className="w-7 h-7 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular">
-                        {idx + 1}
-                      </span>
-                      <h3 className="font-display font-medium text-sm sm:text-lg text-[#F5F1EB] leading-snug">
-                        {item.q}
-                      </h3>
-                    </div>
-                    <span
-                      className={`w-8 h-8 rounded-full border border-[#F5F1EB]/15 inline-flex items-center justify-center shrink-0 text-[#F5F1EB] transition-transform duration-200 ${
-                        isOpen ? 'rotate-45 border-[#ED8738] text-[#ED8738]' : ''
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </span>
-                  </button>
-
-                  {isOpen && (
-                    <div className="px-5 sm:px-7 pb-6 pl-16 sm:pl-[72px] text-sm text-[#F5F1EB]/75 leading-relaxed">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Tarjeta inferior "¿Aún tienes dudas?" exacta a Cosmos */}
-          <div className="rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div className="space-y-1">
-              <h3 className="font-display font-medium text-xl text-[#F5F1EB]">
-                ¿Aún tienes dudas técnicas sobre tu proyecto?
-              </h3>
-              <p className="text-sm text-[#F5F1EB]/60">
-                Cuéntame formato, plazos y objetivo; te respondo directamente con una propuesta clara.
-              </p>
+      {showFaq && (
+        <section id="faq" className="py-20 sm:py-28 px-3 sm:px-5 bg-[#292626] border-t border-[#F5F1EB]/10">
+          <div className="max-w-[880px] mx-auto space-y-10">
+            <div className="text-center space-y-3">
+              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
+                PREGUNTAS FRECUENTES
+              </span>
+              <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] tracking-[-0.035em]">
+                Preguntas frecuentes
+              </h2>
             </div>
-            <button
-              type="button"
-              onClick={scrollToForm}
-              className="shrink-0 inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
-            >
-              Cotizar proyecto
-            </button>
-          </div>
-        </div>
-      </section>
 
-      {/* ==================== BLOQUE 10: ASK AI (4 TARJETAS COSMOS) ==================== */}
-      {showAskAi && <AskAiSection />}
+            <div className="space-y-3">
+              {faqs.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className={`rounded-2xl bg-[#121010] border transition-colors overflow-hidden ${
+                      isOpen ? 'border-[#ED8738]/60' : 'border-[#F5F1EB]/10 hover:border-[#F5F1EB]/25'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full px-5 sm:px-7 py-5 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer"
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span className="w-7 h-7 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular">
+                          {idx + 1}
+                        </span>
+                        <h3 className="font-display font-medium text-sm sm:text-lg text-[#F5F1EB] leading-snug">
+                          {item.q}
+                        </h3>
+                      </div>
+                      <span
+                        className={`w-8 h-8 rounded-full border border-[#F5F1EB]/15 inline-flex items-center justify-center shrink-0 text-[#F5F1EB] transition-transform duration-200 ${
+                          isOpen ? 'rotate-45 border-[#ED8738] text-[#ED8738]' : ''
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div className="px-5 sm:px-7 pb-6 pl-16 sm:pl-[72px] text-sm text-[#F5F1EB]/75 leading-relaxed">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tarjeta inferior "¿Aún tienes dudas?" exacta a Cosmos */}
+            <div className="rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div className="space-y-1">
+                <h3 className="font-display font-medium text-xl text-[#F5F1EB]">
+                  ¿Aún tienes dudas técnicas sobre tu proyecto?
+                </h3>
+                <p className="text-sm text-[#F5F1EB]/60">
+                  Cuéntame formato, plazos y objetivo; te respondo directamente con una propuesta clara.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={scrollToForm}
+                className="shrink-0 inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
+              >
+                Cotizar proyecto
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {children}
 
       {/* ==================== BLOQUE 11: CTA DE CIERRE + FORMULARIO EXACTO DE 3 CAMPOS ==================== */}
       <section id="contacto" className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">

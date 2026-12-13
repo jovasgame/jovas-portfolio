@@ -351,23 +351,8 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
         </div>
       </article>
 
-      <FaqContactSection
-        showAskAi={false}
-        customFaqs={[
-          {
-            q: `¿Cuánto tarda producir una pieza similar a "${project.title}"?`,
-            a: 'Dependiendo de la duración y nivel de detalle 3D, el plazo habitual es de 1 a 3 semanas desde la aprobación del brief y los styleframes.'
-          },
-          {
-            q: '¿Se puede adaptar el estilo a los colores y manual de mi marca?',
-            a: 'Sí. Toda la iluminación, paleta, tipografía y materiales PBR se diseñan a medida respetando las guías visuales de tu empresa.'
-          },
-          {
-            q: '¿Qué formatos finales se entregan?',
-            a: 'Masters 4K en ProRes/MP4, adaptaciones horizontales y verticales si aplican, y archivos optimizados listos para publicar.'
-          }
-        ]}
-      />
+      {/* Las preguntas frecuentes solo viven en la página de inicio */}
+      <FaqContactSection showFaq={false} />
     </div>
   );
 };

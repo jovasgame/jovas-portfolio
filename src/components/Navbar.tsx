@@ -7,6 +7,7 @@ import {
   CategorySlug,
   INDUSTRY_DEFINITIONS,
   navigateTo,
+  projectMatchesCategory,
   RouteState
 } from '../utils/router';
 import { MonumentalWordmark } from './MonumentalWordmark';
@@ -101,10 +102,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
 
   const getCountForCategory = (slug: CategorySlug): number => {
     if (slug === 'fotografia') return photos.length;
-    if (slug === 'modelos-3d') return 3;
     const meta = CATEGORY_DEFINITIONS.find((c) => c.slug === slug);
-    if (!meta?.projectCategory) return 0;
-    return projects.filter((p) => p.category === meta.projectCategory).length;
+    if (!meta) return 0;
+    return projects.filter((p) => projectMatchesCategory(meta, p.category)).length;
   };
 
   const handleMouseEnterMenu = (menu: 'servicios' | 'sectores') => {

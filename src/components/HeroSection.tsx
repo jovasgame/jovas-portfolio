@@ -11,10 +11,11 @@ import { CategorySlug, navigateTo } from '../utils/router';
 import { MonumentalWordmark } from './MonumentalWordmark';
 
 const HERO_PILLARS: { label: string; slug: CategorySlug }[] = [
-  { label: 'Animación 2D/3D', slug: 'animacion' },
-  { label: 'Modelado 3D PBR', slug: 'modelado-3d' },
-  { label: 'Ilustración Comercial', slug: 'ilustracion' },
-  { label: 'Arte Conceptual', slug: 'arte-conceptual' }
+  { label: 'Animación 2D-3D', slug: 'animacion' },
+  { label: 'Ilustración Conceptual', slug: 'ilustracion' },
+  { label: 'Marcas & Branding', slug: 'marcas-branding' },
+  { label: 'Modelado 3D', slug: 'modelado-3d' },
+  { label: 'Fotografía', slug: 'fotografia' }
 ];
 
 export const HeroSection: React.FC = () => {
@@ -74,6 +75,11 @@ export const HeroSection: React.FC = () => {
       className="pt-4 sm:pt-6 pb-8 sm:pb-12 px-3 sm:px-5 bg-[#292626]"
     >
       <div className="max-w-[1440px] mx-auto space-y-5 sm:space-y-6">
+        {/* H1 real de la página (el bloque ENFOQUE que lo acompañaba ahora vive bajo las FAQ) */}
+        <h1 className="sr-only">
+          Animación 3D y motion design para marcas y agencias — JOVAS Motion Designer
+        </h1>
+
         {/* 1. Wordmark monolítico edge-to-edge JOVAS MOTION (exacto a COSMOS STUDIO) */}
         <div
           ref={wordmarkRef}
@@ -82,8 +88,8 @@ export const HeroSection: React.FC = () => {
           <MonumentalWordmark className="w-full h-auto block" color="#F5F1EB" />
         </div>
 
-        {/* 2. 4 columnas con borde inferior punteado (exacto a .home-header_services) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-1">
+        {/* 2. 5 disciplinas con borde inferior punteado (exacto a .home-header_services) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 pt-1">
           {HERO_PILLARS.map((item) => (
             <a
               key={item.slug}

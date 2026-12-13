@@ -101,11 +101,13 @@ const MainPortfolioContent: React.FC = () => {
         {route.view === 'home' && (
           <>
             <HeroSection />
-            <IntroMarqueeSection />
             <PortfolioSection />
             <ReferencesFounderSection />
             <ServicesProcessSection />
-            <FaqContactSection />
+            {/* La sección ENFOQUE se inserta entre el acordeón de FAQ y el formulario de contacto */}
+            <FaqContactSection>
+              <IntroMarqueeSection />
+            </FaqContactSection>
           </>
         )}
 

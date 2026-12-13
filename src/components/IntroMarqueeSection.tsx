@@ -82,7 +82,8 @@ const PIPELINE_CARDS = [
 ];
 
 /**
- * Bloque 1 de Cosmos Studio ("We ARE" + Marquesina vertical de reseñas + Franja numerada Awards/Pipeline).
+ * Bloque ENFOQUE ("We ARE" + Marquesina vertical de reseñas + Franja numerada Awards/Pipeline).
+ * Se renderiza entre el acordeón de preguntas frecuentes y el formulario de contacto.
  */
 export const IntroMarqueeSection: React.FC = () => {
   const { projects } = usePortfolio();
@@ -110,9 +111,9 @@ export const IntroMarqueeSection: React.FC = () => {
               ENFOQUE
             </span>
 
-            <h1 className="font-display font-medium text-4xl sm:text-6xl lg:text-[68px] leading-[1.02] tracking-[-0.038em] text-[#F5F1EB]">
+            <h2 className="font-display font-medium text-4xl sm:text-6xl lg:text-[68px] leading-[1.02] tracking-[-0.038em] text-[#F5F1EB]">
               Animación 3D y motion design para marcas y agencias.
-            </h1>
+            </h2>
 
             <div className="space-y-4 max-w-2xl text-sm sm:text-base text-[#F5F1EB]/75 leading-relaxed">
               <p>

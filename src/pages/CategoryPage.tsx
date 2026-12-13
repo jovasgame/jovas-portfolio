@@ -3,14 +3,16 @@ import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from 'luc
 import { usePortfolio } from '../context/PortfolioContext';
 import { PhotoItem } from '../types';
 import { getDirectThumbnailUrl } from '../utils/mediaUtils';
-import { CATEGORY_DEFINITIONS, CategorySlug, getCategoryMeta, navigateTo } from '../utils/router';
+import {
+  CATEGORY_DEFINITIONS,
+  CategorySlug,
+  getCategoryMeta,
+  navigateTo,
+  projectMatchesCategory
+} from '../utils/router';
 import { FiveStarsBadge, OdometerNumber } from '../components/CosmosPrimitives';
 import { StickyWorksStack } from '../components/StickyWorksStack';
 import { FaqContactSection } from '../components/FaqContactSection';
-
-const ModelShowcaseSection = React.lazy(() =>
-  import('../components/ModelShowcaseSection').then((m) => ({ default: m.ModelShowcaseSection }))
-);
 
 interface CategoryPageProps {
   slug: CategorySlug;
@@ -19,8 +21,8 @@ interface CategoryPageProps {
 /**
  * Página independiente de Categoría / Servicio — Réplica 1:1 de cosmos.studio/services/product-ux-ui-design:
  * Hero con 5 estrellas + Odómetros gigantes -> Split Acordeón + Preview -> 3 Tarjetas de Enfoque ->
- * Obras seleccionadas (Horizontal Split + Sticky Stack / Galería / Visor 3D WebGL) ->
- * 3 Etapas acotadas -> Comparativa Encaje Ideal vs No Encaje -> FAQ específico -> Categorías relacionadas -> Contacto.
+ * Obras seleccionadas (Horizontal Split + Sticky Stack / Galería) ->
+ * 3 Etapas acotadas -> Categorías relacionadas -> Contacto.
  */
 export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const { projects, photos } = usePortfolio();
@@ -29,13 +31,14 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
 
   const meta = getCategoryMeta(slug) || CATEGORY_DEFINITIONS[0];
 
-  const categoryProjects = useMemo(() => {
-    if (!meta.projectCategory) return [];
-    return projects.filter((p) => p.category === meta.projectCategory);
-  }, [projects, meta.projectCategory]);
+  const categoryProjects = useMemo(
+    () => projects.filter((p) => projectMatchesCategory(meta, p.category)),
+    [projects, meta]
+  );
 
   const featuredLeadProject = categoryProjects[0] || null;
   const remainingProjects = categoryProjects.length > 1 ? categoryProjects.slice(1) : categoryProjects;
+  const hasWorks = slug === 'fotografia' ? photos.length > 0 : categoryProjects.length > 0;
 
   const previewArtwork = useMemo(() => {
     if (slug === 'fotografia') {
@@ -120,10 +123,12 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
               </button>
               <button
                 type="button"
-                onClick={() => scrollToId('obras-categoria')}
+                onClick={() => scrollToId(hasWorks ? 'obras-categoria' : 'proceso-categoria')}
                 className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#121010] border border-[#F5F1EB]/16 hover:border-[#ED8738] text-sm font-medium text-[#F5F1EB]/90 hover:text-[#ED8738] transition-colors cursor-pointer"
               >
-                <span>Ver obras de {meta.shortLabel}</span>
+                <span>
+                  {hasWorks ? `Ver obras de ${meta.shortLabel}` : `Ver proceso de ${meta.shortLabel}`}
+                </span>
                 <span className="w-5 h-5 rounded bg-[#F5F1EB] text-[#121010] inline-flex items-center justify-center">
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
@@ -275,26 +280,49 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
       {/* ==================== 4. OBRAS SELECCIONADAS DE ESTA CATEGORÍA (EXACTO A STEP_61_SHOT_4 BOTTOM) ==================== */}
       <section id="obras-categoria" className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626] border-t border-[#F5F1EB]/10">
         <div className="max-w-[1440px] mx-auto space-y-12">
-          <div className="text-center max-w-3xl mx-auto space-y-2.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
-              OBRAS
-            </span>
-            <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[54px] text-[#F5F1EB] tracking-[-0.036em]">
-              Trabajos seleccionados de {meta.shortLabel}
-            </h2>
-          </div>
+          {hasWorks && (
+            <div className="text-center max-w-3xl mx-auto space-y-2.5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
+                OBRAS
+              </span>
+              <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[54px] text-[#F5F1EB] tracking-[-0.036em]">
+                Trabajos seleccionados de {meta.shortLabel}
+              </h2>
+            </div>
+          )}
 
-          {slug === 'modelos-3d' ? (
-            <div className="max-w-6xl mx-auto rounded-[24px] bg-[#121010] border border-[#F5F1EB]/12 p-5 sm:p-8">
-              <React.Suspense
-                fallback={
-                  <div className="min-h-[440px] flex items-center justify-center text-sm text-[#F5F1EB]/70">
-                    Inicializando visor WebGL 3D...
-                  </div>
-                }
-              >
-                <ModelShowcaseSection />
-              </React.Suspense>
+          {!hasWorks ? (
+            <div className="max-w-3xl mx-auto rounded-[26px] bg-[#121010] border border-[#F5F1EB]/14 p-8 sm:p-12 text-center space-y-5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#ED8738] block">
+                ARCHIVO EN CURADURÍA
+              </span>
+              <h2 className="font-display font-medium text-2xl sm:text-4xl text-[#F5F1EB] leading-tight">
+                Las obras de {meta.shortLabel} se publican por selección
+              </h2>
+              <p className="text-sm text-[#F5F1EB]/70 leading-relaxed max-w-xl mx-auto">
+                Mientras el archivo público de esta disciplina termina de curarse, puedes revisar los
+                proyectos activos en el archivo completo o solicitar casos privados por correo.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => scrollToId('contacto')}
+                  className="inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
+                >
+                  Solicitar casos privados
+                </button>
+                <a
+                  href="/trabajos"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/trabajos');
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#292626] border border-[#F5F1EB]/16 hover:border-[#ED8738] text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738] transition-colors"
+                >
+                  <span>Ver archivo completo</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              </div>
             </div>
           ) : slug === 'fotografia' ? (
             <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -390,7 +418,10 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
       </section>
 
       {/* ==================== 5. 3 ETAPAS ACOTADAS DE ENTREGA ==================== */}
-      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#121010] border-y border-[#F5F1EB]/10">
+      <section
+        id="proceso-categoria"
+        className="py-16 sm:py-24 px-3 sm:px-5 bg-[#121010] border-y border-[#F5F1EB]/10"
+      >
         <div className="max-w-[1280px] mx-auto space-y-12">
           <div className="max-w-3xl space-y-2.5">
             <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#ED8738] block">
@@ -425,69 +456,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
         </div>
       </section>
 
-      {/* ==================== 6. COMPARATIVA STRONG FIT vs NOT A FIT (EXACTO A STEP_61_SHOT_7) ==================== */}
-      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">
-        <div className="max-w-[1160px] mx-auto space-y-12">
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
-              ANTES DE COTIZAR
-            </span>
-            <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] tracking-[-0.035em]">
-              ¿Es JOVAS el socio indicado para tu proyecto de {meta.shortLabel}?
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* Tarjeta izquierda oscura: ENCAJE IDEAL */}
-            <div className="rounded-[24px] bg-[#121010] border border-[#F5F1EB]/16 p-7 sm:p-10 space-y-7">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#292626] border border-[#F5F1EB]/14 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F5F1EB]">
-                <span className="w-2 h-2 rounded-full bg-[#ED8738]" aria-hidden="true" />
-                <span>ENCAJE IDEAL</span>
-              </span>
-
-              <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
-                Somos el socio adecuado si:
-              </h3>
-
-              <ol className="space-y-4">
-                {meta.strongFit.map((point, idx) => (
-                  <li key={point} className="flex items-start gap-4 text-sm text-[#F5F1EB]/80 leading-relaxed">
-                    <span className="text-xs font-semibold text-[#ED8738] tabular pt-0.5 shrink-0">
-                      0{idx + 1}
-                    </span>
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-
-            {/* Tarjeta derecha atenuada: NO ES EL ENCAJE */}
-            <div className="rounded-[24px] bg-[#121010]/55 border border-[#F5F1EB]/10 p-7 sm:p-10 space-y-7">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#292626]/80 border border-[#F5F1EB]/10 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F5F1EB]/60">
-                <span className="w-2 h-2 rounded-full bg-[#F5F1EB]/40" aria-hidden="true" />
-                <span>NO ES EL ENCAJE</span>
-              </span>
-
-              <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]/80">
-                Probablemente no somos la opción si:
-              </h3>
-
-              <ol className="space-y-4">
-                {meta.notFit.map((point, idx) => (
-                  <li key={point} className="flex items-start gap-4 text-sm text-[#F5F1EB]/60 leading-relaxed">
-                    <span className="text-xs font-semibold text-[#F5F1EB]/40 tabular pt-0.5 shrink-0">
-                      0{idx + 1}
-                    </span>
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== 7. OTRAS CATEGORÍAS RELACIONADAS ==================== */}
+      {/* ==================== 6. OTRAS CATEGORÍAS RELACIONADAS ==================== */}
       <section className="py-12 sm:py-16 px-3 sm:px-5 bg-[#292626] border-t border-dashed border-[#F5F1EB]/14">
         <div className="max-w-[1280px] mx-auto space-y-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -538,12 +507,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
         </div>
       </section>
 
-      {/* ==================== 8. FAQ ESPECÍFICO + CONTACTO 3 CAMPOS ==================== */}
-      <FaqContactSection
-        customFaqs={meta.faqs}
-        showAskAi={false}
-        eyebrow={`PREGUNTAS SOBRE ${meta.shortLabel.toUpperCase()}`}
-      />
+      {/* ==================== 7. CONTACTO 3 CAMPOS (las FAQ solo viven en la página de inicio) ==================== */}
+      <FaqContactSection showFaq={false} />
 
       {/* Lightbox de fotografía */}
       {activePhoto && selectedPhotoIdx !== null && (

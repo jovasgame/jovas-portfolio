@@ -208,21 +208,7 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
                     }}
                     className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
                   >
-                    <SplitHoverText
-                      text={
-                        ind.id === 'marcas-consumo'
-                          ? 'Marcas y Consumo'
-                          : ind.id === 'agencias-publicidad'
-                          ? 'Agencias Creativas'
-                          : ind.id === 'tecnologia-saas'
-                          ? 'Tecnología y SaaS'
-                          : ind.id === 'gaming-streaming'
-                          ? 'Gaming y Creadores'
-                          : ind.id === 'arquitectura-industria'
-                          ? 'Arquitectura y 3D'
-                          : 'Catálogos WebGL'
-                      }
-                    />
+                    <SplitHoverText text={ind.shortLabel} />
                   </a>
                 </li>
               ))}
@@ -298,16 +284,6 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
               className="hover:text-[#F5F1EB] transition-colors"
             >
               Archivo completo
-            </a>
-            <a
-              href="/categoria/modelos-3d"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('/categoria/modelos-3d');
-              }}
-              className="hover:text-[#F5F1EB] transition-colors"
-            >
-              Visor 3D WebGL
             </a>
             <span>El Salvador · CST</span>
           </div>

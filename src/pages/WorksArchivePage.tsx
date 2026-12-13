@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Search, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { CATEGORY_DEFINITIONS, navigateTo } from '../utils/router';
+import { CATEGORY_DEFINITIONS, navigateTo, projectMatchesCategory } from '../utils/router';
 import { StickyWorksStack } from '../components/StickyWorksStack';
 import { FaqContactSection } from '../components/FaqContactSection';
 
@@ -282,7 +282,9 @@ export const WorksArchivePage: React.FC = () => {
               <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
                 Páginas dedicadas por disciplina
               </h2>
-              <span className="text-xs text-[#F5F1EB]/50 tabular">6 categorías</span>
+              <span className="text-xs text-[#F5F1EB]/50 tabular">
+                {CATEGORY_DEFINITIONS.length} categorías
+              </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -290,9 +292,7 @@ export const WorksArchivePage: React.FC = () => {
                 const count =
                   cat.slug === 'fotografia'
                     ? photos.length
-                    : cat.slug === 'modelos-3d'
-                    ? 3
-                    : projects.filter((p) => p.category === cat.projectCategory).length;
+                    : projects.filter((p) => projectMatchesCategory(cat, p.category)).length;
                 return (
                   <a
                     key={cat.slug}
@@ -325,7 +325,7 @@ export const WorksArchivePage: React.FC = () => {
         </div>
       </section>
 
-      <FaqContactSection showAskAi={false} />
+      <FaqContactSection showFaq={false} />
     </div>
   );
 };

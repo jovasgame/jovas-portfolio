@@ -202,57 +202,6 @@ const AI_ENGINES = [
 ];
 
 /**
- * Bloque 11 de Cosmos Studio: "Pregunta a tu IA sobre JOVAS" (grid de 4 tarjetas en 880px)
- */
-export const AskAiSection: React.FC = () => {
-  const prompt =
-    'Resume los servicios de animación 3D, motion graphics y modelado PBR de JOVAS Motion Designer (https://jovas-motiondesigner.art/) y por qué empresas y agencias lo contratan directamente.';
-
-  return (
-    <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">
-      <div className="max-w-[880px] mx-auto text-center space-y-8">
-        <div className="space-y-2.5">
-          <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/55 block">
-            CONSULTA ASISTIDA
-          </span>
-          <h2 className="font-display font-medium text-2xl sm:text-4xl text-[#F5F1EB] tracking-tight">
-            Pregunta a tu IA sobre JOVAS
-          </h2>
-          <p className="text-xs sm:text-sm text-[#F5F1EB]/60 max-w-md mx-auto">
-            Obtén un resumen independiente sobre especialidades, pipeline 3D y alcance de producción.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {AI_ENGINES.map((engine) => (
-            <a
-              key={engine.name}
-              href={engine.buildUrl(prompt)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative h-[132px] sm:h-[146px] rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738] p-5 flex flex-col justify-between text-left transition-colors"
-            >
-              <div className="flex items-center justify-between">
-                <span className="w-7 h-7 rounded-lg bg-[#292626] border border-[#F5F1EB]/12 text-[11px] font-display font-semibold text-[#F5F1EB] inline-flex items-center justify-center">
-                  {engine.name.slice(0, 2).toUpperCase()}
-                </span>
-                <ArrowUpRight className="w-4 h-4 text-[#F5F1EB]/45 group-hover:text-[#ED8738] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-              </div>
-              <div>
-                <span className="font-display font-medium text-base text-[#F5F1EB] group-hover:text-[#ED8738] transition-colors block">
-                  {engine.name}
-                </span>
-                <span className="text-[11px] text-[#F5F1EB]/45">Resumen del estudio</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/**
  * Barra inline "Resumir con IA" (exacta a .ai-summary en los casos de estudio de Cosmos Studio)
  */
 export const SummarizeWithAiBar: React.FC<{ projectTitle: string; projectUrl: string }> = ({

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useScrollReveal } from '../hooks/useScrollEffects';
-import { CATEGORY_DEFINITIONS, navigateTo } from '../utils/router';
+import { CATEGORY_DEFINITIONS, navigateTo, projectMatchesCategory } from '../utils/router';
 import { StickyWorksStack } from './StickyWorksStack';
 
 export const PortfolioSection: React.FC = () => {
@@ -48,9 +48,7 @@ export const PortfolioSection: React.FC = () => {
               const count =
                 cat.slug === 'fotografia'
                   ? photos.length
-                  : cat.slug === 'modelos-3d'
-                  ? 3
-                  : projects.filter((p) => p.category === cat.projectCategory).length;
+                  : projects.filter((p) => projectMatchesCategory(cat, p.category)).length;
               return (
                 <a
                   key={cat.slug}
@@ -82,17 +80,6 @@ export const PortfolioSection: React.FC = () => {
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#F5F1EB] text-[#121010] hover:bg-[#ED8738] font-semibold text-sm transition-colors"
           >
             <span>Ver todos los trabajos ({projects.length})</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </a>
-          <a
-            href="/categoria/modelos-3d"
-            onClick={(e) => {
-              e.preventDefault();
-              navigateTo('/categoria/modelos-3d');
-            }}
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#121010] border border-[#F5F1EB]/16 hover:border-[#ED8738] text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738] transition-colors"
-          >
-            <span>Abrir visor 3D interactivo (3 GLB)</span>
             <ArrowUpRight className="w-4 h-4" />
           </a>
         </div>

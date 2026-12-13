@@ -18,7 +18,8 @@ import {
   CATEGORY_DEFINITIONS,
   CategorySlug,
   INDUSTRY_DEFINITIONS,
-  navigateTo
+  navigateTo,
+  projectMatchesCategory
 } from '../utils/router';
 
 interface GanttPhase {
@@ -206,13 +207,13 @@ const GANTT_LINES: GanttLine[] = [
       },
       {
         code: '03',
-        label: 'Shaders PBR + Visor vivo',
+        label: 'Shaders PBR y pruebas de luz',
         weeks: 'Días 4–8',
         leftPct: 32,
         widthPct: 42,
         highlight: true,
-        badge: 'INSPECCIÓN 360°',
-        summary: 'Aplicación de texturas PBR calibradas con vista previa interactiva o pruebas de luz de estudio.',
+        badge: 'LOOKDEV PBR',
+        summary: 'Aplicación de texturas PBR calibradas y pruebas de iluminación de estudio sobre malla gris y material final.',
         owner: 'Lookdev & PBR',
         deliverables: ['Mapas Metallic / Roughness / Normal', 'Pruebas HDRI estudio e industrial', 'Ajuste fino de reflejos']
       },
@@ -274,19 +275,16 @@ export const ServicesProcessSection: React.FC = () => {
   const getPreviewForSlug = useMemo(() => {
     const map: Record<CategorySlug, string> = {
       animacion: '/images/extracted-01.jpg',
-      'modelado-3d': '/images/extracted-03.jpg',
       ilustracion: '/images/extracted-02.jpg',
-      'arte-conceptual': '/images/extracted-01.jpg',
-      fotografia: photos[0]?.imageUrl || '/images/extracted-04.jpg',
-      'modelos-3d': '/images/extracted-01.jpg'
+      'marcas-branding': '/images/extracted-02.jpg',
+      'modelado-3d': '/images/extracted-03.jpg',
+      fotografia: photos[0]?.imageUrl || '/images/extracted-04.jpg'
     };
 
     for (const cat of CATEGORY_DEFINITIONS) {
-      if (cat.projectCategory) {
-        const match = projects.find((p) => p.category === cat.projectCategory);
-        if (match) {
-          map[cat.slug] = getDirectThumbnailUrl(match.imageUrl || match.videoUrl, match.category);
-        }
+      const match = projects.find((p) => projectMatchesCategory(cat, p.category));
+      if (match) {
+        map[cat.slug] = getDirectThumbnailUrl(match.imageUrl || match.videoUrl, match.category);
       }
     }
     return map;
@@ -666,47 +664,47 @@ export const ServicesProcessSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Derecha: Visor 3D PBR / Activos en tiempo real */}
+            {/* Derecha: Modelado 3D PBR / Renders de estudio */}
             <div className="rounded-[24px] bg-[#292626] border border-[#F5F1EB]/12 p-7 sm:p-9 flex flex-col justify-between gap-6 min-h-[380px] overflow-hidden">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1.5">
                   <span className="text-[11px] uppercase tracking-[0.14em] text-[#ED8738] font-medium block">
-                    TIEMPO REAL · WEBGL
+                    MODELADO 3D · PBR
                   </span>
                   <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
-                    Activos 3D PBR listos para rotar 360°
+                    Renders de estudio y mapas de material calibrados
                   </h3>
                 </div>
                 <a
-                  href="/categoria/modelos-3d"
+                  href="/categoria/modelado-3d"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigateTo('/categoria/modelos-3d');
+                    navigateTo('/categoria/modelado-3d');
                   }}
                   className="shrink-0 px-4 py-2 rounded-xl bg-[#121010] border border-[#F5F1EB]/18 hover:border-[#ED8738] text-xs font-medium text-[#F5F1EB] hover:text-[#ED8738] inline-flex items-center gap-1.5 transition-colors"
                 >
-                  <span>Abrir visor</span>
+                  <span>Ver modelado</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </a>
               </div>
 
               <a
-                href="/categoria/modelos-3d"
+                href="/categoria/modelado-3d"
                 onClick={(e) => {
                   e.preventDefault();
-                  navigateTo('/categoria/modelos-3d');
+                  navigateTo('/categoria/modelado-3d');
                 }}
                 className="group relative aspect-[16/9] rounded-2xl overflow-hidden bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738]/60 block transition-colors"
               >
                 <img
                   src={getPreviewForSlug['modelado-3d']}
-                  alt="Modelado 3D PBR y visor interactivo GLB"
+                  alt="Modelado 3D PBR y renders de estudio de producto"
                   loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#121010]/90 border border-[#F5F1EB]/14 text-xs text-[#F5F1EB]">
-                  <span>3 modelos GLB activos (TOPO · ROBOT · Martillo)</span>
-                  <span className="text-[#ED8738] font-medium">360° ↗</span>
+                  <span>Renders 4K · Mapas PBR 2K/4K · GLB opcional</span>
+                  <span className="text-[#ED8738] font-medium">Ver obras ↗</span>
                 </div>
               </a>
             </div>
