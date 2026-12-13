@@ -10,6 +10,7 @@ import {
 } from '../utils/router';
 import { OdometerNumber } from '../components/CosmosPrimitives';
 import { ArchiveChromaGrid } from '../components/ArchiveChromaGrid';
+import { AnimationWorksGrid } from '../components/AnimationWorksGrid';
 import { ClientWorksSection } from '../components/ClientWorksSection';
 import { DynamicGridGallery } from '../components/DynamicGridGallery';
 import { ImageViewer } from '../components/ImageViewer';
@@ -261,38 +262,13 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             </div>
             ) : (
               categoryProjects.length > 0 && (
-                <ArchiveChromaGrid projects={categoryProjects} />
+                slug === 'animacion' ? (
+                  <AnimationWorksGrid projects={categoryProjects} />
+                ) : (
+                  <ArchiveChromaGrid projects={categoryProjects} />
+                )
               )
             ))}
-
-          {/* Intro 2026: la pieza de animación de identidad más reciente */}
-          {slug === 'animacion' && (
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block">
-                    INTRO 2026
-                  </span>
-                  <h2 className="font-display font-medium text-2xl sm:text-3xl text-ink">
-                    Animación de identidad · Intro 2026
-                  </h2>
-                </div>
-                <span className="text-xs text-ink/50 tabular">Motion 3D · máster 4K</span>
-              </div>
-
-              <div className="max-w-[1080px] mx-auto rounded-[20px] sm:rounded-[26px] overflow-hidden bg-chrome border border-line">
-                <video
-                  src="/video/intro-2026.mp4"
-                  poster="/video/intro-2026-poster.jpg"
-                  controls
-                  playsInline
-                  preload="metadata"
-                  title="Intro 2026 — JOVAS Motion Designer"
-                  className="w-full aspect-video object-contain bg-black"
-                />
-              </div>
-            </div>
-          )}
 
           {/* Archivo real por cliente: mini-carrusel por cada marca trabajada */}
           {!isPhotography && !isIllustration && clientGroups.length > 0 && (
