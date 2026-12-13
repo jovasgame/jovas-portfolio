@@ -14,6 +14,7 @@ import { StickyWorksStack } from '../components/StickyWorksStack';
 import { ClientWorksSection } from '../components/ClientWorksSection';
 import { DynamicGridGallery } from '../components/DynamicGridGallery';
 import { ImageViewer } from '../components/ImageViewer';
+import { IllustrationGrid } from '../components/IllustrationGrid';
 import { getClientWorks } from '../data/clientWorks';
 import { PHOTOGRAPHY_ITEMS } from '../data/photography';
 import { FaqContactSection } from '../components/FaqContactSection';
@@ -30,6 +31,7 @@ interface CategoryPageProps {
 export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const { projects } = usePortfolio();
   const isPhotography = slug === 'fotografia';
+  const isIllustration = slug === 'ilustracion';
   const isWideScreen = useMediaQuery('(min-width: 768px)');
   const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
   const photographyItems = useMemo(
@@ -54,7 +56,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const remainingProjects = categoryProjects.length > 1 ? categoryProjects.slice(1) : categoryProjects;
   const hasWorks = categoryProjects.length > 0;
   /** Modelado 3D y Fotografía viven del archivo por cliente, sin bloque curado. */
-  const showCuratedWorks = !isPhotography && slug !== 'modelado-3d' && hasWorks;
+  const showCuratedWorks =
+    !isPhotography && !isIllustration && slug !== 'modelado-3d' && hasWorks;
   const clientGroups = useMemo(() => getClientWorks(slug), [slug]);
   const hasAnyWorks = hasWorks || clientGroups.length > 0;
 
@@ -219,7 +222,30 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             </div>
           )}
 
-          {!isPhotography &&
+          {/* Ilustración: 12 piezas en tarjetas con nombre y su ficha al abrir */}
+          {isIllustration && (
+            <div className="space-y-8">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="space-y-2 max-w-2xl">
+                  <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block">
+                    ILUSTRACIÓN DIGITAL
+                  </span>
+                  <h2 className="font-display font-medium text-2xl sm:text-4xl text-ink tracking-tight">
+                    Piezas ilustradas
+                  </h2>
+                  <p className="text-sm text-ink/60 leading-relaxed">
+                    Ilustración conceptual, personajes y key art: color, luz y composición
+                    resueltos para campaña, editorial y animación posterior.
+                  </p>
+                </div>
+                <span className="text-xs text-ink/50 tabular shrink-0">12 piezas</span>
+              </div>
+
+              <IllustrationGrid />
+            </div>
+          )}
+
+          {!isPhotography && !isIllustration &&
             (!hasAnyWorks ? (
             <div className="max-w-3xl mx-auto rounded-[26px] bg-surface p-8 sm:p-12 text-center space-y-5">
               <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block">
@@ -321,7 +347,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             ))}
 
           {/* Archivo real por cliente: mini-carrusel por cada marca trabajada */}
-          {!isPhotography && clientGroups.length > 0 && (
+          {!isPhotography && !isIllustration && clientGroups.length > 0 && (
             <div className={hasWorks ? 'pt-15 sm:pt-20 border-t border-line' : ''}>
               <ClientWorksSection category={slug} />
             </div>

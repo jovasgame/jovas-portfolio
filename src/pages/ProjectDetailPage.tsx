@@ -4,7 +4,6 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { MediaViewer } from '../components/MediaViewer';
 import { getDirectThumbnailUrl } from '../utils/mediaUtils';
 import { getCategorySlugFromName, navigateTo } from '../utils/router';
-import { SummarizeWithAiBar } from '../components/CosmosPrimitives';
 import { FaqContactSection } from '../components/FaqContactSection';
 
 interface ProjectDetailPageProps {
@@ -81,8 +80,6 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
 
   const catSlug = getCategorySlugFromName(project.category);
   const currentMedia = mediaItems[activeMediaIdx] || mediaItems[0];
-  const canonicalProjectUrl = `https://jovas-motiondesigner.art/proyecto/${encodeURIComponent(project.id)}`;
-
   const scrollToContact = () => {
     const el = document.getElementById('contacto');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -224,28 +221,45 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
                 ))}
               </div>
 
-              {/* Widget "Resumir con IA" exacto a .ai-summary de Cosmos Studio */}
-              <SummarizeWithAiBar
-                projectTitle={project.title}
-                projectUrl={canonicalProjectUrl}
-              />
+
             </div>
 
-            {/* Ficha técnica */}
-            {project.specs && project.specs.length > 0 && (
+            {/* Ficha técnica: los videos muestran resolución/FPS; las piezas fijas, su técnica */}
+            {project.videoUrl ? (
+              project.specs &&
+              project.specs.length > 0 && (
+                <div className="rounded-2xl bg-surface p-6 sm:p-7 space-y-4">
+                  <span className="text-[11px] uppercase tracking-[0.14em] text-ink/50 block">
+                    ESPECIFICACIONES TÉCNICAS
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
+                    {project.specs.map((spec) => (
+                      <div key={`${spec.label}-${spec.value}`} className="space-y-1">
+                        <span className="text-xs text-ink/50 block">{spec.label}</span>
+                        <span className="font-display font-medium text-sm sm:text-base text-ink tabular">
+                          {spec.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )
+            ) : (
               <div className="rounded-2xl bg-surface p-6 sm:p-7 space-y-4">
                 <span className="text-[11px] uppercase tracking-[0.14em] text-ink/50 block">
-                  ESPECIFICACIONES TÉCNICAS
+                  TÉCNICA
                 </span>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-                  {project.specs.map((spec) => (
-                    <div key={`${spec.label}-${spec.value}`} className="space-y-1">
-                      <span className="text-xs text-ink/50 block">{spec.label}</span>
-                      <span className="font-display font-medium text-sm sm:text-base text-ink tabular">
-                        {spec.value}
+                <div className="flex flex-wrap gap-2">
+                  {['Ilustración digital', ...(project.tags || [])]
+                    .filter((tag, index, list) => list.indexOf(tag) === index)
+                    .map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-3.5 py-1.5 rounded-full bg-paper border border-line text-xs font-medium text-ink/80"
+                      >
+                        {tag}
                       </span>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </div>
             )}
