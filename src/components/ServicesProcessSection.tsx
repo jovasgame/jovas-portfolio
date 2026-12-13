@@ -385,7 +385,7 @@ export const ServicesProcessSection: React.FC = () => {
       </section>
 
       {/* ==================== BLOQUE 7: SOBRE EL ESTUDIO + ÓRBITA ANIMADA (COSMOS BLOCK 7) ==================== */}
-      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
+      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-transparent">
         <div
           ref={aboutReveal.ref}
           className={`max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch reveal-block ${

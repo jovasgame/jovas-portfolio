@@ -18,7 +18,7 @@ export const FounderProfileSection: React.FC = () => {
   const avatarSrc = profile.avatarUrl || '/images/extracted-05.jpg';
 
   return (
-    <section id="perfil" className="py-20 sm:py-28 px-3 sm:px-5 bg-paper">
+    <section id="perfil" className="py-20 sm:py-28 px-3 sm:px-5 bg-transparent">
       <div className="max-w-[1440px] mx-auto space-y-16 sm:space-y-24">
         {/* Fila de 3 odómetros gigantes estilo Cosmos (500 / 12 / 60+) */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 border-b border-dashed border-line pb-14">

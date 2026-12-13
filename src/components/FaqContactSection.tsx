@@ -110,7 +110,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
       {children}
 
       {/* ==================== BLOQUE 11: CTA DE CIERRE + FORMULARIO EXACTO DE 3 CAMPOS ==================== */}
-      <section id="contacto" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
+      <section id="contacto" className="py-16 sm:py-24 px-3 sm:px-5 bg-transparent">
         <div className="max-w-[1440px] mx-auto rounded-[24px] sm:rounded-[30px] bg-chrome border border-chrome-line p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Izquierda (6 cols): Mensaje monumental de cierre */}
           <div className="lg:col-span-6 space-y-6">

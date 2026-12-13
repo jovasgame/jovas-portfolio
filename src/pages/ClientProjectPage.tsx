@@ -45,7 +45,7 @@ export const ClientProjectPage: React.FC<ClientProjectPageProps> = ({ groupId })
   const clientName = group.client;
 
   return (
-    <div className="bg-paper text-ink">
+    <div className="bg-transparent text-ink">
       <section className="pt-8 sm:pt-12 pb-16 sm:pb-24 px-3 sm:px-5">
         <div className="max-w-[1440px] mx-auto space-y-10 sm:space-y-14">
           {/* Migas de pan */}

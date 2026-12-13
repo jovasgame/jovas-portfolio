@@ -21,7 +21,7 @@ export const IntroMarqueeSection: React.FC = () => {
   };
 
   return (
-    <section className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
+    <section className="py-16 sm:py-24 px-3 sm:px-5 bg-transparent">
       <div className="max-w-[1440px] mx-auto space-y-20 sm:space-y-24">
         <div
           ref={introReveal.ref}

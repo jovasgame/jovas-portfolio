@@ -63,7 +63,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   };
 
   return (
-    <div className="bg-paper text-ink">
+    <div className="bg-transparent text-ink">
       {/* ==================== 1. HERO DEDICADO + 3 ODÓMETROS GIGANTES (EXACTO A STEP_57_SHOT_1) ==================== */}
       <section className="pt-8 sm:pt-12 pb-16 sm:pb-24 px-3 sm:px-5">
         <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
@@ -144,7 +144,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
       </section>
 
       {/* ==================== 2. OBRAS SELECCIONADAS DE ESTA CATEGORÍA (EXACTO A STEP_61_SHOT_4 BOTTOM) ==================== */}
-      <section id="obras-categoria" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper border-t border-line">
+      <section id="obras-categoria" className="py-16 sm:py-24 px-3 sm:px-5 bg-transparent border-t border-line">
         <div className="max-w-[1440px] mx-auto space-y-12">
           {/* Fotografía: retícula dinámica 3×2 con las fotos nombradas por contenido */}
           {isPhotography && (
@@ -280,7 +280,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
       </section>
 
       {/* ==================== 3. TARJETAS DE ENFOQUE (metodología, arriba del contacto) (EXACTO A STEP_61_SHOT_4 TOP) ==================== */}
-      <section id="metodologia" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
+      <section id="metodologia" className="py-16 sm:py-24 px-3 sm:px-5 bg-transparent">
         <div className="max-w-[1280px] mx-auto space-y-10">
           <div className="max-w-2xl space-y-2">
             <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/50 block">

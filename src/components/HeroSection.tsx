@@ -92,7 +92,7 @@ export const HeroSection: React.FC = () => {
     <section
       id="inicio"
       ref={sectionRef}
-      className="pt-4 sm:pt-6 pb-8 sm:pb-12 px-3 sm:px-5 bg-paper"
+      className="pt-4 sm:pt-6 pb-8 sm:pb-12 px-3 sm:px-5 bg-transparent"
     >
       <div className="max-w-[1440px] mx-auto space-y-5 sm:space-y-6">
         {/* H1 real de la página (el bloque ENFOQUE que lo acompañaba ahora vive bajo las FAQ) */}

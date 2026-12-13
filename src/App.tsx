@@ -106,7 +106,7 @@ const MainPortfolioContent: React.FC = () => {
       {isWideScreen && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[5] opacity-[0.1]"
+          className="pointer-events-none fixed inset-0 z-0 opacity-[0.07]"
         >
           <video
             src="/video/intro-2026.mp4"
@@ -117,12 +117,12 @@ const MainPortfolioContent: React.FC = () => {
             playsInline
             preload="auto"
             tabIndex={-1}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover scale-110 blur-2xl"
           />
         </div>
       )}
 
-      <main key={routeKey} className="page-transition w-full max-w-full overflow-x-clip">
+      <main key={routeKey} className="page-transition relative z-10 w-full max-w-full overflow-x-clip">
         {route.view === 'home' && (
           <>
             <HeroSection />

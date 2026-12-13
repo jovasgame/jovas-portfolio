@@ -18,7 +18,7 @@ export const PortfolioSection: React.FC = () => {
   }, [projects]);
 
   return (
-    <section id="proyectos" className="py-16 sm:py-24 px-3 sm:px-5 bg-paper">
+    <section id="proyectos" className="py-16 sm:py-24 px-3 sm:px-5 bg-transparent">
       <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
         {/* Cabecera centrada exacta a .works_head de Cosmos Studio */}
         <div

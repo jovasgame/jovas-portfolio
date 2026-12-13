@@ -86,7 +86,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
   };
 
   return (
-    <div className="bg-paper text-ink">
+    <div className="bg-transparent text-ink">
       <article className="pt-8 sm:pt-12 pb-16 sm:pb-24 px-3 sm:px-5">
         <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
           {/* Breadcrumb */}
