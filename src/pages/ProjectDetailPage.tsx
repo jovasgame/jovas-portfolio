@@ -70,7 +70,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
         <button
           type="button"
           onClick={() => navigateTo('/trabajos')}
-          className="px-5 py-2.5 rounded-xl bg-accent text-accent-ink font-semibold text-sm cursor-pointer"
+          className="px-5 py-2.5 rounded-xl accent-gradient text-accent-ink font-semibold text-sm cursor-pointer"
         >
           Volver al archivo
         </button>
@@ -277,7 +277,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId 
               <button
                 type="button"
                 onClick={scrollToContact}
-                className="shrink-0 inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-6 py-3 transition-colors cursor-pointer"
+                className="shrink-0 inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-chrome-ink font-semibold text-sm px-6 py-3 transition-colors cursor-pointer"
               >
                 Cotizar proyecto
               </button>

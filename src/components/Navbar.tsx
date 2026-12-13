@@ -162,7 +162,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
       <div className="fixed top-0 left-0 right-0 h-[2px] bg-chrome z-50 pointer-events-none">
         <div
           ref={progressBarRef}
-          className="h-full w-full bg-accent origin-left scale-x-0 will-change-transform"
+          className="h-full w-full accent-gradient origin-left scale-x-0 will-change-transform"
         />
       </div>
 
@@ -346,7 +346,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
             <div className="leading-tight">
               <span className="text-xs font-medium text-chrome-ink flex items-center gap-1.5">
                 <span>Hablar con José Luis</span>
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent online-pulse" aria-hidden="true" />
+                <span className="inline-block w-1.5 h-1.5 rounded-full accent-gradient online-pulse" aria-hidden="true" />
               </span>
               <span className="text-[11px] text-chrome-ink/55 block">Motion &amp; 3D Director</span>
             </div>
@@ -355,7 +355,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
           <button
             type="button"
             onClick={() => goSection('contacto')}
-            className="inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-5 py-2.5 transition-colors duration-150 cursor-pointer"
+            className="inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-chrome-ink font-semibold text-sm px-5 py-2.5 transition-colors duration-150 cursor-pointer"
           >
             Cotizar proyecto
           </button>
@@ -448,7 +448,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute }) => {
           <button
             type="button"
             onClick={() => goSection('contacto')}
-            className="w-full inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-5 py-3.5 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-chrome-ink font-semibold text-sm px-5 py-3.5 transition-colors cursor-pointer"
           >
             Cotizar proyecto
           </button>

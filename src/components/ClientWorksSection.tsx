@@ -62,19 +62,19 @@ const ClientFan: React.FC<{ group: ClientWorkGroup; onOpen: (index: number) => v
   return (
     <div
       ref={ref}
-      className="relative h-[260px] sm:h-[300px] lg:h-[330px] w-full overflow-hidden rounded-2xl bg-surface"
+      className="relative h-[300px] sm:h-[340px] lg:h-[380px] w-full overflow-hidden rounded-2xl bg-surface"
     >
       {visible && (
         <CircularGallery
           items={items}
-          bend={3}
+          bend={0.6}
           borderRadius={0.06}
-          itemSize={0.95}
-          itemAspect={1.22}
-          gap={0.24}
-          wave={0.7}
+          itemSize={1.12}
+          itemAspect={1.34}
+          gap={0.16}
+          wave={0.35}
           fadeEdges={0.08}
-          shadow={0.28}
+          shadow={0.22}
           textColor={theme === 'dark' ? '#F5F1EB' : '#292626'}
           font="500 20px Switzer"
           showTitles

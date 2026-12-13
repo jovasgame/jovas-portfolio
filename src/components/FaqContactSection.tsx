@@ -176,7 +176,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
               <button
                 type="button"
                 onClick={scrollToForm}
-                className="shrink-0 inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
+                className="shrink-0 inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-chrome-ink font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
               >
                 Cotizar proyecto
               </button>
@@ -193,7 +193,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
           {/* Izquierda (6 cols): Mensaje monumental de cierre */}
           <div className="lg:col-span-6 space-y-6">
             <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-accent">
-              <span className="w-2 h-2 rounded-full bg-accent online-pulse" aria-hidden="true" />
+              <span className="w-2 h-2 rounded-full accent-gradient online-pulse" aria-hidden="true" />
               <span>DISPONIBILIDAD PARA PROYECTOS</span>
             </span>
 
@@ -317,7 +317,7 @@ export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="w-full inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink disabled:opacity-60 font-semibold text-sm px-6 py-4 transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-chrome-ink disabled:opacity-60 font-semibold text-sm px-6 py-4 transition-colors cursor-pointer"
                 >
                   {status === 'submitting' ? 'Enviando solicitud...' : 'Cotizar proyecto'}
                 </button>

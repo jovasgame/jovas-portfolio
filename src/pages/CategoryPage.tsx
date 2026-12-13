@@ -119,7 +119,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
               <button
                 type="button"
                 onClick={() => scrollToId('contacto')}
-                className="inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-7 py-3.5 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-chrome-ink font-semibold text-sm px-7 py-3.5 transition-colors cursor-pointer"
               >
                 Cotizar proyecto
               </button>
@@ -262,7 +262,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                 <button
                   type="button"
                   onClick={() => scrollToId('contacto')}
-                  className="inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-chrome-ink font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-chrome-ink font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
                 >
                   Solicitar casos privados
                 </button>

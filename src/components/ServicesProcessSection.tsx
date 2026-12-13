@@ -479,7 +479,7 @@ export const ServicesProcessSection: React.FC = () => {
 
               {/* Órbita interior contra-rotación */}
               <div className="absolute w-[176px] h-[176px] sm:w-[200px] sm:h-[200px] rounded-full border border-line orbit-ccw">
-                <span className="absolute -top-2.5 right-6 w-2.5 h-2.5 rounded-full bg-accent" />
+                <span className="absolute -top-2.5 right-6 w-2.5 h-2.5 rounded-full accent-gradient" />
                 <span className="absolute -bottom-2.5 left-6 w-2.5 h-2.5 rounded-full bg-crimson" />
               </div>
 
@@ -689,7 +689,7 @@ export const ServicesProcessSection: React.FC = () => {
                   <ul className="space-y-2">
                     {activePhase.deliverables.map((item) => (
                       <li key={item} className="flex items-start gap-2.5 text-sm text-ink/85">
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent mt-2 shrink-0" aria-hidden="true" />
+                        <span className="w-1.5 h-1.5 rounded-full accent-gradient mt-2 shrink-0" aria-hidden="true" />
                         <span>{item}</span>
                       </li>
                     ))}

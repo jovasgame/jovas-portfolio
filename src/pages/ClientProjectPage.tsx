@@ -30,7 +30,7 @@ export const ClientProjectPage: React.FC<ClientProjectPageProps> = ({ groupId })
           <button
             type="button"
             onClick={() => navigateTo('/trabajos')}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-accent text-accent-ink hover:bg-ink hover:text-paper font-semibold text-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-ink hover:text-paper font-semibold text-sm transition-colors cursor-pointer"
           >
             Ver archivo completo
             <ArrowUpRight className="w-4 h-4" />
@@ -119,7 +119,7 @@ export const ClientProjectPage: React.FC<ClientProjectPageProps> = ({ groupId })
               <button
                 type="button"
                 onClick={() => navigateTo('/', 'contacto')}
-                className="inline-flex items-center justify-center rounded-xl bg-accent text-accent-ink hover:bg-ink hover:text-paper font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center rounded-xl accent-gradient text-accent-ink hover:bg-none hover:bg-ink hover:text-paper font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
               >
                 Cotizar proyecto
               </button>

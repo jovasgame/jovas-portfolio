@@ -86,8 +86,17 @@ export const MonumentalWordmark: React.FC<MonumentalWordmarkProps> = ({
         fill={color}
       />
 
-      {/* Keyframe cuadrado acento final en #ED8738 */}
-      {showAccentDot && <rect x="1338" y="206" width="42" height="44" fill="#ED8738" />}
+      {/* Cuadrado acento con el degradado rojo -> naranja de la marca */}
+      <defs>
+        <linearGradient id="jovas-accent-dot" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F0924A" />
+          <stop offset="55%" stopColor="#E0642F" />
+          <stop offset="100%" stopColor="#C62F38" />
+        </linearGradient>
+      </defs>
+      {showAccentDot && (
+        <rect x="1338" y="206" width="42" height="44" fill="url(#jovas-accent-dot)" />
+      )}
     </svg>
   );
 };

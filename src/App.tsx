@@ -15,6 +15,9 @@ import { ProjectDetailPage } from './pages/ProjectDetailPage';
 import { ClientProjectPage } from './pages/ClientProjectPage';
 import { trackPageView, initGlobalClickTracker } from './utils/analyticsTracker';
 import { useRouter } from './utils/router';
+import Prism from './components/Prism';
+import { useMediaQuery } from './hooks/useMediaQuery';
+import { useCurrentTheme } from './hooks/useTheme';
 
 const AdminDashboard = React.lazy(() =>
   import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
@@ -27,6 +30,8 @@ const MainPortfolioContent: React.FC = () => {
   const { isAdminLoggedIn, isLoginModalOpen, setIsLoginModalOpen, logoutAdmin } = usePortfolio();
   const [showDashboard, setShowDashboard] = useState(false);
   const { route } = useRouter();
+  const isWideScreen = useMediaQuery('(min-width: 1024px)');
+  const theme = useCurrentTheme();
 
   const openSecretAdmin = useCallback(() => {
     if (isAdminLoggedIn) {
@@ -99,6 +104,26 @@ const MainPortfolioContent: React.FC = () => {
   return (
     <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-paper text-ink selection:bg-accent selection:text-accent-ink">
       <Navbar currentRoute={route} />
+
+      {/* Fondo Prism (React Bits) al 5%: luz muy sutil sobre todo el sitio */}
+      {isWideScreen && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[5] opacity-[0.05]"
+        >
+          <Prism
+            animationType="rotate"
+            timeScale={0.22}
+            colorFrequency={1.15}
+            glow={0.85}
+            scale={3}
+            resolution={0.35}
+            colors={['#c62f38', '#ed8738', '#f5f1eb']}
+            lightMode={theme === 'light'}
+            interactive={false}
+          />
+        </div>
+      )}
 
       <main key={routeKey} className="page-transition w-full max-w-full overflow-x-clip">
         {route.view === 'home' && (
