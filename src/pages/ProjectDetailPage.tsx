@@ -1,375 +1,372 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Film, Maximize2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, Play } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { MediaViewer } from '../components/MediaViewer';
+import { getDirectThumbnailUrl } from '../utils/mediaUtils';
+import { getCategorySlugFromName, navigateTo } from '../utils/router';
+import { SummarizeWithAiBar } from '../components/CosmosPrimitives';
 import { FaqContactSection } from '../components/FaqContactSection';
-import { WorkLightbox } from '../components/WorkLightbox';
-import { ProjectPoster } from '../components/ui/Poster';
-import { Reveal, SplitWords } from '../components/ui/Primitives';
-import { CATEGORY_DEFINITIONS, getCategorySlugFromName, navigateTo } from '../utils/router';
-import { trackProjectView } from '../utils/analyticsTracker';
 
 interface ProjectDetailPageProps {
   projectId: string;
 }
 
+/**
+ * Página dedicada de Caso de Estudio (/proyecto/:id) — Réplica 1:1 de cosmos.studio/projects/jstac-...
+ * H1 monumental centrado -> Escenario cinema 16:9 -> Columna narrativa + Tags + Resumir con IA ->
+ * Especificaciones técnicas -> Galería adicional -> Proyectos relacionados -> Contacto.
+ */
 export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({ projectId }) => {
   const { projects } = usePortfolio();
-  const [mediaIndex, setMediaIndex] = useState(0);
-  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [activeMediaIdx, setActiveMediaIdx] = useState(0);
 
-  const project = useMemo(
-    () => projects.find((item) => item.id === projectId) || projects[0],
-    [projects, projectId]
-  );
+  const project = useMemo(() => {
+    return projects.find((p) => p.id === projectId) || projects[0];
+  }, [projects, projectId]);
 
-  useEffect(() => {
-    setMediaIndex(0);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    if (project?.id) trackProjectView(project.id);
-  }, [project?.id]);
-
-  const mediaList = useMemo(() => {
+  const mediaItems = useMemo(() => {
     if (!project) return [];
-    const list: { url: string; isVideo: boolean }[] = [];
-    const video = project.videoUrl?.trim();
-    if (video) list.push({ url: video, isVideo: true });
+    const items: { type: 'video' | 'image'; url: string; thumb: string; title: string }[] = [];
+    if (project.videoUrl) {
+      items.push({
+        type: 'video',
+        url: project.videoUrl,
+        thumb: getDirectThumbnailUrl(project.imageUrl || project.videoUrl, project.category),
+        title: `${project.title} — Video principal`
+      });
+    } else if (project.imageUrl) {
+      items.push({
+        type: 'image',
+        url: project.imageUrl,
+        thumb: getDirectThumbnailUrl(project.imageUrl, project.category),
+        title: project.title
+      });
+    }
 
-    const gallery =
-      project.galleryUrls && project.galleryUrls.length > 0
-        ? Array.from(new Set([project.imageUrl, ...project.galleryUrls].filter(Boolean)))
-        : project.imageUrl
-        ? [project.imageUrl]
-        : [];
-
-    gallery.forEach((image) => {
-      if (image !== video) list.push({ url: image, isVideo: false });
-    });
-    return list;
+    if (Array.isArray(project.galleryUrls)) {
+      project.galleryUrls.forEach((url, i) => {
+        if (!url) return;
+        items.push({
+          type: 'image',
+          url,
+          thumb: getDirectThumbnailUrl(url, project.category),
+          title: `${project.title} — Vista ${i + 2}`
+        });
+      });
+    }
+    return items;
   }, [project]);
 
-  const related = useMemo(() => {
+  const relatedProjects = useMemo(() => {
     if (!project) return [];
-    const same = projects.filter((item) => item.id !== project.id && item.category === project.category);
-    const rest = projects.filter((item) => item.id !== project.id && item.category !== project.category);
-    return [...same, ...rest].slice(0, 3);
+    const sameCat = projects.filter((p) => p.id !== project.id && p.category === project.category);
+    const others = projects.filter((p) => p.id !== project.id && p.category !== project.category);
+    return [...sameCat, ...others].slice(0, 3);
   }, [projects, project]);
 
   if (!project) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-        <p className="text-[15px] text-[var(--muted)]">Proyecto no encontrado.</p>
-        <button type="button" onClick={() => navigateTo('/trabajos')} className="btn btn-paper">
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-5 text-center space-y-4">
+        <h1 className="font-display text-2xl text-[#F5F1EB]">Proyecto no encontrado</h1>
+        <button
+          type="button"
+          onClick={() => navigateTo('/trabajos')}
+          className="px-5 py-2.5 rounded-xl bg-[#ED8738] text-[#121010] font-semibold text-sm cursor-pointer"
+        >
           Volver al archivo
         </button>
       </div>
     );
   }
 
-  const categorySlug = getCategorySlugFromName(project.category);
-  const current = mediaList[mediaIndex] || { url: project.imageUrl, isVideo: false };
-  const categoryMeta = CATEGORY_DEFINITIONS.find(
-    (category) => category.projectCategory === project.category
-  );
-  const description =
-    project.fullDescription || project.description || categoryMeta?.description || '';
+  const catSlug = getCategorySlugFromName(project.category);
+  const currentMedia = mediaItems[activeMediaIdx] || mediaItems[0];
+  const canonicalProjectUrl = `https://jovas-motiondesigner.art/proyecto/${encodeURIComponent(project.id)}`;
+
+  const scrollToContact = () => {
+    const el = document.getElementById('contacto');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <div className="bg-[var(--ink)] text-[var(--paper)]">
-      <article className="pb-16 pt-28 sm:pb-24 sm:pt-36">
-        <div className="wrap">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => navigateTo(`/categoria/${categorySlug}`)}
-              className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted)] transition-colors hover:text-[var(--paper)]"
+    <div className="bg-[#292626] text-[#F5F1EB]">
+      <article className="pt-8 sm:pt-12 pb-16 sm:pb-24 px-3 sm:px-5">
+        <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
+          {/* Breadcrumb */}
+          <div className="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[#F5F1EB]/60">
+            <a
+              href={`/categoria/${catSlug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo(`/categoria/${catSlug}`);
+              }}
+              className="inline-flex items-center gap-1.5 hover:text-[#ED8738] transition-colors"
             >
-              <ArrowLeft className="h-3 w-3" />
-              {project.category}
-            </button>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Volver a {project.category}</span>
+            </a>
 
-            <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
-              <button type="button" onClick={() => navigateTo('/')} className="transition-colors hover:text-[var(--paper)]">
-                Inicio
-              </button>
-              <span className="text-[rgba(233,230,223,0.25)]">/</span>
-              <button
-                type="button"
-                onClick={() => navigateTo('/trabajos')}
-                className="transition-colors hover:text-[var(--paper)]"
+            <div className="flex items-center gap-2">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('/');
+                }}
+                className="hover:text-[#ED8738] transition-colors"
               >
-                Archivo
-              </button>
-              <span className="text-[rgba(233,230,223,0.25)]">/</span>
-              <span className="max-w-[160px] truncate text-[var(--paper)]">{project.title.trim()}</span>
+                Inicio
+              </a>
+              <span className="text-[#F5F1EB]/30">/</span>
+              <a
+                href={`/categoria/${catSlug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo(`/categoria/${catSlug}`);
+                }}
+                className="hover:text-[#ED8738] transition-colors"
+              >
+                {project.category}
+              </a>
+              <span className="text-[#F5F1EB]/30">/</span>
+              <span className="text-[#F5F1EB] truncate max-w-[200px]">{project.title}</span>
             </div>
           </div>
 
-          {/* Título */}
-          <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8">
-              <Reveal>
-                <span className="eyebrow">
-                  <span className="dot" />
-                  {project.category} · {project.year}
-                </span>
-              </Reveal>
-              <SplitWords
-                as="h1"
-                text={project.title.trim()}
-                className="display display-1 mt-5 max-w-[18ch] text-[var(--paper)]"
-                stagger={28}
-              />
+          {/* 1. H1 monumental centrado (exacto a step_80_shot_1.png) */}
+          <header className="max-w-4xl mx-auto text-center space-y-4">
+            <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#ED8738] tabular">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C62F38]" aria-hidden="true" />
+              <span>{project.category}</span>
+              <span className="text-[#F5F1EB]/30">·</span>
+              <span>{project.year}</span>
+            </span>
+            <h1 className="font-display font-medium text-4xl sm:text-6xl lg:text-[64px] leading-[1.04] tracking-[-0.038em] text-[#F5F1EB]">
+              {project.title}
+            </h1>
+          </header>
+
+          {/* 2. Escenario cinema full-bleed redondeado */}
+          <div className="max-w-[1376px] mx-auto rounded-[22px] sm:rounded-[28px] overflow-hidden bg-[#121010] border border-[#F5F1EB]/12">
+            <div className="relative aspect-video w-full bg-[#121010] flex items-center justify-center">
+              {currentMedia && (
+                <MediaViewer
+                  src={currentMedia.url}
+                  alt={currentMedia.title}
+                  forceVideo={currentMedia.type === 'video'}
+                  className="w-full h-full object-contain"
+                  autoPlay={false}
+                  muted={false}
+                  controls={true}
+                />
+              )}
             </div>
 
-            <Reveal delay={160} className="lg:col-span-4">
-              <div className="flex flex-wrap gap-2">
-                {project.tags.map((tag) => (
-                  <span key={tag} className="tag">
+            {mediaItems.length > 1 && (
+              <div className="px-4 sm:px-6 py-4 border-t border-[#F5F1EB]/12 flex items-center gap-3 overflow-x-auto bg-[#121010]">
+                {mediaItems.map((m, idx) => (
+                  <button
+                    key={`${m.url}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveMediaIdx(idx)}
+                    className={`relative w-20 h-12 rounded-lg overflow-hidden shrink-0 border transition-colors cursor-pointer ${
+                      idx === activeMediaIdx
+                        ? 'border-[#ED8738]'
+                        : 'border-[#F5F1EB]/15 opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={m.thumb} alt="" className="w-full h-full object-cover" />
+                    {m.type === 'video' && (
+                      <span className="absolute inset-0 bg-[#121010]/45 flex items-center justify-center">
+                        <Play className="w-3.5 h-3.5 text-[#F5F1EB] fill-current" />
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 3. Columna editorial centrada (740px exacto a .case-container de Cosmos) + Resumir con IA */}
+          <div className="max-w-[740px] mx-auto space-y-10">
+            <div className="space-y-5">
+              <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+                Acerca del proyecto
+              </h2>
+              <p className="text-base text-[#F5F1EB]/80 leading-relaxed whitespace-pre-line">
+                {project.fullDescription ||
+                  project.description ||
+                  `Pieza producida en la disciplina de ${project.category} (${project.year}) por José Luis Vásquez, enfocada en dirección visual limpia, ritmo comercial y estándares técnicos de entrega profesional.`}
+              </p>
+
+              {/* Píldoras de metadatos + tags */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <a
+                  href={`/categoria/${catSlug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(`/categoria/${catSlug}`);
+                  }}
+                  className="px-3.5 py-1.5 rounded-full bg-[#121010] border border-[#ED8738]/50 text-xs font-medium text-[#ED8738] hover:bg-[#ED8738] hover:text-[#121010] transition-colors"
+                >
+                  {project.category}
+                </a>
+                <span className="px-3.5 py-1.5 rounded-full bg-[#121010] border border-[#F5F1EB]/12 text-xs text-[#F5F1EB]/75 tabular">
+                  {project.year}
+                </span>
+                {(project.tags || []).map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3.5 py-1.5 rounded-full bg-[#121010] border border-[#F5F1EB]/12 text-xs text-[#F5F1EB]/75"
+                  >
                     {tag}
                   </span>
                 ))}
               </div>
-              <p className="mt-4 max-w-[40ch] text-[13px] leading-relaxed text-[var(--muted)]">
-                {description || 'Producción de motion design y 3D.'}
-              </p>
-            </Reveal>
+
+              {/* Widget "Resumir con IA" exacto a .ai-summary de Cosmos Studio */}
+              <SummarizeWithAiBar
+                projectTitle={project.title}
+                projectUrl={canonicalProjectUrl}
+              />
+            </div>
+
+            {/* Ficha técnica */}
+            {project.specs && project.specs.length > 0 && (
+              <div className="rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 p-6 sm:p-7 space-y-4">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-[#F5F1EB]/50 block">
+                  ESPECIFICACIONES TÉCNICAS
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
+                  {project.specs.map((spec) => (
+                    <div key={`${spec.label}-${spec.value}`} className="space-y-1">
+                      <span className="text-xs text-[#F5F1EB]/50 block">{spec.label}</span>
+                      <span className="font-display font-medium text-sm sm:text-base text-[#F5F1EB] tabular">
+                        {spec.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Llamado a acción contextual */}
+            <div className="rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <span className="font-display font-medium text-lg text-[#F5F1EB] block">
+                  ¿Necesitas una pieza similar para tu marca?
+                </span>
+                <span className="text-xs sm:text-sm text-[#F5F1EB]/60">
+                  Misma dirección visual, entregables cerrados y trato directo.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={scrollToContact}
+                className="shrink-0 inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-6 py-3 transition-colors cursor-pointer"
+              >
+                Cotizar proyecto
+              </button>
+            </div>
           </div>
 
-          {/* Escenario multimedia */}
-          <Reveal delay={120} className="mt-10">
-            <div className="overflow-hidden rounded-[18px] border border-[color:var(--line)] bg-[var(--ink-1)]">
-              <div className="relative aspect-video w-full bg-[#0a0b0c]">
-                {!current.isVideo && (
+          {/* 4. Galería adicional de vistas cuando existen */}
+          {mediaItems.length > 1 && (
+            <div className="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
+              {mediaItems.slice(1).map((m, i) => (
+                <div
+                  key={`${m.url}-extra-${i}`}
+                  className="rounded-2xl overflow-hidden bg-[#121010] border border-[#F5F1EB]/12"
+                >
                   <img
-                    src={current.url}
-                    alt=""
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-25 blur-2xl"
-                  />
-                )}
-                <div className="relative z-10 h-full w-full">
-                  <MediaViewer
-                    src={current.url}
-                    alt={project.title}
-                    poster={project.imageUrl}
-                    forceVideo={current.isVideo}
-                    className="h-full w-full object-contain"
-                    controls
-                    autoPlay={false}
-                    loop
-                    muted={false}
+                    src={m.thumb}
+                    alt={m.title}
+                    loading="lazy"
+                    className="w-full aspect-video object-cover"
                   />
                 </div>
+              ))}
+            </div>
+          )}
+
+          {/* 5. Proyectos relacionados (exacto a .section_work-other de Cosmos) */}
+          {relatedProjects.length > 0 && (
+            <div className="max-w-[1280px] mx-auto pt-12 border-t border-dashed border-[#F5F1EB]/15 space-y-6">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+                  Proyectos relacionados
+                </h2>
+                <a
+                  href="/trabajos"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/trabajos');
+                  }}
+                  className="text-xs sm:text-sm text-[#ED8738] hover:text-[#F5F1EB] inline-flex items-center gap-1 transition-colors"
+                >
+                  <span>Ver todos</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
               </div>
 
-              {mediaList.length > 1 && (
-                <div className="flex items-center gap-2 overflow-x-auto border-t border-[color:var(--line)] p-3 no-scrollbar">
-                  {mediaList.map((item, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      onClick={() => setMediaIndex(index)}
-                      className={`relative h-12 w-20 shrink-0 overflow-hidden rounded-[8px] border transition-all ${
-                        mediaIndex === index
-                          ? 'border-[var(--brand)] opacity-100'
-                          : 'border-[color:var(--line)] opacity-55 hover:opacity-100'
-                      }`}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {relatedProjects.map((rel) => {
+                  const relThumb = getDirectThumbnailUrl(rel.imageUrl || rel.videoUrl, rel.category);
+                  return (
+                    <a
+                      key={rel.id}
+                      href={`/proyecto/${encodeURIComponent(rel.id)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveMediaIdx(0);
+                        navigateTo(`/proyecto/${encodeURIComponent(rel.id)}`);
+                      }}
+                      className="group rounded-2xl overflow-hidden bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738] transition-colors flex flex-col"
                     >
-                      {item.isVideo ? (
-                        <span className="flex h-full w-full items-center justify-center bg-[var(--ink-2)] text-[var(--brand)]">
-                          <Film className="h-3.5 w-3.5" />
-                        </span>
-                      ) : (
-                        <img src={item.url} alt={`Vista ${index + 1}`} className="h-full w-full object-cover" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </Reveal>
-
-          {/* Contenido */}
-          <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-8">
-              <Reveal>
-                <h2 className="display display-3 text-[var(--paper)]">Sobre el proyecto</h2>
-                <p className="mt-4 max-w-[62ch] text-[14px] leading-relaxed text-[var(--muted)]">
-                  {description ||
-                    `Pieza producida en ${project.year} dentro de la línea de ${project.category} por José Luis Vásquez (JOVAS).`}
-                </p>
-              </Reveal>
-
-              {project.galleryUrls && project.galleryUrls.length > 0 && (
-                <div className="mt-10 grid gap-4 sm:grid-cols-2">
-                  {project.galleryUrls.map((image, index) => (
-                    <Reveal key={image} delay={(index % 2) * 70}>
-                      <div className="overflow-hidden rounded-[14px] border border-[color:var(--line)] bg-[var(--ink-2)]">
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-[#121010]">
                         <img
-                          src={image}
-                          alt={`${project.title} — detalle ${index + 1}`}
+                          src={relThumb}
+                          alt={rel.title}
                           loading="lazy"
-                          className="aspect-[4/3] w-full object-cover"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
-                    </Reveal>
-                  ))}
-                </div>
-              )}
-
-              <Reveal delay={100} className="mt-10">
-                <button
-                  type="button"
-                  onClick={() => setLightbox(0)}
-                  className="group inline-flex items-center gap-3 text-[12.5px] text-[var(--paper)]"
-                >
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--line)] transition-colors group-hover:border-[var(--brand)] group-hover:bg-[var(--brand)] group-hover:text-[#0f1011]">
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  </span>
-                  Ver la pieza a pantalla completa
-                </button>
-              </Reveal>
-            </div>
-
-            <div className="lg:col-span-4">
-              <div className="sticky top-28 space-y-4">
-                <div className="rounded-[16px] border border-[color:var(--line)] bg-[var(--ink-1)] p-5">
-                  <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                    Ficha técnica
-                  </span>
-
-                  <div className="mt-4 divide-y divide-[color:var(--line)] border-t border-[color:var(--line)]">
-                    <div className="flex items-center justify-between gap-4 py-2.5">
-                      <span className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                        Disciplina
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => navigateTo(`/categoria/${categorySlug}`)}
-                        className="text-[12.5px] text-[var(--paper)] transition-colors hover:text-[var(--brand)]"
-                      >
-                        {project.category}
-                      </button>
-                    </div>
-                    <div className="flex items-center justify-between gap-4 py-2.5">
-                      <span className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                        Año
-                      </span>
-                      <span className="text-[12.5px] text-[var(--paper)]">{project.year}</span>
-                    </div>
-                    {project.client && (
-                      <div className="flex items-center justify-between gap-4 py-2.5">
-                        <span className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                          Cliente
-                        </span>
-                        <span className="text-[12.5px] text-[var(--paper)]">{project.client}</span>
+                      <div className="p-4 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="font-display font-medium text-sm text-[#F5F1EB] group-hover:text-[#ED8738] block truncate transition-colors">
+                            {rel.title}
+                          </span>
+                          <span className="text-xs text-[#F5F1EB]/55 tabular">
+                            {rel.category} · {rel.year}
+                          </span>
+                        </div>
+                        <span className="text-xs text-[#ED8738] shrink-0">Ver obra</span>
                       </div>
-                    )}
-                    {(project.specs || []).map((spec) => (
-                      <div key={spec.label} className="flex items-center justify-between gap-4 py-2.5">
-                        <span className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                          {spec.label}
-                        </span>
-                        <span className="text-[12.5px] text-[var(--paper)]">{spec.value}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' })}
-                    className="btn btn-grad mt-5 w-full"
-                  >
-                    <span className="btn-grad-glow" aria-hidden="true" />
-                    Cotizar una pieza similar
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                {related[0] && (
-                  <button
-                    type="button"
-                    onClick={() => navigateTo(`/proyecto/${encodeURIComponent(related[0].id)}`)}
-                    className="group block w-full overflow-hidden rounded-[16px] border border-[color:var(--line)] bg-[var(--ink-1)] text-left"
-                  >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--ink-2)]">
-                      <ProjectPoster
-                        project={related[0]}
-                        loading="lazy"
-                        className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100"
-                      />
-                      <span className="absolute inset-0 bg-gradient-to-t from-[rgba(15,16,17,0.7)] to-transparent" />
-                    </div>
-                    <div className="flex items-center justify-between gap-3 p-4">
-                      <div className="min-w-0">
-                        <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                          Siguiente proyecto
-                        </span>
-                        <p className="mt-1 truncate text-[12.5px] text-[var(--paper)]">
-                          {related[0].title.trim()}
-                        </p>
-                      </div>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--muted)] transition-colors group-hover:text-[var(--brand)]" />
-                    </div>
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Relacionados */}
-          {related.length > 1 && (
-            <div className="mt-16 border-t border-[color:var(--line)] pt-10">
-              <div className="flex items-end justify-between gap-6">
-                <h2 className="display display-2 max-w-[16ch] text-[var(--paper)]">Más del archivo</h2>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('/trabajos')}
-                  className="link-line hidden text-[12.5px] sm:inline-flex"
-                >
-                  Ver todo
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <div className="mt-8 grid gap-5 sm:grid-cols-3">
-                {related.map((item, index) => (
-                  <Reveal key={item.id} delay={index * 70}>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo(`/proyecto/${encodeURIComponent(item.id)}`)}
-                      className="group block w-full text-left"
-                    >
-                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] border border-[color:var(--line)] bg-[var(--ink-2)]">
-                        <ProjectPoster
-                          project={item}
-                          loading="lazy"
-                          className="h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100"
-                        />
-                      </div>
-                      <p className="mt-3 text-[13px] text-[var(--paper)] transition-colors group-hover:text-[var(--brand)]">
-                        {item.title.trim()}
-                      </p>
-                      <p className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                        {item.category} · {item.year}
-                      </p>
-                    </button>
-                  </Reveal>
-                ))}
+                    </a>
+                  );
+                })}
               </div>
             </div>
           )}
         </div>
       </article>
 
-      <FaqContactSection />
-
-      <WorkLightbox
-        items={[project]}
-        index={lightbox}
-        onClose={() => setLightbox(null)}
-        onChange={() => {}}
+      <FaqContactSection
+        showAskAi={false}
+        customFaqs={[
+          {
+            q: `¿Cuánto tarda producir una pieza similar a "${project.title}"?`,
+            a: 'Dependiendo de la duración y nivel de detalle 3D, el plazo habitual es de 1 a 3 semanas desde la aprobación del brief y los styleframes.'
+          },
+          {
+            q: '¿Se puede adaptar el estilo a los colores y manual de mi marca?',
+            a: 'Sí. Toda la iluminación, paleta, tipografía y materiales PBR se diseñan a medida respetando las guías visuales de tu empresa.'
+          },
+          {
+            q: '¿Qué formatos finales se entregan?',
+            a: 'Masters 4K en ProRes/MP4, adaptaciones horizontales y verticales si aplican, y archivos optimizados listos para publicar.'
+          }
+        ]}
       />
     </div>
   );

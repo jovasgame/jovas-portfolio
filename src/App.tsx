@@ -1,16 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
-import { Preloader, CursorLabel } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { MetricsSection } from './components/MetricsSection';
-import { DisciplinesSection } from './components/DisciplinesSection';
-import { WorksShowcase } from './components/WorksShowcase';
-import { ApproachSection } from './components/ApproachSection';
-import { ProfileSection, ProcessSection, ServicesSection } from './components/ServicesProcessSection';
-import { WhySection } from './components/WhySection';
+import { IntroMarqueeSection } from './components/IntroMarqueeSection';
+import { PortfolioSection } from './components/PortfolioSection';
+import { ReferencesFounderSection } from './components/ReferencesFounderSection';
+import { ServicesProcessSection } from './components/ServicesProcessSection';
 import { FaqContactSection } from './components/FaqContactSection';
 import { Footer } from './components/Footer';
+import { ScrollToTopButton } from './components/CosmosPrimitives';
 import { WorksArchivePage } from './pages/WorksArchivePage';
 import { CategoryPage } from './pages/CategoryPage';
 import { ProjectDetailPage } from './pages/ProjectDetailPage';
@@ -42,7 +40,7 @@ const MainPortfolioContent: React.FC = () => {
     initGlobalClickTracker();
   }, []);
 
-  // Acceso oculto: Ctrl+Shift+J (Cmd+Shift+J), /admin o #panel (+ 5 toques en Footer)
+  // Acceso oculto al panel: Ctrl+Shift+J (Cmd+Shift+J), /admin, #panel o 5 toques en Footer
   useEffect(() => {
     const checkSecretRoute = () => {
       const path = window.location.pathname.toLowerCase();
@@ -78,8 +76,8 @@ const MainPortfolioContent: React.FC = () => {
     return (
       <React.Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[var(--ink)] font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">
-            Cargando panel de control…
+          <div className="flex min-h-screen items-center justify-center bg-[#121010] text-xs uppercase tracking-[0.16em] text-[#F5F1EB]/60">
+            Cargando panel de control...
           </div>
         }
       >
@@ -96,25 +94,17 @@ const MainPortfolioContent: React.FC = () => {
       : route.view;
 
   return (
-    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[var(--ink)] text-[var(--paper)] selection:bg-[var(--brand)] selection:text-[#0f1011]">
-      <Preloader />
-      <CursorLabel />
-      <div className="grain" aria-hidden="true" />
-
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[#292626] text-[#F5F1EB] selection:bg-[#ED8738] selection:text-[#121010]">
       <Navbar currentRoute={route} />
 
-      <main key={routeKey} className="page-enter w-full max-w-full overflow-x-clip">
+      <main key={routeKey} className="page-transition w-full max-w-full overflow-x-clip">
         {route.view === 'home' && (
           <>
             <HeroSection />
-            <MetricsSection />
-            <DisciplinesSection />
-            <WorksShowcase limit={6} />
-            <ProfileSection />
-            <ApproachSection />
-            <ServicesSection />
-            <ProcessSection />
-            <WhySection />
+            <IntroMarqueeSection />
+            <PortfolioSection />
+            <ReferencesFounderSection />
+            <ServicesProcessSection />
             <FaqContactSection />
           </>
         )}
@@ -127,6 +117,7 @@ const MainPortfolioContent: React.FC = () => {
       </main>
 
       <Footer onSecretAdminTrigger={openSecretAdmin} />
+      <ScrollToTopButton />
 
       {isLoginModalOpen && (
         <React.Suspense fallback={null}>
@@ -135,19 +126,19 @@ const MainPortfolioContent: React.FC = () => {
       )}
 
       {isAdminLoggedIn && !showDashboard && (
-        <div className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full border border-[color:var(--line)] bg-[rgba(20,21,22,0.95)] px-3.5 py-2 backdrop-blur">
+        <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 rounded-full border border-[#F5F1EB]/18 bg-[#121010] px-4 py-2 text-xs">
           <button
             type="button"
             onClick={() => setShowDashboard(true)}
-            className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--brand)] transition-colors hover:text-[var(--paper)]"
+            className="font-medium text-[#ED8738] hover:text-[#F5F1EB] transition-colors cursor-pointer"
           >
             Abrir panel
           </button>
-          <span className="h-3 w-px bg-[color:var(--line)]" />
+          <span className="h-3 w-px bg-[#F5F1EB]/20" />
           <button
             type="button"
             onClick={logoutAdmin}
-            className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)] transition-colors hover:text-[var(--paper)]"
+            className="text-[#F5F1EB]/60 hover:text-[#F5F1EB] transition-colors cursor-pointer"
           >
             Salir
           </button>

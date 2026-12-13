@@ -1,275 +1,208 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ArrowDown, ArrowUpRight, Play, X } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, Pause, Play, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { parseMediaUrl } from '../utils/mediaUtils';
-import { CATEGORY_DEFINITIONS, navigateTo } from '../utils/router';
-import { SplitWords } from './ui/Primitives';
+const extractYouTubeId = (url?: string): string | null => {
+  if (!url) return null;
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+};
+import { useScrollParallax } from '../hooks/useScrollEffects';
+import { CategorySlug, navigateTo } from '../utils/router';
+import { MonumentalWordmark } from './MonumentalWordmark';
 
-const HERO_FALLBACK = '/images/extracted-01.jpg';
+const HERO_PILLARS: { label: string; slug: CategorySlug }[] = [
+  { label: 'Animación 2D/3D', slug: 'animacion' },
+  { label: 'Modelado 3D PBR', slug: 'modelado-3d' },
+  { label: 'Ilustración Comercial', slug: 'ilustracion' },
+  { label: 'Arte Conceptual', slug: 'arte-conceptual' }
+];
 
 export const HeroSection: React.FC = () => {
-  const { projects, brandAssets } = usePortfolio();
-  const [reelOpen, setReelOpen] = useState(false);
-  const [clock, setClock] = useState('');
+  const { projects } = usePortfolio();
+  const [isPlayingReel, setIsPlayingReel] = useState(false);
 
-  useEffect(() => {
-    const update = () => {
-      try {
-        setClock(
-          new Intl.DateTimeFormat('es-SV', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-            timeZone: 'America/El_Salvador'
-          }).format(new Date())
-        );
-      } catch {
-        setClock('');
-      }
-    };
-    update();
-    const id = window.setInterval(update, 30000);
-    return () => window.clearInterval(id);
-  }, []);
+  const sectionRef = useRef<HTMLElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const coverImgRef = useRef<HTMLImageElement>(null);
 
-  const showreel = useMemo(() => {
-    const withVideo = projects.filter((project) => Boolean(project.videoUrl?.trim()));
+  const showreelProject = useMemo(() => {
     return (
-      withVideo.find((project) => /reel/i.test(project.title)) ||
-      withVideo.find((project) => /2025/i.test(project.title)) ||
-      withVideo[0] ||
+      projects.find((p) => p.videoUrl && /intro|reel|showreel/i.test(p.title)) ||
+      projects.find((p) => p.videoUrl) ||
       projects[0]
     );
   }, [projects]);
 
-  const embed = showreel?.videoUrl
-    ? parseMediaUrl(showreel.videoUrl, true, { autoPlay: true })
-    : null;
+  const videoUrl = showreelProject?.videoUrl || '';
+  const ytId = extractYouTubeId(videoUrl);
 
-  useEffect(() => {
-    if (!reelOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setReelOpen(false);
-    };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [reelOpen]);
+  // Portada panorámica 16:9 de obra real del autor en paleta cálida (sin bandas negras ni violetas)
+  const reelCover = '/images/extracted-01.jpg';
 
-  const headline =
-    brandAssets.heroText && !/encendiendo/i.test(brandAssets.heroText)
-      ? brandAssets.heroText
-      : 'Animación 3D y motion design para marcas que quieren destacar.';
+  // Scrub de scroll estilo Cosmos Studio: comprime suavemente el wordmark y expande/mueve el showreel a 60fps
+  useScrollParallax(sectionRef, ({ scrollY }) => {
+    const clamped = Math.min(scrollY, 680);
+    const ratio = clamped / 680;
 
-  const subtext =
-    brandAssets.heroSubtext && !/fuego creativo|viscerales/i.test(brandAssets.heroSubtext)
-      ? brandAssets.heroSubtext
-      : 'Estudio independiente de José Luis Vásquez: spots publicitarios, identidades en movimiento y modelado PBR. Diez años de ejecución directa desde El Salvador.';
+    if (wordmarkRef.current) {
+      const y = -ratio * 34;
+      const scaleY = 1 - ratio * 0.08;
+      const scaleX = 1 - ratio * 0.03;
+      const opacity = Math.max(0.45, 1 - ratio * 0.45);
+      wordmarkRef.current.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+      wordmarkRef.current.style.opacity = opacity.toFixed(3);
+    }
 
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
+    if (stageRef.current) {
+      const stageY = -ratio * 16;
+      const stageScale = 0.992 + Math.min(1, ratio * 1.4) * 0.008;
+      stageRef.current.style.transform = `translate3d(0, ${stageY.toFixed(1)}px, 0) scale(${stageScale.toFixed(4)})`;
+    }
 
-  const artProject = projects.find((project) => project.imageUrl === HERO_FALLBACK) || projects[0];
+    if (coverImgRef.current) {
+      const imgShift = ratio * 28;
+      const imgScale = 1.04 + ratio * 0.06;
+      coverImgRef.current.style.transform = `translate3d(0, ${imgShift.toFixed(1)}px, 0) scale(${imgScale.toFixed(4)})`;
+    }
+  });
 
   return (
-    <section id="inicio" className="relative isolate min-h-[100svh] overflow-hidden bg-[var(--ink)]">
-      {/* Arte principal: pieza de arte conceptual con zoom lento */}
-      <div className="absolute inset-y-0 right-0 w-full md:w-[68%] lg:w-[62%]">
-        <picture className="block h-full w-full">
-          <source media="(max-width: 767px)" srcSet="/images/hero-robot-mobile.jpg" />
-          <img
-            src="/images/hero-robot.jpg"
-            alt=""
-            aria-hidden="true"
-            fetchPriority="high"
-            decoding="async"
-            className="kenburns h-full w-full object-cover"
-            style={{ objectPosition: '52% 40%' }}
-          />
-        </picture>
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--ink)_0%,rgba(15,16,17,0.92)_18%,rgba(15,16,17,0.45)_48%,rgba(15,16,17,0.18)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--ink)_0%,rgba(15,16,17,0.35)_26%,rgba(15,16,17,0.1)_55%,rgba(15,16,17,0.55)_100%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,16,17,0.7)_0%,rgba(15,16,17,0.5)_38%,rgba(15,16,17,0.72)_72%,var(--ink)_100%)] md:hidden" />
-      </div>
-
-      {/* Halos de color de marca, muy contenidos */}
-      <div className="pointer-events-none absolute -left-40 top-1/3 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(237,135,56,0.12),transparent_62%)] blur-2xl" />
-      <div className="pointer-events-none absolute right-[8%] top-[6%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(139,123,255,0.16),transparent_64%)] blur-3xl" />
-
-      <div className="wrap relative z-10 flex min-h-[100svh] flex-col justify-between pb-6 pt-24 sm:pb-8 sm:pt-28 lg:pb-10">
-        {/* Fila superior de contexto */}
-        <div className="hero-fade flex items-start justify-between gap-6" style={{ ['--hd' as string]: '220ms' }}>
-          <div className="flex flex-col gap-2">
-            <span className="eyebrow">
-              <span className="tick" />
-              Estudio de motion design &amp; 3D
-            </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">
-              El Salvador · Trabajo remoto global
-            </span>
-          </div>
-          <div className="hidden items-center gap-2 rounded-full border border-[color:var(--line)] px-3 py-1.5 sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#7bd88f]" />
-            <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[rgba(233,230,223,0.8)]">
-              {clock || '--:--'} GMT-6 · Agenda abierta
-            </span>
-          </div>
-        </div>
-
-        {/* Bloque editorial */}
-        <div className="max-w-[860px] pb-10 sm:pb-14">
-          <SplitWords
-            as="h1"
-            eager
-            text={headline}
-            startDelay={320}
-            stagger={38}
-            className="display max-w-[16.5ch] text-[clamp(2.7rem,6.35vw,6rem)] text-[var(--paper)]"
-          />
-
-          <div className="mt-7 flex flex-col gap-6 sm:mt-8 md:flex-row md:items-end md:justify-between">
-            <p
-              className="hero-fade lead max-w-[46ch] text-[15px] leading-relaxed sm:text-base"
-              style={{ ['--hd' as string]: '760ms' }}
-            >
-              {subtext}
-            </p>
-          </div>
-
-          <div
-            className="hero-fade mt-8 flex flex-wrap items-center gap-3"
-            style={{ ['--hd' as string]: '880ms' }}
-          >
-            <button type="button" onClick={() => scrollTo('contacto')} className="btn btn-grad h-[50px] px-7">
-              <span className="btn-grad-glow" aria-hidden="true" />
-              Cotizar proyecto
-              <ArrowUpRight className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setReelOpen(true)}
-              className="group inline-flex h-[50px] items-center gap-3 rounded-full border border-[color:var(--line)] pl-2 pr-5 text-[14px] text-[var(--paper)] transition-colors duration-300 hover:border-[rgba(233,230,223,0.32)] hover:bg-[rgba(233,230,223,0.04)]"
-            >
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(233,230,223,0.1)] transition-colors duration-300 group-hover:bg-[var(--paper)]">
-                <Play className="h-3 w-3 fill-current text-[var(--paper)] transition-colors duration-300 group-hover:text-[#0f1011]" />
-                <span className="absolute inset-0 animate-ping rounded-full border border-[rgba(233,230,223,0.25)]" />
-              </span>
-              Ver showreel
-            </button>
-          </div>
-
-          <div
-            className="hero-fade mt-9 flex flex-wrap items-center gap-x-7 gap-y-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]"
-            style={{ ['--hd' as string]: '1000ms' }}
-          >
-            <span>10 años de producción</span>
-            <span className="hidden h-1 w-1 rounded-full bg-[rgba(233,230,223,0.25)] sm:block" />
-            <span>{projects.length} proyectos publicados</span>
-            <span className="hidden h-1 w-1 rounded-full bg-[rgba(233,230,223,0.25)] sm:block" />
-            <span>{CATEGORY_DEFINITIONS.length} disciplinas</span>
-          </div>
-        </div>
-
-        {/* Pie del hero */}
-        <div className="hero-fade flex items-end justify-between gap-6 border-t border-[color:var(--line)] pt-5" style={{ ['--hd' as string]: '1120ms' }}>
-          <button
-            type="button"
-            onClick={() => scrollTo('trabajos')}
-            className="group inline-flex items-center gap-3 text-left"
-          >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[color:var(--line)] transition-colors duration-300 group-hover:border-[rgba(233,230,223,0.3)]">
-              <ArrowDown className="h-3.5 w-3.5 text-[var(--muted)] transition-transform duration-300 group-hover:translate-y-0.5 group-hover:text-[var(--paper)]" />
-            </span>
-            <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[var(--muted)]">
-              Scroll · Obras seleccionadas
-            </span>
-          </button>
-
-          {artProject && (
-            <button
-              type="button"
-              onClick={() => navigateTo(`/proyecto/${encodeURIComponent(artProject.id)}`)}
-              className="group hidden items-center gap-3 sm:flex"
-            >
-              <span className="text-right">
-                <span className="block font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                  Portada · {artProject.category}
-                </span>
-                <span className="block text-[12px] text-[rgba(233,230,223,0.85)]">
-                  {artProject.title.trim()}
-                </span>
-              </span>
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--line)] transition-all duration-300 group-hover:border-[var(--brand)] group-hover:bg-[var(--brand)]">
-                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--paper)] transition-colors group-hover:text-[#0f1011]" />
-              </span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Showreel modal */}
-      {reelOpen && embed && createPortal(
+    <section
+      id="inicio"
+      ref={sectionRef}
+      className="pt-4 sm:pt-6 pb-8 sm:pb-12 px-3 sm:px-5 bg-[#292626]"
+    >
+      <div className="max-w-[1440px] mx-auto space-y-5 sm:space-y-6">
+        {/* 1. Wordmark monolítico edge-to-edge JOVAS MOTION (exacto a COSMOS STUDIO) */}
         <div
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-[rgba(8,9,10,0.94)] p-4 backdrop-blur-md sm:p-8"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Showreel JOVAS"
+          ref={wordmarkRef}
+          className="w-full pt-1 sm:pt-2 origin-top will-change-transform"
         >
-          <button
-            type="button"
-            onClick={() => setReelOpen(false)}
-            aria-label="Cerrar showreel"
-            className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(233,230,223,0.2)] text-[var(--paper)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)] sm:right-8 sm:top-8"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <MonumentalWordmark className="w-full h-auto block" color="#F5F1EB" />
+        </div>
 
-          <div className="w-full max-w-6xl">
-            <div className="mb-3 flex items-end justify-between gap-4">
-              <div>
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[var(--brand)]">
-                  Showreel
-                </span>
-                <p className="mt-1 text-[13px] text-[rgba(233,230,223,0.8)]">
-                  {showreel?.title.trim()}
-                </p>
-              </div>
-              <span className="hidden font-mono text-[9.5px] uppercase tracking-[0.16em] text-[var(--muted)] sm:block">
-                Sonido activado · ESC para cerrar
+        {/* 2. 4 columnas con borde inferior punteado (exacto a .home-header_services) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-1">
+          {HERO_PILLARS.map((item) => (
+            <a
+              key={item.slug}
+              href={`/categoria/${item.slug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo(`/categoria/${item.slug}`);
+              }}
+              className="group pb-3 border-b border-dashed border-[#F5F1EB]/25 hover:border-[#ED8738] text-center transition-colors flex items-center justify-center gap-1.5"
+            >
+              <span className="text-xs sm:text-sm font-medium text-[#F5F1EB]/85 group-hover:text-[#ED8738] transition-colors">
+                {item.label}
               </span>
-            </div>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#ED8738] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+            </a>
+          ))}
+        </div>
 
-            <div className="aspect-video w-full overflow-hidden rounded-[16px] border border-[color:var(--line)] bg-black">
-              {embed.type === 'iframe' ? (
+        {/* 3. Escenario Showreel redondeado con tipografía cinética superpuesta y reproductor inline */}
+        <div
+          ref={stageRef}
+          className="rounded-[20px] sm:rounded-[28px] overflow-hidden bg-[#121010] border border-[#F5F1EB]/12 will-change-transform"
+        >
+          <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/9] w-full bg-[#121010] overflow-hidden">
+            {isPlayingReel && ytId ? (
+              <>
                 <iframe
-                  src={embed.embedUrl}
-                  title={showreel?.title || 'Showreel JOVAS'}
-                  className="h-full w-full border-0"
-                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`}
+                  title="JOVAS Motion Designer — Showreel"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
+                  className="w-full h-full border-0"
                 />
-              ) : (
-                <video
-                  src={embed.embedUrl}
-                  poster={showreel?.imageUrl}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="h-full w-full"
+                <button
+                  type="button"
+                  onClick={() => setIsPlayingReel(false)}
+                  aria-label="Cerrar showreel"
+                  className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#121010]/90 border border-[#F5F1EB]/20 text-xs font-medium text-[#F5F1EB] hover:border-[#ED8738] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Cerrar</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => (ytId ? setIsPlayingReel(true) : navigateTo('/trabajos'))}
+                className="group relative w-full h-full block cursor-pointer text-left"
+                aria-label="Reproducir Showreel de JOVAS Motion Designer"
+              >
+                <img
+                  ref={coverImgRef}
+                  src={reelCover}
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (ytId && img.src.includes('maxresdefault')) {
+                      img.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+                    } else if (!img.src.includes('/images/extracted-01.jpg')) {
+                      img.src = '/images/extracted-01.jpg';
+                    }
+                  }}
+                  alt="Showreel comercial — JOVAS Motion Designer"
+                  width={1280}
+                  height={720}
+                  fetchPriority="high"
+                  className="w-full h-full object-cover object-center will-change-transform scale-[1.04] opacity-75 group-hover:opacity-90 transition-opacity duration-300"
                 />
-              )}
-            </div>
+
+                {/* Capa oscura plana controlada para contraste legible del texto de showreel (cero degradés) */}
+                <div className="absolute inset-0 bg-[#121010]/45 group-hover:bg-[#121010]/30 transition-colors" aria-hidden="true" />
+
+                {/* Micro-etiqueta superior centrada */}
+                <div className="absolute top-4 sm:top-6 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#121010]/90 border border-[#F5F1EB]/18 group-hover:border-[#ED8738] transition-colors">
+                  <span className="w-2 h-2 rounded-full bg-[#C62F38] online-pulse" aria-hidden="true" />
+                  <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.14em] text-[#F5F1EB]">
+                    SHOWREEL 2025
+                  </span>
+                  <span className="text-[#F5F1EB]/30" aria-hidden="true">|</span>
+                  <span className="text-[11px] sm:text-xs font-medium text-[#ED8738]">
+                    Reproducir
+                  </span>
+                </div>
+
+                {/* Composición tipográfica estilo Cosmos dentro del frame del showreel */}
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center pointer-events-none">
+                  <p className="font-display font-semibold uppercase tracking-[0.06em] text-2xl sm:text-5xl lg:text-6xl text-[#F5F1EB] leading-[0.98]">
+                    MOTION &amp; 3D
+                  </p>
+                  <p className="font-display font-medium uppercase tracking-[0.12em] text-lg sm:text-3xl lg:text-4xl text-[#F5F1EB]/90 mt-1">
+                    DESIGN STUDIO
+                  </p>
+                </div>
+
+                {/* Metadato esquina inferior izquierda ("desde 2016") */}
+                <div className="hidden sm:flex absolute bottom-6 left-7 z-10 flex-col text-[11px] uppercase tracking-[0.12em] text-[#F5F1EB]/70 tabular leading-tight">
+                  <span>desde</span>
+                  <span className="text-[#F5F1EB] font-medium pl-4">2016</span>
+                </div>
+
+                {/* Metadato esquina inferior derecha + botón circular Play/Pause estilo Cosmos */}
+                <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-7 z-10 flex items-center gap-4">
+                  <div className="hidden md:block text-right text-[10px] uppercase tracking-[0.14em] text-[#F5F1EB]/70 leading-snug">
+                    <span className="block">PRODUCCIÓN</span>
+                    <span className="block">AUDIOVISUAL</span>
+                    <span className="block text-[#ED8738]">4K · 60 FPS</span>
+                  </div>
+                  <span className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#121010]/90 border border-[#F5F1EB]/25 group-hover:bg-[#ED8738] group-hover:border-[#ED8738] text-[#F5F1EB] group-hover:text-[#121010] flex items-center justify-center transition-colors">
+                    {isPlayingReel ? (
+                      <Pause className="w-4 h-4 fill-current" />
+                    ) : (
+                      <Play className="w-4 h-4 fill-current ml-0.5" />
+                    )}
+                  </span>
+                </div>
+              </button>
+            )}
           </div>
         </div>
-        ,
-        document.body
-      )}
+      </div>
     </section>
   );
 };

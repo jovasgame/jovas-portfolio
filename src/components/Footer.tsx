@@ -1,37 +1,39 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { ArrowRight, Check, Copy } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { SocialLinkItem } from '../types';
-import { CATEGORY_DEFINITIONS, navigateTo } from '../utils/router';
+import { CATEGORY_DEFINITIONS, INDUSTRY_DEFINITIONS, navigateTo } from '../utils/router';
 import { MonumentalWordmark } from './MonumentalWordmark';
+import { SplitHoverText } from './CosmosPrimitives';
 
 interface FooterProps {
   onSecretAdminTrigger: () => void;
 }
 
-const ZONES = [
-  { city: 'San Salvador', code: 'SV', tz: 'America/El_Salvador' },
-  { city: 'Nueva York', code: 'US', tz: 'America/New_York' },
-  { city: 'Madrid', code: 'ES', tz: 'Europe/Madrid' }
+const WORLD_ZONES = [
+  { city: 'El Salvador, San Salvador', tz: 'America/El_Salvador' },
+  { city: 'USA, New York', tz: 'America/New_York' },
+  { city: 'México, CDMX', tz: 'America/Mexico_City' },
+  { city: 'España, Madrid', tz: 'Europe/Madrid' }
 ];
 
-const formatZone = (date: Date, timeZone: string) => {
+const formatClock = (date: Date, timeZone: string) => {
   try {
-    const time = new Intl.DateTimeFormat('en-GB', {
+    const timeStr = new Intl.DateTimeFormat('en-US', {
+      timeZone,
       hour: '2-digit',
       minute: '2-digit',
-      hour12: false,
-      timeZone
+      hour12: true
     }).format(date);
-    const day = new Intl.DateTimeFormat('es-ES', {
+    const parts = timeStr.split(' ');
+    const dateStr = new Intl.DateTimeFormat('es-ES', {
+      timeZone,
       weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      timeZone
+      day: '2-digit',
+      month: 'short'
     }).format(date);
-    return { time, day: day.replace('.', '') };
+    return { hm: parts[0] || timeStr, ampm: parts[1] || '', dateStr };
   } catch {
-    return { time: '--:--', day: '' };
+    return { hm: '00:00', ampm: '', dateStr: '' };
   }
 };
 
@@ -39,150 +41,207 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
   const { profile } = usePortfolio();
   const [now, setNow] = useState<Date>(() => new Date());
   const [copied, setCopied] = useState(false);
-  const taps = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Acceso administrativo sutil: 5 toques rápidos en el imagotipo o copyright (cero botones visibles)
+  const tapCountRef = useRef(0);
+  const tapTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 30000);
+    const id = window.setInterval(() => setNow(new Date()), 15000);
     return () => window.clearInterval(id);
   }, []);
 
-  const silentTap = () => {
-    taps.current += 1;
-    if (timer.current) clearTimeout(timer.current);
-    if (taps.current >= 5) {
-      taps.current = 0;
+  const handleSecretTap = () => {
+    tapCountRef.current += 1;
+    if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current);
+    if (tapCountRef.current >= 5) {
+      tapCountRef.current = 0;
       onSecretAdminTrigger();
       return;
     }
-    timer.current = setTimeout(() => {
-      taps.current = 0;
+    tapTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
     }, 1800);
   };
 
-  const primaryEmail = profile.email || 'jose.vasquez942122@gmail.com';
+  const email = profile.email || 'contacto@jovas-motiondesigner.art';
+  const avatarSrc = profile.avatarUrl || '/images/extracted-05.jpg';
 
-  const socials: SocialLinkItem[] =
-    profile.customSocialLinks && profile.customSocialLinks.length > 0
-      ? profile.customSocialLinks
-      : [
-          { id: '1', name: 'Instagram', url: 'https://www.instagram.com/jovas_motiondisingner' },
-          { id: '2', name: 'YouTube', url: 'https://www.youtube.com/@jovasyt164' },
-          { id: '3', name: 'Behance', url: 'https://www.behance.net/josluisvasquez' },
-          { id: '4', name: 'LinkedIn', url: 'https://www.linkedin.com/in/jose-vasquez-217835179/' }
-        ];
-
-  const copy = () => {
+  const copyEmail = async () => {
     try {
-      navigator.clipboard.writeText(primaryEmail);
+      await navigator.clipboard.writeText(email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {}
   };
 
   return (
-    <footer className="relative border-t border-[color:var(--line)] bg-[var(--ink)] pt-14 sm:pt-20">
-      <div className="wrap">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5">
-            <div
-              onClick={silentTap}
-              className="inline-block cursor-default select-none"
-              title="JOVAS"
-            >
-              <img
-                src="/brand/logo-horizontal-dark.png"
-                alt="JOVAS — Motion design & 3D"
-                width={170}
-                height={60}
-                className="h-8 w-auto object-contain"
-                draggable={false}
-              />
-            </div>
+    <footer className="bg-[#121010] border-t border-[#F5F1EB]/12 pt-16 sm:pt-20 pb-8 px-3 sm:px-5 text-[#F5F1EB]">
+      <div className="max-w-[1440px] mx-auto space-y-14 sm:space-y-16">
+        {/* 1. Grilla superior de 5 columnas exacta al Footer de Cosmos Studio (step_42_shot_3.png) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+          {/* Col 1 (4 cols): Contacto directo + botón copiar correo + píldora avatar + sello */}
+          <div className="sm:col-span-2 lg:col-span-4 space-y-5">
+            <span className="text-xs text-[#F5F1EB]/55 block">Hablemos de tu proyecto:</span>
 
-            <p className="mt-5 max-w-[34ch] text-[13.5px] leading-relaxed text-[var(--muted)]">
-              Estudio independiente de animación 3D y motion design. Producción directa con José Luis
-              Vásquez desde El Salvador.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <a
-                href={`mailto:${primaryEmail}`}
-                className="text-[14px] text-[var(--paper)] transition-colors hover:text-[var(--brand)]"
+                href={`mailto:${email}`}
+                className="font-display font-medium text-xl sm:text-2xl text-[#F5F1EB] hover:text-[#ED8738] transition-colors break-all"
               >
-                {primaryEmail}
+                {email}
               </a>
               <button
                 type="button"
-                onClick={copy}
-                aria-label="Copiar correo"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[color:var(--line)] text-[var(--muted)] transition-colors hover:border-[rgba(233,230,223,0.3)] hover:text-[var(--paper)]"
+                onClick={copyEmail}
+                aria-label="Copiar correo electrónico"
+                title="Copiar correo"
+                className="w-8 h-8 rounded-lg bg-[#292626] border border-[#F5F1EB]/14 hover:border-[#ED8738] text-[#F5F1EB]/75 hover:text-[#ED8738] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
-                {copied ? <Check className="h-3 w-3 text-[var(--brand)]" /> : <Copy className="h-3 w-3" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-[#ED8738]" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+              {copied && <span className="text-[11px] text-[#ED8738]">Copiado</span>}
+            </div>
+
+            <p className="text-xs text-[#F5F1EB]/55">
+              San Salvador, El Salvador · Producción remota internacional
+            </p>
+
+            <button
+              type="button"
+              onClick={() => navigateTo('/', 'contacto')}
+              className="inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#292626] border border-[#F5F1EB]/14 hover:border-[#ED8738] text-xs sm:text-sm font-medium text-[#F5F1EB] hover:text-[#ED8738] transition-colors cursor-pointer"
+            >
+              <img
+                src={avatarSrc}
+                alt="José Luis Vásquez"
+                width={28}
+                height={28}
+                className="w-7 h-7 rounded-lg object-cover"
+              />
+              <span>Agendar brief con José Luis</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={handleSecretTap}
+                className="inline-flex items-center gap-3 cursor-default select-none text-left"
+                aria-label="JOVAS Motion Designer"
+              >
+                <img
+                  src="/brand/logo-vertical-white.png"
+                  alt="JOVAS Motion Designer"
+                  width={54}
+                  height={54}
+                  className="h-12 w-auto object-contain opacity-90"
+                />
+                <div className="text-[11px] leading-snug text-[#F5F1EB]/55 border-l border-[#F5F1EB]/15 pl-3">
+                  <span className="text-[#F5F1EB] font-medium block">JOVAS STUDIO</span>
+                  <span>10+ Años · Motion &amp; 3D</span>
+                </div>
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-2">
-            <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-              Navegación
-            </span>
-            <ul className="mt-4 space-y-2.5 text-[13px]">
+          {/* Col 2 (2 cols): Páginas */}
+          <div className="lg:col-span-2 space-y-3">
+            <span className="text-xs font-medium text-[#F5F1EB]/45 block">Páginas:</span>
+            <ul className="space-y-2.5 text-sm">
               {[
-                { label: 'Inicio', action: () => navigateTo('/') },
-                { label: 'Trabajos', action: () => navigateTo('/trabajos') },
-                { label: 'Servicios', action: () => navigateTo('/', 'servicios') },
-                { label: 'Proceso', action: () => navigateTo('/', 'proceso') },
-                { label: 'Estudio', action: () => navigateTo('/', 'perfil') },
-                { label: 'Contacto', action: () => navigateTo('/', 'contacto') }
-              ].map((link) => (
-                <li key={link.label}>
-                  <button
-                    type="button"
-                    onClick={link.action}
-                    className="text-[rgba(233,230,223,0.72)] transition-colors hover:text-[var(--paper)]"
-                  >
-                    {link.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-3">
-            <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-              Disciplinas
-            </span>
-            <ul className="mt-4 space-y-2.5 text-[13px]">
-              {CATEGORY_DEFINITIONS.map((category) => (
-                <li key={category.slug}>
-                  <button
-                    type="button"
-                    onClick={() => navigateTo(`/categoria/${category.slug}`)}
-                    className="text-left text-[rgba(233,230,223,0.72)] transition-colors hover:text-[var(--paper)]"
-                  >
-                    {category.title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-2">
-            <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-              Redes
-            </span>
-            <ul className="mt-4 space-y-2.5 text-[13px]">
-              {socials.map((social) => (
-                <li key={social.id}>
+                { label: 'Inicio', path: '/' },
+                { label: 'Trabajos', path: '/trabajos' },
+                { label: 'Servicios', path: '/', hash: 'servicios' },
+                { label: 'Proceso', path: '/', hash: 'proceso' },
+                { label: 'Perfil', path: '/', hash: 'perfil' },
+                { label: 'Contacto', path: '/', hash: 'contacto' }
+              ].map((item) => (
+                <li key={item.label}>
                   <a
-                    href={social.url}
+                    href={item.hash ? `/#${item.hash}` : item.path}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo(item.path, item.hash);
+                    }}
+                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
+                  >
+                    <SplitHoverText text={item.label} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Col 3 (2 cols): Categorías independientes */}
+          <div className="lg:col-span-2 space-y-3">
+            <span className="text-xs font-medium text-[#F5F1EB]/45 block">Servicios:</span>
+            <ul className="space-y-2.5 text-sm">
+              {CATEGORY_DEFINITIONS.map((cat) => (
+                <li key={cat.slug}>
+                  <a
+                    href={`/categoria/${cat.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo(`/categoria/${cat.slug}`);
+                    }}
+                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
+                  >
+                    <SplitHoverText text={cat.shortLabel} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Col 4 (2 cols): Sectores */}
+          <div className="lg:col-span-2 space-y-3">
+            <span className="text-xs font-medium text-[#F5F1EB]/45 block">Sectores:</span>
+            <ul className="space-y-2.5 text-sm">
+              {INDUSTRY_DEFINITIONS.map((ind) => (
+                <li key={ind.id}>
+                  <a
+                    href={`/categoria/${ind.targetCategory}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo(`/categoria/${ind.targetCategory}`);
+                    }}
+                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
+                  >
+                    <SplitHoverText
+                      text={
+                        ind.id === 'marcas-consumo'
+                          ? 'Marcas y Consumo'
+                          : ind.id === 'agencias-publicidad'
+                          ? 'Agencias Creativas'
+                          : ind.id === 'tecnologia-saas'
+                          ? 'Tecnología y SaaS'
+                          : ind.id === 'gaming-streaming'
+                          ? 'Gaming y Creadores'
+                          : ind.id === 'arquitectura-industria'
+                          ? 'Arquitectura y 3D'
+                          : 'Catálogos WebGL'
+                      }
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Col 5 (2 cols): Redes reales desde D1 */}
+          <div className="lg:col-span-2 space-y-3">
+            <span className="text-xs font-medium text-[#F5F1EB]/45 block">Redes:</span>
+            <ul className="space-y-2.5 text-sm">
+              {(profile.customSocialLinks || []).map((link) => (
+                <li key={link.id}>
+                  <a
+                    href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[rgba(233,230,223,0.72)] transition-colors hover:text-[var(--paper)]"
+                    className="text-[#F5F1EB]/85 hover:text-[#ED8738] transition-colors inline-block"
                   >
-                    {social.name}
-                    <ArrowUpRight className="h-3 w-3 opacity-60" />
+                    <SplitHoverText text={link.name} />
                   </a>
                 </li>
               ))}
@@ -190,56 +249,67 @@ export const Footer: React.FC<FooterProps> = ({ onSecretAdminTrigger }) => {
           </div>
         </div>
 
-        {/* Relojes */}
-        <div className="mt-14 grid grid-cols-1 gap-6 border-t border-[color:var(--line)] pt-8 sm:grid-cols-3">
-          {ZONES.map((zone) => {
-            const { time, day } = formatZone(now, zone.tz);
+        {/* 2. Fila de 4 Relojes Mundiales Digitales (exacta a step_42_shot_3.png) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {WORLD_ZONES.map((z) => {
+            const { hm, ampm, dateStr } = formatClock(now, z.tz);
             return (
-              <div key={zone.code} className="flex items-baseline justify-between gap-4 sm:block">
-                <div className="flex items-baseline gap-3">
-                  <span className="font-mono text-[clamp(1.4rem,2.4vw,1.9rem)] tracking-[-0.02em] text-[var(--paper)] tabular">
-                    {time}
-                  </span>
-                  <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                    {zone.code}
+              <div
+                key={z.tz}
+                className="rounded-2xl bg-[#292626] border border-[#F5F1EB]/10 p-5 sm:p-6 space-y-3"
+              >
+                <div className="font-display font-medium text-3xl sm:text-5xl tracking-[-0.04em] text-[#F5F1EB] tabular flex items-baseline gap-1.5">
+                  <span>{hm}</span>
+                  <span className="text-xs sm:text-sm text-[#ED8738] font-semibold uppercase">
+                    {ampm}
                   </span>
                 </div>
-                <div className="text-right sm:mt-2 sm:text-left">
-                  <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                    {zone.city}
-                  </span>
-                  <span className="block text-[10.5px] text-[rgba(233,230,223,0.55)]">{day}</span>
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#F5F1EB]/55 pt-2 border-t border-dashed border-[#F5F1EB]/12">
+                  <span className="text-[#F5F1EB]/80 font-medium">{z.city}</span>
+                  <span className="capitalize tabular">{dateStr}</span>
                 </div>
               </div>
             );
           })}
         </div>
 
-        {/* Wordmark monumental */}
-        <div className="mt-12 sm:mt-16">
-          <MonumentalWordmark className="block w-full opacity-90" color="#E9E6DF" />
+        {/* 3. Wordmark Monumental Edge-to-Edge al cierre del Footer (exacto a COSMOS STUDIO) */}
+        <div className="pt-2">
+          <MonumentalWordmark className="w-full h-auto block" color="#F5F1EB" />
         </div>
 
-        <div className="mt-8 flex flex-col gap-4 border-t border-[color:var(--line)] py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p
-            onClick={silentTap}
-            className="cursor-default select-none font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]"
+        {/* 4. Barra legal inferior con trigger oculto de 5 toques (cero enlaces visibles de admin) */}
+        <div className="pt-4 border-t border-[#F5F1EB]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#F5F1EB]/45">
+          <button
+            type="button"
+            onClick={handleSecretTap}
+            className="cursor-default select-none hover:text-[#F5F1EB]/60 transition-colors"
           >
-            © {new Date().getFullYear()} JOVAS · {profile.name || 'José Luis Vásquez'} · El Salvador
-          </p>
+            © {new Date().getFullYear()} JOVAS Motion Designer — José Luis Vásquez. Todos los derechos reservados.
+          </button>
 
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
-              Diseño &amp; producción propia
-            </span>
-            <button
-              type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="inline-flex items-center gap-2 rounded-full border border-[color:var(--line)] px-3.5 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[rgba(233,230,223,0.8)] transition-colors hover:border-[rgba(233,230,223,0.32)] hover:text-[var(--paper)]"
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href="/trabajos"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/trabajos');
+              }}
+              className="hover:text-[#F5F1EB] transition-colors"
             >
-              Volver arriba
-              <ArrowUp className="h-3 w-3" />
-            </button>
+              Archivo completo
+            </a>
+            <a
+              href="/categoria/modelos-3d"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/categoria/modelos-3d');
+              }}
+              className="hover:text-[#F5F1EB] transition-colors"
+            >
+              Visor 3D WebGL
+            </a>
+            <span>El Salvador · CST</span>
           </div>
         </div>
       </div>

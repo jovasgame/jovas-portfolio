@@ -1,219 +1,295 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
-  X
-} from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { PhotoItem } from '../types';
+import { getDirectThumbnailUrl } from '../utils/mediaUtils';
 import { CATEGORY_DEFINITIONS, CategorySlug, getCategoryMeta, navigateTo } from '../utils/router';
+import { FiveStarsBadge, OdometerNumber } from '../components/CosmosPrimitives';
+import { StickyWorksStack } from '../components/StickyWorksStack';
 import { FaqContactSection } from '../components/FaqContactSection';
-import { WorkLightbox } from '../components/WorkLightbox';
-import { ProjectPoster } from '../components/ui/Poster';
-import { Reveal, SplitWords } from '../components/ui/Primitives';
 
 const ModelShowcaseSection = React.lazy(() =>
   import('../components/ModelShowcaseSection').then((m) => ({ default: m.ModelShowcaseSection }))
 );
 
-const CATEGORY_IMAGE: Record<string, string> = {
-  animacion: '/images/extracted-03.jpg',
-  'modelado-3d': '/images/extracted-02.jpg',
-  ilustracion: '/images/extracted-04.jpg',
-  'arte-conceptual': '/images/extracted-01.jpg',
-  fotografia: '/images/extracted-11.jpg',
-  'modelos-3d': '/images/extracted-01.jpg'
-};
-
 interface CategoryPageProps {
   slug: CategorySlug;
 }
 
+/**
+ * Página independiente de Categoría / Servicio — Réplica 1:1 de cosmos.studio/services/product-ux-ui-design:
+ * Hero con 5 estrellas + Odómetros gigantes -> Split Acordeón + Preview -> 3 Tarjetas de Enfoque ->
+ * Obras seleccionadas (Horizontal Split + Sticky Stack / Galería / Visor 3D WebGL) ->
+ * 3 Etapas acotadas -> Comparativa Encaje Ideal vs No Encaje -> FAQ específico -> Categorías relacionadas -> Contacto.
+ */
 export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const { projects, photos } = usePortfolio();
-  const [activeCap, setActiveCap] = useState(0);
-  const [lightbox, setLightbox] = useState<number | null>(null);
-  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+  const [activeCapIdx, setActiveCapIdx] = useState(0);
+  const [selectedPhotoIdx, setSelectedPhotoIdx] = useState<number | null>(null);
 
   const meta = getCategoryMeta(slug) || CATEGORY_DEFINITIONS[0];
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    setActiveCap(0);
-    setLightbox(null);
-    setPhotoIndex(null);
-  }, [slug]);
-
-  useEffect(() => {
-    if (photoIndex === null) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPhotoIndex(null);
-      if (event.key === 'ArrowRight') setPhotoIndex((photoIndex + 1) % photos.length);
-      if (event.key === 'ArrowLeft') setPhotoIndex((photoIndex - 1 + photos.length) % photos.length);
-    };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [photoIndex, photos.length]);
-
   const categoryProjects = useMemo(() => {
     if (!meta.projectCategory) return [];
-    return projects.filter((project) => project.category === meta.projectCategory);
+    return projects.filter((p) => p.category === meta.projectCategory);
   }, [projects, meta.projectCategory]);
 
-  const count =
-    slug === 'fotografia' ? photos.length : slug === 'modelos-3d' ? 3 : categoryProjects.length;
+  const featuredLeadProject = categoryProjects[0] || null;
+  const remainingProjects = categoryProjects.length > 1 ? categoryProjects.slice(1) : categoryProjects;
 
-  const others = useMemo(
-    () => CATEGORY_DEFINITIONS.filter((category) => category.slug !== slug).slice(0, 3),
+  const previewArtwork = useMemo(() => {
+    if (slug === 'fotografia') {
+      return photos[activeCapIdx % Math.max(1, photos.length)]?.imageUrl || '/images/extracted-04.jpg';
+    }
+    if (categoryProjects.length > 0) {
+      const p = categoryProjects[activeCapIdx % categoryProjects.length];
+      return getDirectThumbnailUrl(p.imageUrl || p.videoUrl, p.category);
+    }
+    return '/images/extracted-01.jpg';
+  }, [slug, photos, categoryProjects, activeCapIdx]);
+
+  const otherCategories = useMemo(
+    () => CATEGORY_DEFINITIONS.filter((c) => c.slug !== slug).slice(0, 3),
     [slug]
   );
 
-  const capability = meta.capabilities[activeCap] || meta.capabilities[0];
+  const activeCap = meta.capabilities[activeCapIdx] || meta.capabilities[0];
   const activePhoto: PhotoItem | null =
-    photoIndex !== null && photos[photoIndex] ? photos[photoIndex] : null;
+    selectedPhotoIdx !== null && photos[selectedPhotoIdx] ? photos[selectedPhotoIdx] : null;
+
+  const scrollToId = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <div className="bg-[var(--ink)] text-[var(--paper)]">
-      {/* Hero */}
-      <section className="pb-12 pt-28 sm:pb-16 sm:pt-36">
-        <div className="wrap">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => navigateTo('/')}
-              className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted)] transition-colors hover:text-[var(--paper)]"
+    <div className="bg-[#292626] text-[#F5F1EB]">
+      {/* ==================== 1. HERO DEDICADO + 3 ODÓMETROS GIGANTES (EXACTO A STEP_57_SHOT_1) ==================== */}
+      <section className="pt-8 sm:pt-12 pb-16 sm:pb-24 px-3 sm:px-5">
+        <div className="max-w-[1440px] mx-auto space-y-12 sm:space-y-16">
+          {/* Breadcrumb */}
+          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[#F5F1EB]/60">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/');
+              }}
+              className="inline-flex items-center gap-1.5 hover:text-[#ED8738] transition-colors"
             >
-              <ArrowLeft className="h-3 w-3" />
-              Inicio
-            </button>
-            <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
-              <button
-                type="button"
-                onClick={() => navigateTo('/trabajos')}
-                className="transition-colors hover:text-[var(--paper)]"
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Inicio</span>
+            </a>
+            <div className="flex items-center gap-2">
+              <a
+                href="/trabajos"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('/trabajos');
+                }}
+                className="hover:text-[#ED8738] transition-colors"
               >
-                Archivo
-              </button>
-              <span className="text-[rgba(233,230,223,0.25)]">/</span>
-              <span className="text-[var(--paper)]">{meta.shortLabel}</span>
+                Trabajos
+              </a>
+              <span className="text-[#F5F1EB]/30">/</span>
+              <span className="text-[#F5F1EB]">{meta.shortLabel}</span>
             </div>
           </div>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8">
-              <Reveal>
-                <span className="eyebrow">
-                  <span className="dot" />
-                  {meta.eyebrow}
-                </span>
-              </Reveal>
-              <SplitWords
-                as="h1"
-                text={meta.headline}
-                className="display display-1 mt-5 max-w-[17ch] text-[var(--paper)]"
-                stagger={26}
-              />
-              <Reveal delay={160}>
-                <p className="lead mt-6 max-w-xl">{meta.description}</p>
-              </Reveal>
-
-              <Reveal delay={220} className="mt-8 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="btn btn-grad"
-                >
-                  <span className="btn-grad-glow" aria-hidden="true" />
-                  Cotizar proyecto
-                  <ArrowUpRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('/trabajos')}
-                  className="btn btn-ghost"
-                >
-                  Ver archivo completo
-                </button>
-              </Reveal>
+          {/* Título monumental + Estrellas + CTAs */}
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <div className="flex justify-center">
+              <FiveStarsBadge label={`${meta.eyebrow} · Producción directa`} />
             </div>
 
-            <Reveal delay={180} className="lg:col-span-4">
-              <div className="overflow-hidden rounded-[18px] border border-[color:var(--line)]">
-                <div className="relative aspect-[4/3] w-full bg-[var(--ink-2)]">
-                  <img
-                    src={CATEGORY_IMAGE[slug] || CATEGORY_IMAGE.animacion}
-                    alt={meta.title}
-                    loading="eager"
-                    className="h-full w-full object-cover opacity-90"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[rgba(15,16,17,0.75)] via-transparent to-transparent" />
-                  <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
-                    <div>
-                      <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                        Disciplina
-                      </span>
-                      <p className="text-[13px] text-[var(--paper)]">{meta.shortLabel}</p>
-                    </div>
-                    <span className="font-mono text-[9px] text-[var(--paper)] tabular">
-                      {String(count).padStart(2, '0')} piezas
-                    </span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 divide-x divide-[color:var(--line)] border-t border-[color:var(--line)]">
-                  <div className="p-4">
-                    <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                      Plazo habitual
-                    </span>
-                    <p className="mt-1 text-[13px] text-[var(--paper)]">{meta.turnaround}</p>
-                  </div>
-                  <div className="p-4">
-                    <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                      Entrega
-                    </span>
-                    <p className="mt-1 text-[13px] text-[var(--paper)]">{meta.deliverableSummary}</p>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
+            <h1 className="font-display font-medium text-4xl sm:text-6xl lg:text-[68px] leading-[1.03] tracking-[-0.038em] text-[#F5F1EB]">
+              {meta.headline}
+            </h1>
+
+            <p className="text-sm sm:text-base text-[#F5F1EB]/70 max-w-2xl mx-auto leading-relaxed">
+              {meta.description}
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-3">
+              <button
+                type="button"
+                onClick={() => scrollToId('contacto')}
+                className="inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-7 py-3.5 transition-colors cursor-pointer"
+              >
+                Cotizar proyecto
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToId('obras-categoria')}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#121010] border border-[#F5F1EB]/16 hover:border-[#ED8738] text-sm font-medium text-[#F5F1EB]/90 hover:text-[#ED8738] transition-colors cursor-pointer"
+              >
+                <span>Ver obras de {meta.shortLabel}</span>
+                <span className="w-5 h-5 rounded bg-[#F5F1EB] text-[#121010] inline-flex items-center justify-center">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3 Odómetros gigantes al pie del Hero (exacto a 500 / 12 / 60+ en Cosmos Service Hero) */}
+          <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-dashed border-[#F5F1EB]/15">
+            {meta.odometerStats.map((stat) => (
+              <OdometerNumber
+                key={stat.label}
+                value={stat.value}
+                suffix={stat.suffix}
+                label={stat.label}
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Obras */}
-      <section className="pb-16 sm:pb-24">
-        <div className="wrap">
-          <div className="flex items-end justify-between gap-6 border-t border-[color:var(--line)] pt-8">
-            <div>
-              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                Obras de la disciplina
-              </span>
-              <h2 className="display display-2 mt-3 max-w-[18ch] text-[var(--paper)]">
-                {slug === 'fotografia'
-                  ? 'Registro propio de luz y textura'
-                  : slug === 'modelos-3d'
-                  ? 'Activos 3D en tiempo real'
-                  : 'Piezas producidas en esta línea'}
-              </h2>
-            </div>
-            <span className="hidden font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)] sm:block">
-              Clic para ampliar
+      {/* ==================== 2. ACORDEÓN INTERACTIVO + PREVIEW VISUAL (EXACTO A COSMOS DX SPLIT) ==================== */}
+      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#121010] border-y border-[#F5F1EB]/10">
+        <div className="max-w-[1280px] mx-auto space-y-12">
+          <div className="max-w-2xl space-y-2.5">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#ED8738] block">
+              ALCANCE DE {meta.shortLabel.toUpperCase()}
             </span>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] tracking-[-0.035em]">
+              Servicios específicos en {meta.shortLabel}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Izquierda (6 cols): Acordeón interactivo */}
+            <div className="lg:col-span-6 divide-y divide-dashed divide-[#F5F1EB]/15 border-y border-dashed border-[#F5F1EB]/15">
+              {meta.capabilities.map((cap, idx) => {
+                const isOpen = idx === activeCapIdx;
+                return (
+                  <div key={cap.title} className="py-5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveCapIdx(idx)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className={`text-xs font-semibold tabular shrink-0 ${
+                            isOpen ? 'text-[#ED8738]' : 'text-[#F5F1EB]/40'
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                        <h3
+                          className={`font-display font-medium text-lg sm:text-xl transition-colors ${
+                            isOpen ? 'text-[#F5F1EB]' : 'text-[#F5F1EB]/70 group-hover:text-[#F5F1EB]'
+                          }`}
+                        >
+                          {cap.title}
+                        </h3>
+                      </div>
+                      <Plus
+                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-45 text-[#ED8738]' : 'text-[#F5F1EB]/45'
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="pt-3 pl-8 space-y-3 text-sm text-[#F5F1EB]/70 leading-relaxed">
+                        <p>{cap.detail}</p>
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#292626] border border-[#F5F1EB]/10 text-xs text-[#ED8738]">
+                          <span>Formatos:</span>
+                          <span className="text-[#F5F1EB]/85">{cap.formats}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Derecha (6 cols): Preview visual reactivo al acordeón activo */}
+            <div className="lg:col-span-6 rounded-[24px] bg-[#292626] border border-[#F5F1EB]/12 p-5 sm:p-6 space-y-5">
+              <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#121010] border border-[#F5F1EB]/10">
+                <img
+                  key={previewArtwork}
+                  src={previewArtwork}
+                  alt={activeCap.title}
+                  className="w-full h-full object-cover page-transition"
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.12em] text-[#ED8738] block">
+                    Plazo estimado · {meta.turnaround}
+                  </span>
+                  <span className="font-display font-medium text-base text-[#F5F1EB]">
+                    {activeCap.title}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => scrollToId('contacto')}
+                  className="inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-xs px-4 py-2.5 transition-colors cursor-pointer"
+                >
+                  Cotizar proyecto
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 3. 3 TARJETAS DE ENFOQUE TÉCNICO (EXACTO A STEP_61_SHOT_4 TOP) ==================== */}
+      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">
+        <div className="max-w-[1280px] mx-auto space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
+              METODOLOGÍA
+            </span>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] tracking-[-0.035em]">
+              Nuestro enfoque en {meta.shortLabel}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {meta.approachCards.map((card, idx) => (
+              <div
+                key={card.title}
+                className="rounded-[22px] bg-[#121010] border border-[#F5F1EB]/10 hover:border-[#ED8738]/60 p-7 flex flex-col justify-between gap-8 transition-colors"
+              >
+                <span className="w-7 h-7 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center tabular">
+                  {idx + 1}
+                </span>
+                <div className="space-y-3">
+                  <h3 className="font-display font-medium text-xl sm:text-2xl text-[#F5F1EB] leading-snug">
+                    {card.title}
+                  </h3>
+                  <p className="text-sm text-[#F5F1EB]/65 leading-relaxed">{card.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 4. OBRAS SELECCIONADAS DE ESTA CATEGORÍA (EXACTO A STEP_61_SHOT_4 BOTTOM) ==================== */}
+      <section id="obras-categoria" className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626] border-t border-[#F5F1EB]/10">
+        <div className="max-w-[1440px] mx-auto space-y-12">
+          <div className="text-center max-w-3xl mx-auto space-y-2.5">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
+              OBRAS
+            </span>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[54px] text-[#F5F1EB] tracking-[-0.036em]">
+              Trabajos seleccionados de {meta.shortLabel}
+            </h2>
           </div>
 
           {slug === 'modelos-3d' ? (
-            <div className="mt-10 overflow-hidden rounded-[18px] border border-[color:var(--line)] bg-[var(--ink-1)] p-4 sm:p-6">
+            <div className="max-w-6xl mx-auto rounded-[24px] bg-[#121010] border border-[#F5F1EB]/12 p-5 sm:p-8">
               <React.Suspense
                 fallback={
-                  <div className="flex min-h-[420px] items-center justify-center font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                    Cargando visor WebGL…
+                  <div className="min-h-[440px] flex items-center justify-center text-sm text-[#F5F1EB]/70">
+                    Inicializando visor WebGL 3D...
                   </div>
                 }
               >
@@ -221,287 +297,307 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
               </React.Suspense>
             </div>
           ) : slug === 'fotografia' ? (
-            <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
-              {photos.map((photo, index) => (
-                <Reveal key={photo.id} delay={(index % 3) * 70}>
-                  <button
-                    type="button"
-                    onClick={() => setPhotoIndex(index)}
-                    data-cursor-label="Ampliar"
-                    className="media-zoom group relative block w-full overflow-hidden rounded-[14px] border border-[color:var(--line)] bg-[var(--ink-2)]"
-                    style={{ aspectRatio: index % 5 === 0 ? '4 / 5' : '1 / 1' }}
-                  >
+            <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {photos.map((photo, idx) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setSelectedPhotoIdx(idx)}
+                  className="group w-full text-left block rounded-2xl overflow-hidden bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738] transition-colors cursor-pointer"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#121010]">
                     <img
                       src={photo.imageUrl}
                       alt={photo.title}
-                      loading={index < 3 ? 'eager' : 'lazy'}
-                      className="h-full w-full object-cover"
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className="absolute inset-0 bg-gradient-to-t from-[rgba(15,16,17,0.7)] via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
-                    <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-                      <span className="text-left text-[11.5px] text-[var(--paper)]">{photo.title}</span>
-                      <Maximize2 className="h-3 w-3 text-[rgba(233,230,223,0.7)]" />
-                    </span>
-                  </button>
-                </Reveal>
+                  </div>
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-display font-medium text-[#F5F1EB] truncate">{photo.title}</span>
+                    <span className="text-[#F5F1EB]/50 tabular shrink-0">{photo.category || 'Archivo'}</span>
+                  </div>
+                </button>
               ))}
-            </div>
-          ) : categoryProjects.length === 0 ? (
-            <div className="mt-10 rounded-[18px] border border-[color:var(--line)] bg-[var(--ink-1)] px-6 py-16 text-center">
-              <p className="text-[14px] text-[var(--paper)]">Todavía no hay piezas publicadas en esta línea.</p>
-              <button
-                type="button"
-                onClick={() => navigateTo('/trabajos')}
-                className="link-line mt-4 text-[12.5px]"
-              >
-                Ver el archivo completo
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
             </div>
           ) : (
-            <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:gap-x-6 lg:gap-y-12">
-              {categoryProjects.map((project, index) => (
-                <Reveal key={project.id} delay={(index % 2) * 70}>
-                  <article className="group">
-                    <button
-                      type="button"
-                      onClick={() => setLightbox(index)}
-                      data-cursor-label="Ampliar"
-                      className="media-zoom relative block aspect-[16/11] w-full overflow-hidden rounded-[16px] border border-[color:var(--line)] bg-[var(--ink-2)]"
-                      aria-label={`Ampliar ${project.title}`}
-                    >
-                      <ProjectPoster
-                        project={project}
-                        loading={index < 4 ? 'eager' : 'lazy'}
-                        className="h-full w-full object-cover"
-                      />
-                      <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(15,16,17,0.1),transparent_45%,rgba(15,16,17,0.55))]" />
-                      <span className="absolute bottom-4 left-4 font-mono text-[8.5px] uppercase tracking-[0.14em] text-[rgba(233,230,223,0.8)]">
-                        {(project.tags || []).slice(0, 2).join(' · ')}
-                      </span>
-                    </button>
-
-                    <div className="mt-4 flex items-start justify-between gap-4">
-                      <div>
-                        <h3 className="display text-[clamp(1.05rem,1.5vw,1.25rem)] text-[var(--paper)]">
-                          <button
-                            type="button"
-                            onClick={() => navigateTo(`/proyecto/${encodeURIComponent(project.id)}`)}
-                            className="text-left transition-colors hover:text-[var(--brand)]"
-                          >
-                            {project.title.trim()}
-                          </button>
-                        </h3>
-                        <p className="mt-1 font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                          {project.year} · {project.category}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => navigateTo(`/proyecto/${encodeURIComponent(project.id)}`)}
-                        aria-label="Abrir caso"
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color:var(--line)] text-[var(--muted)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
-                      >
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </button>
+            <div className="space-y-12">
+              {/* Tarjeta horizontal destacada estilo Cosmos ("Loamly: brand, product UX/UI...") */}
+              {featuredLeadProject && (
+                <div className="max-w-[1280px] mx-auto rounded-[26px] bg-[#121010] border border-[#F5F1EB]/14 p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-5 space-y-5">
+                    <span className="text-xs italic text-[#F5F1EB]/55 block tabular">
+                      {featuredLeadProject.category} · {featuredLeadProject.year}
+                    </span>
+                    <h3 className="font-display font-medium text-2xl sm:text-4xl text-[#F5F1EB] leading-tight">
+                      {featuredLeadProject.title}
+                    </h3>
+                    {featuredLeadProject.description && (
+                      <p className="text-sm text-[#F5F1EB]/70 leading-relaxed">
+                        {featuredLeadProject.description}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                      {(featuredLeadProject.tags || []).map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-3 py-1 rounded-full bg-[#292626] border border-[#F5F1EB]/10 text-xs text-[#F5F1EB]/75"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </div>
-                  </article>
-                </Reveal>
-              ))}
+                    <div className="pt-2">
+                      <a
+                        href={`/proyecto/${encodeURIComponent(featuredLeadProject.id)}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateTo(`/proyecto/${encodeURIComponent(featuredLeadProject.id)}`);
+                        }}
+                        className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#F5F1EB] text-[#121010] hover:bg-[#ED8738] font-semibold text-xs sm:text-sm transition-colors"
+                      >
+                        <span>Ver caso de estudio</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <a
+                    href={`/proyecto/${encodeURIComponent(featuredLeadProject.id)}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo(`/proyecto/${encodeURIComponent(featuredLeadProject.id)}`);
+                    }}
+                    className="lg:col-span-7 group block aspect-[16/10] rounded-2xl overflow-hidden bg-[#292626] border border-[#F5F1EB]/12 hover:border-[#ED8738]/60 transition-colors"
+                  >
+                    <img
+                      src={getDirectThumbnailUrl(
+                        featuredLeadProject.imageUrl || featuredLeadProject.videoUrl,
+                        featuredLeadProject.category
+                      )}
+                      alt={featuredLeadProject.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </a>
+                </div>
+              )}
+
+              {/* Resto de obras de esta categoría en StickyWorksStack con efecto overlap */}
+              {remainingProjects.length > 0 && <StickyWorksStack projects={remainingProjects} />}
             </div>
           )}
         </div>
       </section>
 
-      {/* Alcance técnico */}
-      <section className="pb-16 sm:pb-24">
-        <div className="wrap">
-          <div className="card overflow-hidden">
-            <div className="grid gap-0 lg:grid-cols-12">
-              <div className="border-b border-[color:var(--line)] p-6 sm:p-9 lg:col-span-5 lg:border-b-0 lg:border-r">
-                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                  Alcance técnico
-                </span>
-                <h2 className="display display-2 mt-4 max-w-[13ch] text-[var(--paper)]">
-                  Qué se produce en {meta.shortLabel}
-                </h2>
-
-                <div className="mt-8 border-t border-[color:var(--line)]">
-                  {meta.capabilities.map((capabilityItem, index) => {
-                    const isActive = activeCap === index;
-                    return (
-                      <button
-                        key={capabilityItem.title}
-                        type="button"
-                        onClick={() => setActiveCap(index)}
-                        className={`flex w-full items-center justify-between gap-4 border-b border-[color:var(--line)] py-4 text-left transition-colors ${
-                          isActive ? 'text-[var(--paper)]' : 'text-[var(--muted)] hover:text-[var(--paper)]'
-                        }`}
-                      >
-                        <span className="flex items-center gap-3">
-                          <span className="font-mono text-[9px] text-[var(--muted)]">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                          <span className="text-[13.5px]">{capabilityItem.title}</span>
-                        </span>
-                        <ArrowRight
-                          className={`h-3.5 w-3.5 shrink-0 transition-transform duration-300 ${
-                            isActive ? 'translate-x-1 text-[var(--brand)]' : ''
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="relative p-6 sm:p-9 lg:col-span-7">
-                <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(139,123,255,0.14),transparent_64%)] blur-2xl" />
-                <span className="relative font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--brand)]">
-                  {String(activeCap + 1).padStart(2, '0')} · {meta.shortLabel}
-                </span>
-                <h3 className="display display-3 relative mt-3 max-w-[20ch] text-[var(--paper)]">
-                  {capability.title}
-                </h3>
-                <p className="relative mt-4 max-w-[52ch] text-[14px] leading-relaxed text-[var(--muted)]">
-                  {capability.detail}
-                </p>
-
-                <div className="relative mt-8 flex flex-col gap-4 border-t border-[color:var(--line)] pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                      Formatos y entrega
-                    </span>
-                    <p className="mt-1 text-[12.5px] text-[rgba(233,230,223,0.85)]">{capability.formats}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' })}
-                    className="btn btn-paper h-11 shrink-0 px-5 text-[12.5px]"
-                  >
-                    Cotizar
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Otras disciplinas */}
-      <section className="pb-16 sm:pb-24">
-        <div className="wrap">
-          <div className="flex items-end justify-between gap-6">
-            <h2 className="display display-2 max-w-[16ch] text-[var(--paper)]">
-              Seguir explorando el estudio
+      {/* ==================== 5. 3 ETAPAS ACOTADAS DE ENTREGA ==================== */}
+      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#121010] border-y border-[#F5F1EB]/10">
+        <div className="max-w-[1280px] mx-auto space-y-12">
+          <div className="max-w-3xl space-y-2.5">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#ED8738] block">
+              PROCESO ACOTADO
+            </span>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] tracking-[-0.035em]">
+              Cada etapa claramente definida para mantener el control
             </h2>
-            <button
-              type="button"
-              onClick={() => navigateTo('/trabajos')}
-              className="link-line hidden text-[12.5px] sm:inline-flex"
-            >
-              Ver todo
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            {others.map((category, index) => (
-              <Reveal key={category.slug} delay={index * 70}>
-                <button
-                  type="button"
-                  onClick={() => navigateTo(`/categoria/${category.slug}`)}
-                  className="group relative block aspect-[4/5] w-full overflow-hidden rounded-[16px] border border-[color:var(--line)] text-left"
-                >
-                  <img
-                    src={CATEGORY_IMAGE[category.slug] || CATEGORY_IMAGE.animacion}
-                    alt={category.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover opacity-75 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-95"
-                  />
-                  <span className="absolute inset-0 bg-gradient-to-t from-[rgba(15,16,17,0.9)] via-[rgba(15,16,17,0.2)] to-transparent" />
-                  <span className="absolute inset-x-4 bottom-4">
-                    <span className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                      {category.turnaround}
-                    </span>
-                    <span className="mt-1 block text-[15px] text-[var(--paper)]">{category.title}</span>
-                  </span>
-                  <span className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(233,230,223,0.25)] text-[var(--paper)] transition-colors group-hover:border-[var(--brand)] group-hover:bg-[var(--brand)] group-hover:text-[#0f1011]">
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </button>
-              </Reveal>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {meta.deliveryStages.map((stage) => (
+              <div
+                key={stage.step}
+                className="rounded-[22px] bg-[#292626] border border-[#F5F1EB]/12 p-7 space-y-6"
+              >
+                <div className="flex items-center justify-between border-b border-dashed border-[#F5F1EB]/15 pb-4">
+                  <span className="font-display font-medium text-xl text-[#F5F1EB]">{stage.title}</span>
+                  <span className="text-xs font-semibold text-[#ED8738] tabular">{stage.step}</span>
+                </div>
+                <ul className="space-y-2.5 text-sm text-[#F5F1EB]/75">
+                  {stage.items.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#ED8738] mt-2 shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <FaqContactSection />
+      {/* ==================== 6. COMPARATIVA STRONG FIT vs NOT A FIT (EXACTO A STEP_61_SHOT_7) ==================== */}
+      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">
+        <div className="max-w-[1160px] mx-auto space-y-12">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
+              ANTES DE COTIZAR
+            </span>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] tracking-[-0.035em]">
+              ¿Es JOVAS el socio indicado para tu proyecto de {meta.shortLabel}?
+            </h2>
+          </div>
 
-      <WorkLightbox
-        items={categoryProjects}
-        index={lightbox}
-        onClose={() => setLightbox(null)}
-        onChange={(next) => setLightbox(next)}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Tarjeta izquierda oscura: ENCAJE IDEAL */}
+            <div className="rounded-[24px] bg-[#121010] border border-[#F5F1EB]/16 p-7 sm:p-10 space-y-7">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#292626] border border-[#F5F1EB]/14 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F5F1EB]">
+                <span className="w-2 h-2 rounded-full bg-[#ED8738]" aria-hidden="true" />
+                <span>ENCAJE IDEAL</span>
+              </span>
+
+              <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+                Somos el socio adecuado si:
+              </h3>
+
+              <ol className="space-y-4">
+                {meta.strongFit.map((point, idx) => (
+                  <li key={point} className="flex items-start gap-4 text-sm text-[#F5F1EB]/80 leading-relaxed">
+                    <span className="text-xs font-semibold text-[#ED8738] tabular pt-0.5 shrink-0">
+                      0{idx + 1}
+                    </span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Tarjeta derecha atenuada: NO ES EL ENCAJE */}
+            <div className="rounded-[24px] bg-[#121010]/55 border border-[#F5F1EB]/10 p-7 sm:p-10 space-y-7">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#292626]/80 border border-[#F5F1EB]/10 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F5F1EB]/60">
+                <span className="w-2 h-2 rounded-full bg-[#F5F1EB]/40" aria-hidden="true" />
+                <span>NO ES EL ENCAJE</span>
+              </span>
+
+              <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]/80">
+                Probablemente no somos la opción si:
+              </h3>
+
+              <ol className="space-y-4">
+                {meta.notFit.map((point, idx) => (
+                  <li key={point} className="flex items-start gap-4 text-sm text-[#F5F1EB]/60 leading-relaxed">
+                    <span className="text-xs font-semibold text-[#F5F1EB]/40 tabular pt-0.5 shrink-0">
+                      0{idx + 1}
+                    </span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 7. OTRAS CATEGORÍAS RELACIONADAS ==================== */}
+      <section className="py-12 sm:py-16 px-3 sm:px-5 bg-[#292626] border-t border-dashed border-[#F5F1EB]/14">
+        <div className="max-w-[1280px] mx-auto space-y-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+              Disciplinas que también puedes necesitar
+            </h2>
+            <a
+              href="/trabajos"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/trabajos');
+              }}
+              className="text-xs sm:text-sm text-[#ED8738] hover:text-[#F5F1EB] inline-flex items-center gap-1 transition-colors"
+            >
+              <span>Ver archivo completo</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {otherCategories.map((cat) => (
+              <a
+                key={cat.slug}
+                href={`/categoria/${cat.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo(`/categoria/${cat.slug}`);
+                }}
+                className="group p-6 rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738] transition-colors flex flex-col justify-between gap-6"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="w-6 h-6 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center tabular">
+                    {cat.index}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#F5F1EB]/45 group-hover:text-[#ED8738]" />
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="font-display font-medium text-xl text-[#F5F1EB] group-hover:text-[#ED8738] transition-colors">
+                    {cat.title}
+                  </h3>
+                  <p className="text-xs text-[#F5F1EB]/60 line-clamp-2 leading-relaxed">
+                    {cat.description}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 8. FAQ ESPECÍFICO + CONTACTO 3 CAMPOS ==================== */}
+      <FaqContactSection
+        customFaqs={meta.faqs}
+        showAskAi={false}
+        eyebrow={`PREGUNTAS SOBRE ${meta.shortLabel.toUpperCase()}`}
       />
 
       {/* Lightbox de fotografía */}
-      {activePhoto && photoIndex !== null && (
+      {activePhoto && selectedPhotoIdx !== null && (
         <div
-          className="fixed inset-0 z-[96] flex flex-col bg-[rgba(8,9,10,0.97)] backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.title}
+          className="fixed inset-0 z-50 bg-[#121010]/95 flex items-center justify-center p-4"
+          onClick={() => setSelectedPhotoIdx(null)}
         >
-          <div className="flex items-start justify-between gap-4 border-b border-[color:var(--line)] px-4 py-3 sm:px-8 sm:py-4">
-            <div className="min-w-0">
-              <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                <span className="text-[var(--brand)]">{String(photoIndex + 1).padStart(2, '0')}</span> /{' '}
-                {String(photos.length).padStart(2, '0')} · {activePhoto.category}
-              </div>
-              <h2 className="mt-1 truncate text-[15px] text-[var(--paper)]">{activePhoto.title}</h2>
-            </div>
-
-            <div className="flex items-center gap-2">
+          <div
+            className="relative max-w-5xl w-full rounded-2xl bg-[#121010] border border-[#F5F1EB]/18 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 border-b border-[#F5F1EB]/12 flex items-center justify-between gap-4">
+              <span className="font-display font-medium text-sm text-[#F5F1EB] truncate">
+                {activePhoto.title}
+              </span>
               <button
                 type="button"
-                onClick={() => setPhotoIndex((photoIndex - 1 + photos.length) % photos.length)}
-                aria-label="Foto anterior"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--line)] text-[var(--paper)] transition-colors hover:border-[rgba(233,230,223,0.3)]"
+                onClick={() => setSelectedPhotoIdx(null)}
+                aria-label="Cerrar imagen"
+                className="w-9 h-9 rounded-xl bg-[#292626] border border-[#F5F1EB]/15 text-[#F5F1EB] hover:border-[#ED8738] inline-flex items-center justify-center cursor-pointer"
               >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPhotoIndex((photoIndex + 1) % photos.length)}
-                aria-label="Foto siguiente"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--line)] text-[var(--paper)] transition-colors hover:border-[rgba(233,230,223,0.3)]"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPhotoIndex(null)}
-                aria-label="Cerrar"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--line)] text-[var(--paper)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
-              >
-                <X className="h-4 w-4" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-          </div>
-
-          <div className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-8">
-            <img
-              src={activePhoto.imageUrl}
-              alt={activePhoto.title}
-              className="max-h-full max-w-full rounded-[8px] object-contain"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1 border-t border-[color:var(--line)] px-4 py-4 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-            <span>{activePhoto.cameraSpecs}</span>
-            <span>{activePhoto.description || activePhoto.category}</span>
+            <div className="relative bg-[#121010] flex items-center justify-center max-h-[78vh]">
+              <img
+                src={activePhoto.imageUrl}
+                alt={activePhoto.title}
+                className="max-h-[75vh] w-auto object-contain"
+              />
+              {photos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPhotoIdx((selectedPhotoIdx - 1 + photos.length) % photos.length)}
+                    aria-label="Foto anterior"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#121010]/90 border border-[#F5F1EB]/20 text-[#F5F1EB] hover:border-[#ED8738] inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPhotoIdx((selectedPhotoIdx + 1) % photos.length)}
+                    aria-label="Foto siguiente"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#121010]/90 border border-[#F5F1EB]/20 text-[#F5F1EB] hover:border-[#ED8738] inline-flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}

@@ -1,728 +1,935 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Calendar } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Box,
+  Calendar,
+  Clock,
+  Globe,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+  Target
+} from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { CategorySlug, navigateTo } from '../utils/router';
-import { Reveal, SectionHead } from './ui/Primitives';
-import { ProjectPoster } from './ui/Poster';
+import { useScrollReveal } from '../hooks/useScrollEffects';
+import { getDirectThumbnailUrl } from '../utils/mediaUtils';
+import {
+  CATEGORY_DEFINITIONS,
+  CategorySlug,
+  INDUSTRY_DEFINITIONS,
+  navigateTo
+} from '../utils/router';
 
-/* ----------------------------- Datos ------------------------------ */
+interface GanttPhase {
+  code: string;
+  label: string;
+  weeks: string;
+  leftPct: number;
+  widthPct: number;
+  highlight?: boolean;
+  badge?: string;
+  summary: string;
+  owner: string;
+  deliverables: string[];
+}
 
-const SERVICES: {
-  index: number;
-  title: string;
-  slug: CategorySlug;
-  tags: string[];
-  description: string;
-  outcome: string;
-}[] = [
-  {
-    index: 1,
-    title: 'Motion graphics y spots comerciales',
-    slug: 'animacion',
-    tags: ['Spots 16:9 / 9:16', 'Pauta digital', 'Animación 2D/3D', 'Broadcast'],
-    description:
-      'Producción completa de piezas publicitarias para campañas digitales, televisión y pantallas comerciales. Del guion visual y storyboard a los masters listos para emisión.',
-    outcome: 'Masters 4K · adaptaciones verticales'
-  },
-  {
-    index: 2,
-    title: 'Identidad en movimiento y logos 3D',
-    slug: 'animacion',
-    tags: ['Logos 3D', 'Intros y bumpers', 'Sistemas gráficos', 'Canal alfa'],
-    description:
-      'Traducción de marcas estáticas a movimiento para aperturas de video, cierres de comercial y presentaciones corporativas, con archivos maestros ordenados.',
-    outcome: '60 fps · alfa transparente'
-  },
-  {
-    index: 3,
-    title: 'Modelado 3D y activos PBR',
-    slug: 'modelado-3d',
-    tags: ['Blender', 'Cinema 4D', 'Producto PBR', 'GLB web'],
-    description:
-      'Productos, objetos, personajes y entornos tridimensionales con texturizado PBR para comerciales de alto impacto o visualización interactiva en tiempo real.',
-    outcome: 'Renders 4K · GLB optimizado'
-  },
-  {
-    index: 4,
-    title: 'Dirección de arte y arte conceptual',
-    slug: 'arte-conceptual',
-    tags: ['Styleframes', 'Concept art', 'Iluminación', 'Lookdev'],
-    description:
-      'Desarrollo visual previo a producción: encuadre, color, iluminación e ilustración comercial que alinean a marcas y agencias antes de entrar a fase de render.',
-    outcome: 'Styleframes · guías de color'
-  }
-];
+interface GanttLine {
+  id: string;
+  label: string;
+  duration: string;
+  chips: string[];
+  phases: GanttPhase[];
+}
 
-const SECTORS = [
+const GANTT_LINES: GanttLine[] = [
   {
-    index: 1,
-    title: 'Agencias y productoras',
-    slug: 'animacion' as CategorySlug,
-    tags: ['Campañas integrales', 'Subcontratación senior', 'Entregas en fecha'],
-    description:
-      'Soporte directo en motion graphics y 3D para campañas de clientes finales, adaptándome al flujo, tiempos y estándares técnicos de tu equipo creativo.',
-    outcome: 'White label · NDA disponible'
-  },
-  {
-    index: 2,
-    title: 'Marcas de consumo y retail',
-    slug: 'modelado-3d' as CategorySlug,
-    tags: ['Spots de producto', 'Lanzamientos', 'Pauta social'],
-    description:
-      'Piezas comerciales diseñadas para explicar beneficios de producto con claridad visual en formatos horizontales y verticales.',
-    outcome: 'Producto · empaque · food'
-  },
-  {
-    index: 3,
-    title: 'Tecnología, software y B2B',
-    slug: 'ilustracion' as CategorySlug,
-    tags: ['Demos animadas', 'UI en movimiento', 'Presentaciones'],
-    description:
-      'Explicación visual de plataformas, servicios digitales y propuestas técnicas mediante gráficos claros, tipografía y ritmo preciso.',
-    outcome: 'Demos · explainers'
-  },
-  {
-    index: 4,
-    title: 'Entretenimiento, eventos y medios',
-    slug: 'arte-conceptual' as CategorySlug,
-    tags: ['Cortinillas', 'Visuales de pantalla', 'Identidad de canal'],
-    description:
-      'Paquetes gráficos completos, aperturas 3D y piezas de identidad audiovisual para eventos corporativos, transmisiones y canales digitales.',
-    outcome: 'Broadcast · live visuals'
-  }
-];
-
-type ProcessMode = 'spot' | 'logo' | 'pbr';
-
-const PROCESS_TIMELINES: Record<
-  ProcessMode,
-  {
-    label: string;
-    weeks: string;
-    weekLabels: string[];
-    duration: string;
-    stages: { code: string; name: string; week: string; column: number; checkpoint: string; deliverable: string }[];
-  }
-> = {
-  spot: {
-    label: 'Spot comercial',
-    weeks: 'Semana 1 · Semana 2 · Semana 3',
-    weekLabels: ['Semana 1', 'Semana 2', 'Semana 3'],
+    id: 'spot',
+    label: 'Spot Comercial 2D/3D',
     duration: '2–3 semanas',
-    stages: [
+    chips: ['Spots TV', 'Social 9:16', 'YouTube', '4K 60fps'],
+    phases: [
       {
         code: '01',
-        name: 'Brief y styleframes',
-        week: 'Semana 1',
-        column: 1,
-        checkpoint: 'Aprobación de dirección estética, encuadres clave y paleta antes de animar.',
-        deliverable: '3 styleframes en 4K'
+        label: 'Brief y referencias',
+        weeks: 'Semana 1',
+        leftPct: 0,
+        widthPct: 20,
+        summary: 'Alineación de objetivos comerciales, duración exacta, tono de marca y formatos de salida.',
+        owner: 'Dirigido por José Luis Vásquez',
+        deliverables: ['Brief creativo cerrado', 'Referencias de cámara y luz', 'Cronograma por hitos']
       },
       {
         code: '02',
-        name: 'Storyboard y animatic',
-        week: 'Semana 1',
-        column: 1,
-        checkpoint: 'Validación de tiempos, ritmo, locución y narrativa cuadro a cuadro.',
-        deliverable: 'Animatic con audio guía'
+        label: 'Guion y styleframes',
+        weeks: 'Semana 1',
+        leftPct: 12,
+        widthPct: 24,
+        summary: 'Diseño de cuadros clave terminados para aprobar paleta, tipografía y look 3D antes de animar.',
+        owner: 'Dirección de Arte · JOVAS',
+        deliverables: ['2–3 styleframes en 4K', 'Paleta e iluminación cerrada', 'Aprobación visual previa']
       },
       {
         code: '03',
-        name: 'Animación 2D/3D e iluminación',
-        week: 'Semana 2',
-        column: 2,
-        checkpoint: 'Animación final, materiales PBR, shaders de luz y dos rondas de revisión.',
-        deliverable: 'Master 4K + versión 9:16'
+        label: 'Animatic en movimiento',
+        weeks: 'Semanas 1–2',
+        leftPct: 18,
+        widthPct: 48,
+        highlight: true,
+        badge: 'ENTREGABLE TEMPRANO',
+        summary:
+          'Desde la primera semana ves la pieza en movimiento real —no bocetos estáticos— validando ritmo, cortes y tiempos antes del render pesado.',
+        owner: 'Motion & 3D Lead',
+        deliverables: [
+          'Animatic sincronizado con ritmo real',
+          'Bloqueo de cámaras y transiciones',
+          'Feedback directo sobre video reproducible'
+        ]
       },
       {
         code: '04',
-        name: 'Render y adaptaciones',
-        week: 'Semana 3',
-        column: 3,
-        checkpoint: 'Entrega de masters ProRes/MP4 listos para televisión, YouTube y pauta móvil.',
-        deliverable: 'ProRes 422 · MP4 H.264'
+        label: 'Modelado, lookdev y animación',
+        weeks: 'Semana 2',
+        leftPct: 38,
+        widthPct: 34,
+        summary: 'Producción 3D en Blender/Cinema 4D, materiales PBR, animación refinada y pases de composición.',
+        owner: 'Producción 3D & Motion',
+        deliverables: ['Renders en alta definición', 'Animación fina a 60 FPS', 'Revisión intermedia aprobada']
+      },
+      {
+        code: '05',
+        label: 'Composición, color y SFX',
+        weeks: 'Semana 3',
+        leftPct: 62,
+        widthPct: 24,
+        summary: 'Etalonaje cinematográfico, integración tipográfica, efectos de sonido y masterización limpia.',
+        owner: 'Composición & Post',
+        deliverables: ['Composición final After Effects', 'Mezcla de SFX y música', 'Control técnico de nitidez']
+      },
+      {
+        code: '06',
+        label: 'Masters 4K + Soporte ∞',
+        weeks: 'Cierre',
+        leftPct: 80,
+        widthPct: 20,
+        summary: 'Entrega ordenada de todos los formatos (16:9, 1:1 y 9:16) listos para pauta y respaldo de archivos.',
+        owner: 'Entrega Final',
+        deliverables: ['ProRes 422 + MP4 ligero', 'Adaptaciones horizontales y verticales', 'Respaldo para ajustes futuros']
       }
     ]
   },
-  logo: {
-    label: 'Logo 3D / identidad',
-    weeks: 'Días 1–5 · Días 5–10',
-    weekLabels: ['Días 1–3', 'Días 3–8', 'Días 8–10'],
-    duration: '5–10 días',
-    stages: [
-      {
-        code: '01',
-        name: 'Análisis de marca y referencias',
-        week: 'Días 1–3',
-        column: 1,
-        checkpoint: 'Revisión del manual de marca, vector original y tono de movimiento deseado.',
-        deliverable: 'Moodboard de movimiento'
-      },
-      {
-        code: '02',
-        name: 'Modelado y materiales del signo',
-        week: 'Días 3–5',
-        column: 1,
-        checkpoint: 'Pruebas de volumen, reflejos metálicos/mate e iluminación sobre fondo real.',
-        deliverable: 'Test de materiales'
-      },
-      {
-        code: '03',
-        name: 'Animación y timing de impacto',
-        week: 'Días 5–8',
-        column: 2,
-        checkpoint: 'Curvas de velocidad calibradas en 60 fps para entradas y cierres memorables.',
-        deliverable: 'Versión 3 s y bumper 2 s'
-      },
-      {
-        code: '04',
-        name: 'Masters editables y versiones cortas',
-        week: 'Días 8–10',
-        column: 2,
-        checkpoint: 'Entrega en 4K, canal alfa transparente y versiones cortas para redes.',
-        deliverable: '4K · alfa · loops'
-      }
-    ]
-  },
-  pbr: {
-    label: 'Modelado PBR',
-    weeks: 'Semana 1 · Semana 2',
-    weekLabels: ['Semana 1', 'Semana 2', 'Entrega'],
+  {
+    id: 'identidad',
+    label: 'Identidad y Logo 3D',
     duration: '1–2 semanas',
-    stages: [
+    chips: ['Intros', 'Canal Alfa', '60 FPS', 'Loops'],
+    phases: [
       {
         code: '01',
-        name: 'Referencias, medidas y bloqueado',
-        week: 'Semana 1',
-        column: 1,
-        checkpoint: 'Validación de proporciones reales y silueta base en vista ortográfica.',
-        deliverable: 'Bloqueo aprobado'
+        label: 'Auditoría de marca',
+        weeks: 'Días 1–2',
+        leftPct: 0,
+        widthPct: 22,
+        summary: 'Revisión del imagotipo, geometría vectorial, colores corporativos y usos principales.',
+        owner: 'Dirigido por José Luis Vásquez',
+        deliverables: ['Limpieza de trazos vectoriales', 'Definición de personalidad cinética', 'Duración objetivo (3s–8s)']
       },
       {
         code: '02',
-        name: 'Topología limpia y mapeado UV',
-        week: 'Semana 1',
-        column: 1,
-        checkpoint: 'Malla optimizada sin artefactos lista para subdivisión o visor WebGL.',
-        deliverable: 'Malla optimizada'
+        label: 'Concepto y materiales',
+        weeks: 'Días 2–4',
+        leftPct: 16,
+        widthPct: 26,
+        summary: 'Exploración de volumen 3D, acabados metálicos o planos y comportamiento de luz sobre tu logo.',
+        owner: 'Lookdev & 3D',
+        deliverables: ['Styleframes del logotipo 3D', 'Pruebas de contraste sobre oscuro y claro', 'Aprobación de look']
       },
       {
         code: '03',
-        name: 'Texturizado PBR y lookdev',
-        week: 'Semana 2',
-        column: 2,
-        checkpoint: 'Mapas físicos de albedo, metalicidad, rugosidad y normal en 4K.',
-        deliverable: 'Mapas PBR 4K'
+        label: 'Prototipo de movimiento',
+        weeks: 'Días 4–7',
+        leftPct: 26,
+        widthPct: 44,
+        highlight: true,
+        badge: 'ENTREGABLE TEMPRANO',
+        summary: 'Previsualización del movimiento completo del logo para ajustar aceleración, impacto y lectura final.',
+        owner: 'Motion Lead',
+        deliverables: ['Prueba de curva y timing', 'Variante completa y bumper corto', 'Validación directa en video']
       },
       {
         code: '04',
-        name: 'Renders y exportación GLB',
-        week: 'Semana 2',
-        column: 2,
-        checkpoint: 'Tomas publicitarias finales más activo GLB ligero listo para web.',
-        deliverable: 'Renders 4K · GLB'
+        label: 'Render 60fps y sonido',
+        weeks: 'Días 7–10',
+        leftPct: 58,
+        widthPct: 26,
+        summary: 'Exportación sin pérdida con fondo transparente y diseño sonoro de firma opcional.',
+        owner: 'Composición & Audio',
+        deliverables: ['Render 4K 60 FPS', 'Versión con canal alfa (ProRes 4444)', 'Audio de identidad sincronizado']
+      },
+      {
+        code: '05',
+        label: 'Kit listo para equipo ∞',
+        weeks: 'Cierre',
+        leftPct: 78,
+        widthPct: 22,
+        summary: 'Paquete organizado con variantes listas para YouTube, presentaciones, broadcast y redes.',
+        owner: 'Entrega Final',
+        deliverables: ['Versiones 16:9, 1:1 y 9:16', 'Guía breve de uso', 'Archivos listos para tu editor']
+      }
+    ]
+  },
+  {
+    id: 'pbr',
+    label: 'Modelado 3D PBR',
+    duration: '1–2 semanas',
+    chips: ['Producto', 'GLB 360°', 'Renders 4K', 'Hard-Surface'],
+    phases: [
+      {
+        code: '01',
+        label: 'Referencias y escala',
+        weeks: 'Días 1–2',
+        leftPct: 0,
+        widthPct: 22,
+        summary: 'Recopilación de fotografías, dimensiones reales y artes de etiquetas o acabados.',
+        owner: 'Modelado 3D',
+        deliverables: ['Hoja de medidas y proporciones', 'Selección de ángulos de cámara', 'Plan de entregables']
+      },
+      {
+        code: '02',
+        label: 'Modelado y clay render',
+        weeks: 'Días 2–5',
+        leftPct: 16,
+        widthPct: 30,
+        summary: 'Construcción de topología limpia en quads y verificación formal en malla gris sin distracciones.',
+        owner: '3D Artist · JOVAS',
+        deliverables: ['Clay renders desde 4 vistas', 'Malla lista para animación', 'Aprobación geométrica']
+      },
+      {
+        code: '03',
+        label: 'Shaders PBR + Visor vivo',
+        weeks: 'Días 4–8',
+        leftPct: 32,
+        widthPct: 42,
+        highlight: true,
+        badge: 'INSPECCIÓN 360°',
+        summary: 'Aplicación de texturas PBR calibradas con vista previa interactiva o pruebas de luz de estudio.',
+        owner: 'Lookdev & PBR',
+        deliverables: ['Mapas Metallic / Roughness / Normal', 'Pruebas HDRI estudio e industrial', 'Ajuste fino de reflejos']
+      },
+      {
+        code: '04',
+        label: 'Renders 4K + GLB Web ∞',
+        weeks: 'Días 8–12',
+        leftPct: 68,
+        widthPct: 32,
+        summary: 'Entrega de renders de estudio con fondo transparente y versión GLB comprimida si se requiere web.',
+        owner: 'Entrega Final',
+        deliverables: ['Renders 4K PNG/EXR', 'Archivo GLB optimizado para WebGL', 'Texturas PBR empaquetadas']
       }
     ]
   }
-};
+];
 
-/* --------------------------- Servicios ---------------------------- */
+const PHILOSOPHY_CARDS = [
+  {
+    num: '01',
+    icon: Layers,
+    title: 'Dirección y ejecución unificada',
+    body: 'En JOVAS, la misma persona que define la dirección visual es quien modela en 3D, anima en After Effects y entrega el máster final. Lo que apruebas en styleframes es exactamente lo que sale al aire.'
+  },
+  {
+    num: '02',
+    icon: ShieldCheck,
+    title: 'Diez años de criterio senior',
+    body: 'Sin aprendices ocultos ni capas de gestión innecesarias. Cada cuadro, curva de animación y material PBR pasa por una década de experiencia comercial en producción audiovisual.'
+  },
+  {
+    num: '03',
+    icon: Box,
+    title: 'Multi-formato 4K, 9:16 y GLB',
+    body: 'Un mismo proyecto 3D se planifica para rendir en televisión, YouTube, pauta vertical 9:16, renders estáticos de campaña e incluso visores interactivos WebGL en tu sitio.'
+  },
+  {
+    num: '04',
+    icon: Target,
+    title: 'Decisiones claras por hitos',
+    body: 'Nada se deja a ciegas hasta el último día: avanzamos validando brief, styleframes, animatic y render final con fechas concretas y comunicación directa.'
+  }
+];
 
-export const ServicesSection: React.FC = () => {
-  const { projects } = usePortfolio();
-  const [tab, setTab] = useState<'services' | 'sectors'>('services');
-  const [active, setActive] = useState(0);
+export const ServicesProcessSection: React.FC = () => {
+  const { projects, photos, profile } = usePortfolio();
+  const [activeTab, setActiveTab] = useState<'servicios' | 'sectores'>('servicios');
+  const [ganttLineIdx, setGanttLineIdx] = useState(0);
+  const [selectedPhaseIdx, setSelectedPhaseIdx] = useState(2);
 
-  const items = tab === 'services' ? SERVICES : SECTORS;
-  const current = items[Math.min(active, items.length - 1)] || items[0];
+  const servicesReveal = useScrollReveal(0.08);
+  const aboutReveal = useScrollReveal(0.08);
+  const whyReveal = useScrollReveal(0.08);
 
-  const previewProject = useMemo(() => {
-    const category =
-      current.slug === 'modelado-3d'
-        ? 'Modelado 3D'
-        : current.slug === 'ilustracion'
-        ? 'Ilustración'
-        : current.slug === 'arte-conceptual'
-        ? 'Arte Conceptual'
-        : 'Animación';
-    return projects.find((project) => project.category === category) || projects[0];
-  }, [current.slug, projects]);
+  const activeLine = GANTT_LINES[ganttLineIdx];
+  const activePhase = activeLine.phases[selectedPhaseIdx] || activeLine.phases[0];
+
+  // Obtener miniatura real desde D1 para cada categoría
+  const getPreviewForSlug = useMemo(() => {
+    const map: Record<CategorySlug, string> = {
+      animacion: '/images/extracted-01.jpg',
+      'modelado-3d': '/images/extracted-03.jpg',
+      ilustracion: '/images/extracted-02.jpg',
+      'arte-conceptual': '/images/extracted-01.jpg',
+      fotografia: photos[0]?.imageUrl || '/images/extracted-04.jpg',
+      'modelos-3d': '/images/extracted-01.jpg'
+    };
+
+    for (const cat of CATEGORY_DEFINITIONS) {
+      if (cat.projectCategory) {
+        const match = projects.find((p) => p.category === cat.projectCategory);
+        if (match) {
+          map[cat.slug] = getDirectThumbnailUrl(match.imageUrl || match.videoUrl, match.category);
+        }
+      }
+    }
+    return map;
+  }, [projects, photos]);
+
+  const scrollToContact = () => {
+    const el = document.getElementById('contacto');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const avatarSrc = profile.avatarUrl || '/images/extracted-05.jpg';
 
   return (
-    <section id="servicios" className="section bg-[var(--ink)]">
-      <div className="wrap">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHead
-            align="left"
-            eyebrow="Servicios"
-            title="Lo que puedo resolver en tu próxima campaña"
-            intro="Cuatro líneas de producción y cuatro tipos de cliente. Elige la que se parece a tu proyecto y te digo cómo lo abordaría."
-          />
+    <>
+      {/* ==================== BLOQUE 6: SERVICIOS & SECTORES (EXACTO A STEP_29_SHOT_1) ==================== */}
+      <section id="servicios" className="py-20 sm:py-28 px-3 sm:px-5 bg-[#121010] border-y border-[#F5F1EB]/10">
+        <div
+          ref={servicesReveal.ref}
+          className={`max-w-[1440px] mx-auto space-y-12 reveal-block ${
+            servicesReveal.visible ? 'is-visible' : ''
+          }`}
+        >
+          {/* Fila decorativa de 4 cruces arquitectónicas estilo Cosmos */}
+          <div className="hidden sm:grid grid-cols-4 text-[#F5F1EB]/25 text-sm select-none" aria-hidden="true">
+            <span>×</span>
+            <span className="text-center">×</span>
+            <span className="text-center">×</span>
+            <span className="text-right">×</span>
+          </div>
 
-          <Reveal delay={120} className="shrink-0">
-            <div className="inline-flex rounded-full border border-[color:var(--line)] p-1">
-              {(
-                [
-                  { key: 'services', label: `Servicios (${SERVICES.length})` },
-                  { key: 'sectors', label: `Sectores (${SECTORS.length})` }
-                ] as const
-              ).map((option) => (
-                <button
-                  key={option.key}
-                  type="button"
-                  onClick={() => {
-                    setTab(option.key);
-                    setActive(0);
-                  }}
-                  className={`rounded-full px-4 py-2 font-mono text-[9.5px] uppercase tracking-[0.12em] transition-colors duration-300 ${
-                    tab === option.key
-                      ? 'bg-[var(--paper)] text-[#0f1011]'
-                      : 'text-[var(--muted)] hover:text-[var(--paper)]'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
+          {/* Selector de pestañas estilo Cosmos: Servicios (6) | Sectores (6) */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="inline-flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('servicios')}
+                className={`px-6 py-3 rounded-xl font-display font-medium text-sm sm:text-base transition-colors cursor-pointer ${
+                  activeTab === 'servicios'
+                    ? 'bg-[#F5F1EB] text-[#121010]'
+                    : 'bg-[#292626] text-[#F5F1EB]/75 hover:text-[#F5F1EB]'
+                }`}
+              >
+                Servicios <span className="text-xs opacity-65 tabular">({CATEGORY_DEFINITIONS.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('sectores')}
+                className={`px-6 py-3 rounded-xl font-display font-medium text-sm sm:text-base transition-colors cursor-pointer ${
+                  activeTab === 'sectores'
+                    ? 'bg-[#F5F1EB] text-[#121010]'
+                    : 'bg-[#292626] text-[#F5F1EB]/75 hover:text-[#F5F1EB]'
+                }`}
+              >
+                Sectores <span className="text-xs opacity-65 tabular">({INDUSTRY_DEFINITIONS.length})</span>
+              </button>
             </div>
-          </Reveal>
-        </div>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-7">
-            <div className="border-t border-[color:var(--line)]">
-              {items.map((item) => {
-                const isActive = current.index === item.index;
-                return (
-                  <button
-                    key={`${tab}-${item.title}`}
-                    type="button"
-                    onMouseEnter={() => setActive(item.index - 1)}
-                    onFocus={() => setActive(item.index - 1)}
-                    onClick={() => setActive(item.index - 1)}
-                    className={`group flex w-full items-start gap-5 border-b border-[color:var(--line)] py-6 text-left transition-colors duration-300 sm:gap-7 sm:py-7 ${
-                      isActive ? 'text-[var(--paper)]' : 'text-[rgba(233,230,223,0.66)] hover:text-[var(--paper)]'
-                    }`}
+            <span className="text-xs text-[#F5F1EB]/50">
+              Cada disciplina cuenta con su propia página técnica y obras filtradas
+            </span>
+          </div>
+
+          {/* Lista de filas con índice #C62F38, tags, botón Ver categoría y preview real a la derecha */}
+          <div className="border-t border-dashed border-[#F5F1EB]/18 divide-y divide-dashed divide-[#F5F1EB]/18">
+            {activeTab === 'servicios'
+              ? CATEGORY_DEFINITIONS.map((cat) => (
+                  <div
+                    key={cat.slug}
+                    className="group py-9 sm:py-11 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
                   >
-                    <span className="pt-1 font-mono text-[10px] tracking-[0.1em] text-[var(--muted)]">
-                      {String(item.index).padStart(2, '0')}
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-baseline justify-between gap-3">
-                        <span className="display text-[clamp(1.3rem,2.2vw,1.7rem)] leading-tight">
-                          {item.title}
+                    {/* Columna izquierda: Badge #C62F38 + H3 + Tags + botón crema "Ver categoría" */}
+                    <div className="lg:col-span-6 space-y-5">
+                      <div className="flex items-center gap-3.5">
+                        <span className="w-7 h-7 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular">
+                          {cat.index}
                         </span>
-                        <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                          {item.outcome}
-                        </span>
-                      </span>
+                        <h3 className="font-display font-medium text-2xl sm:text-4xl text-[#F5F1EB] group-hover:text-[#ED8738] transition-colors">
+                          {cat.title}
+                        </h3>
+                      </div>
 
-                      <span
-                        className={`mt-2 block max-w-[54ch] text-[13px] leading-relaxed text-[var(--muted)] transition-opacity duration-300 ${
-                          isActive ? 'opacity-100' : 'opacity-70'
-                        }`}
-                      >
-                        {item.description}
-                      </span>
-
-                      <span className="mt-3 flex flex-wrap items-center gap-2">
-                        {item.tags.slice(0, 3).map((tag) => (
+                      <div className="flex flex-wrap gap-2">
+                        {cat.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-[color:var(--line)] px-2.5 py-1 font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted)]"
+                            className="px-3.5 py-1.5 rounded-full bg-[#292626] border border-[#F5F1EB]/10 text-xs text-[#F5F1EB]/75"
                           >
                             {tag}
                           </span>
                         ))}
-                      </span>
-                    </span>
+                      </div>
 
-                    <span
-                      className={`mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
-                        isActive
-                          ? 'border-transparent bg-[var(--brand)] text-[#0f1011]'
-                          : 'border-[color:var(--line)] text-[var(--muted)] group-hover:border-[rgba(233,230,223,0.3)]'
-                      }`}
-                    >
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <div className="pt-1">
+                        <a
+                          href={`/categoria/${cat.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateTo(`/categoria/${cat.slug}`);
+                          }}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5F1EB] text-[#121010] hover:bg-[#ED8738] font-medium text-xs sm:text-sm transition-colors"
+                        >
+                          <span>Ver categoría</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => navigateTo(`/categoria/${current.slug}`)}
-                className="btn btn-paper"
-              >
-                Ver trabajos de {tab === 'services' ? 'esta línea' : 'este sector'}
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' })}
-                className="link-line text-[13px]"
-              >
-                Cotizar este servicio
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Preview pegajoso */}
-          <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-28">
-              <div className="card overflow-hidden">
-                <div className="media-zoom relative aspect-[4/3] w-full overflow-hidden bg-[var(--ink-2)]">
-                  {previewProject && (
-                    <ProjectPoster
-                      project={previewProject}
-                      loading="lazy"
-                      className="h-full w-full object-cover opacity-90"
-                    />
-                  )}
-                  <span className="absolute inset-0 bg-gradient-to-t from-[rgba(15,16,17,0.8)] via-transparent to-transparent" />
-                  <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-[rgba(15,16,17,0.6)] px-3 py-1.5 font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--paper)] backdrop-blur">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand)]" />
-                    Referencia de portafolio
-                  </span>
-                  <span className="absolute bottom-4 left-4 right-4">
-                    <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                      {previewProject?.category} · {previewProject?.year}
-                    </span>
-                    <span className="mt-1 block truncate text-[13px] text-[var(--paper)]">
-                      {previewProject?.title.trim()}
-                    </span>
-                  </span>
-                </div>
-
-                <div className="p-5">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--brand)]">
-                    {String(current.index).padStart(2, '0')} · {tab === 'services' ? 'Servicio' : 'Sector'}
-                  </span>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[rgba(233,230,223,0.82)]">
-                    {current.outcome}. Entrega con archivos organizados y dos rondas de revisión por etapa.
-                  </p>
-                  <div className="mt-4 flex items-center justify-between border-t border-[color:var(--line)] pt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                    <span>Respuesta en 24 h</span>
-                    <span>Presupuesto a medida</span>
+                    {/* Columna derecha: Thumbnail real + descripción concisa (exacto a Cosmos) */}
+                    <div className="lg:col-span-6 space-y-4">
+                      <a
+                        href={`/categoria/${cat.slug}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateTo(`/categoria/${cat.slug}`);
+                        }}
+                        className="block w-full sm:w-[320px] aspect-[16/10] rounded-2xl overflow-hidden bg-[#292626] border border-[#F5F1EB]/12 group-hover:border-[#ED8738]/60 transition-colors"
+                      >
+                        <img
+                          src={getPreviewForSlug[cat.slug]}
+                          alt={cat.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </a>
+                      <p className="text-sm text-[#F5F1EB]/65 max-w-lg leading-relaxed">
+                        {cat.description}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                ))
+              : INDUSTRY_DEFINITIONS.map((ind) => (
+                  <div
+                    key={ind.id}
+                    className="group py-9 sm:py-11 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                  >
+                    <div className="lg:col-span-6 space-y-5">
+                      <div className="flex items-center gap-3.5">
+                        <span className="w-7 h-7 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular">
+                          {ind.index}
+                        </span>
+                        <h3 className="font-display font-medium text-2xl sm:text-4xl text-[#F5F1EB] group-hover:text-[#ED8738] transition-colors">
+                          {ind.title}
+                        </h3>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        {ind.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-3.5 py-1.5 rounded-full bg-[#292626] border border-[#F5F1EB]/10 text-xs text-[#F5F1EB]/75"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="pt-1">
+                        <a
+                          href={`/categoria/${ind.targetCategory}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateTo(`/categoria/${ind.targetCategory}`);
+                          }}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5F1EB] text-[#121010] hover:bg-[#ED8738] font-medium text-xs sm:text-sm transition-colors"
+                        >
+                          <span>Explorar trabajos</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-6 space-y-4">
+                      <a
+                        href={`/categoria/${ind.targetCategory}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateTo(`/categoria/${ind.targetCategory}`);
+                        }}
+                        className="block w-full sm:w-[320px] aspect-[16/10] rounded-2xl overflow-hidden bg-[#292626] border border-[#F5F1EB]/12 group-hover:border-[#ED8738]/60 transition-colors"
+                      >
+                        <img
+                          src={getPreviewForSlug[ind.targetCategory]}
+                          alt={ind.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </a>
+                      <p className="text-sm text-[#F5F1EB]/65 max-w-lg leading-relaxed">
+                        {ind.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== BLOQUE 7: SOBRE EL ESTUDIO + ÓRBITA ANIMADA (COSMOS BLOCK 7) ==================== */}
+      <section className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">
+        <div
+          ref={aboutReveal.ref}
+          className={`max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch reveal-block ${
+            aboutReveal.visible ? 'is-visible' : ''
+          }`}
+        >
+          {/* Tarjeta izquierda: Sobre el estudio */}
+          <div className="lg:col-span-6 rounded-[24px] bg-[#121010] border border-[#F5F1EB]/12 p-7 sm:p-11 flex flex-col justify-between gap-10">
+            <div className="space-y-5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
+                SOBRE EL ESTUDIO
+              </span>
+              <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] leading-[1.06] tracking-[-0.035em]">
+                Un estudio boutique que convierte ideas en piezas audiovisuales memorables
+              </h2>
+              <p className="text-sm sm:text-base text-[#F5F1EB]/70 leading-relaxed max-w-xl">
+                Cada proyecto combina criterio de dirección de arte, precisión técnica en 3D y ritmo de
+                edición comercial. Trabajamos como extensión directa de equipos de marketing, agencias y
+                fundadores.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-dashed border-[#F5F1EB]/14">
+              <div className="space-y-2">
+                <span className="w-9 h-9 rounded-full bg-[#292626] border border-[#F5F1EB]/15 text-[#ED8738] inline-flex items-center justify-center">
+                  <Globe className="w-4 h-4" />
+                </span>
+                <h3 className="font-display font-medium text-base text-[#F5F1EB]">
+                  Base en El Salvador · Alcance global
+                </h3>
+                <p className="text-xs text-[#F5F1EB]/60 leading-relaxed">
+                  Operación ágil en huso horario CST con entregas remotas para América y Europa.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <span className="w-9 h-9 rounded-full bg-[#292626] border border-[#F5F1EB]/15 text-[#ED8738] inline-flex items-center justify-center">
+                  <Sparkles className="w-4 h-4" />
+                </span>
+                <h3 className="font-display font-medium text-base text-[#F5F1EB]">
+                  Criterio senior, resultados duraderos
+                </h3>
+                <p className="text-xs text-[#F5F1EB]/60 leading-relaxed">
+                  Activos 3D y motion escalables para reutilizar en futuras campañas sin empezar de cero.
+                </p>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-  );
-};
 
-/* ---------------------------- Proceso ----------------------------- */
-
-export const ProcessSection: React.FC = () => {
-  const [mode, setMode] = useState<ProcessMode>('spot');
-  const [stage, setStage] = useState(0);
-  const timeline = PROCESS_TIMELINES[mode];
-  const active = timeline.stages[Math.min(stage, timeline.stages.length - 1)];
-
-  return (
-    <section id="proceso" className="section bg-[var(--ink)]">
-      <div className="wrap">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHead
-            align="left"
-            eyebrow="Proceso"
-            title="Cómo se produce, etapa por etapa"
-            intro="Un cronograma real por tipo de proyecto. Elige la línea y revisa qué se entrega en cada fase antes de comprometer fechas."
-          />
-
-          <Reveal delay={120} className="shrink-0">
-            <div className="flex items-center gap-3 rounded-full border border-[color:var(--line)] px-4 py-3">
-              <Calendar className="h-4 w-4 text-[var(--brand)]" />
-              <span className="text-left">
-                <span className="block font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                  Plazo estimado
+          {/* Tarjeta derecha: Órbitas concéntricas rotando en torno al isotipo oficial de JOVAS */}
+          <div className="lg:col-span-6 rounded-[24px] bg-[#121010] border border-[#F5F1EB]/12 p-7 sm:p-11 flex flex-col justify-between overflow-hidden relative min-h-[460px]">
+            <div className="relative z-10 flex items-center justify-between gap-4">
+              <div>
+                <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#ED8738] block mb-1">
+                  PIPELINE INTEGRADO
                 </span>
-                <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--paper)]">
-                  {timeline.duration}
-                </span>
+                <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+                  Criterio humano, ejecución 3D ágil
+                </h3>
+              </div>
+              <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-[#292626] border border-[#F5F1EB]/14 text-[11px] text-[#F5F1EB]/75 tabular">
+                60 FPS · PBR
               </span>
             </div>
-          </Reveal>
-        </div>
 
-        <Reveal delay={80} className="mt-10">
-          <div className="card overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[color:var(--line)] p-4 sm:p-5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(Object.keys(PROCESS_TIMELINES) as ProcessMode[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => {
-                      setMode(key);
-                      setStage(0);
-                    }}
-                    className={`rounded-full px-3.5 py-2 font-mono text-[9px] uppercase tracking-[0.12em] transition-colors duration-300 ${
-                      mode === key
-                        ? 'bg-[var(--paper)] text-[#0f1011]'
-                        : 'border border-[color:var(--line)] text-[var(--muted)] hover:text-[var(--paper)]'
+            {/* Sistema orbital concéntrico CSS puro 60fps */}
+            <div className="relative flex-1 flex items-center justify-center py-10 min-h-[300px]">
+              {/* Órbita exterior */}
+              <div className="w-[268px] h-[268px] sm:w-[310px] sm:h-[310px] rounded-full border border-dashed border-[#F5F1EB]/18 relative orbit-cw">
+                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#292626] border border-[#F5F1EB]/20 text-[11px] font-medium text-[#F5F1EB] whitespace-nowrap">
+                  Blender 3D
+                </span>
+                <span className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#292626] border border-[#F5F1EB]/20 text-[11px] font-medium text-[#F5F1EB] whitespace-nowrap">
+                  After Effects
+                </span>
+                <span className="absolute top-1/2 -left-8 -translate-y-1/2 px-2.5 py-1 rounded-full bg-[#292626] border border-[#ED8738]/50 text-[11px] font-medium text-[#ED8738]">
+                  4K
+                </span>
+                <span className="absolute top-1/2 -right-9 -translate-y-1/2 px-2.5 py-1 rounded-full bg-[#292626] border border-[#ED8738]/50 text-[11px] font-medium text-[#ED8738]">
+                  GLB
+                </span>
+              </div>
+
+              {/* Órbita interior contra-rotación */}
+              <div className="absolute w-[176px] h-[176px] sm:w-[200px] sm:h-[200px] rounded-full border border-[#F5F1EB]/14 orbit-ccw">
+                <span className="absolute -top-2.5 right-6 w-2.5 h-2.5 rounded-full bg-[#ED8738]" />
+                <span className="absolute -bottom-2.5 left-6 w-2.5 h-2.5 rounded-full bg-[#C62F38]" />
+              </div>
+
+              {/* Núcleo: Isotipo oficial de JOVAS */}
+              <div className="absolute w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#292626] border border-[#F5F1EB]/20 flex items-center justify-center p-4">
+                <img
+                  src="/brand/isotipo-color.png"
+                  alt="Isotipo oficial JOVAS"
+                  width={72}
+                  height={72}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            </div>
+
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F5F1EB]/55 pt-2 border-t border-dashed border-[#F5F1EB]/12">
+              <span>Dirección creativa + Modelado + Animación + Post</span>
+              <span className="text-[#ED8738] font-medium">Un solo estudio</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== BLOQUE 8: POR QUÉ JOVAS + BENTO + GANTT + 01-04 (EXACTO A STEP_29_SHOT_4 & STEP_34_SHOT_1) ==================== */}
+      <section id="proceso" className="py-20 sm:py-28 px-3 sm:px-5 bg-[#121010] border-t border-[#F5F1EB]/10">
+        <div
+          ref={whyReveal.ref}
+          className={`max-w-[1440px] mx-auto space-y-14 sm:space-y-16 reveal-block ${
+            whyReveal.visible ? 'is-visible' : ''
+          }`}
+        >
+          {/* Cabecera centrada estilo Cosmos ("Why choose us") */}
+          <div className="text-center max-w-3xl mx-auto space-y-5">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
+              POR QUÉ ELEGIR JOVAS
+            </span>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[54px] text-[#F5F1EB] leading-[1.06] tracking-[-0.036em]">
+              Un estudio de motion y 3D que diseña, modela y entrega listo para publicar
+            </h2>
+            <p className="text-sm sm:text-base text-[#F5F1EB]/65 max-w-xl mx-auto">
+              Sin fricciones entre guion, modelado y postproducción. Comunicación clara en cada hito.
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={scrollToContact}
+                className="inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-7 py-3.5 transition-colors cursor-pointer"
+              >
+                Cotizar proyecto
+              </button>
+            </div>
+          </div>
+
+          {/* 2-Column Bento Row (exacto a Weekly Syncs + Red Dot de step_29_shot_4.png) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Izquierda: Revisiones semanales con tarjetas flotantes de horario */}
+            <div className="rounded-[24px] bg-[#292626] border border-[#F5F1EB]/12 p-7 sm:p-9 flex flex-col justify-between gap-8 min-h-[380px]">
+              <div className="space-y-3 max-w-md mx-auto w-full">
+                {[
+                  { time: '10:00 AM', label: 'Kickoff y aprobación de styleframes', tag: 'Hito 01' },
+                  { time: '02:00 PM', label: 'Revisión de animatic y ritmo de cámara', tag: 'Hito 02' },
+                  { time: '05:00 PM', label: 'Entrega de masters 4K y adaptaciones', tag: 'Hito 03' }
+                ].map((slot, idx) => (
+                  <div
+                    key={slot.time}
+                    className={`rounded-2xl bg-[#121010] border p-4 flex items-center justify-between gap-4 ${
+                      idx === 1 ? 'border-[#ED8738]/60 translate-x-2' : 'border-[#F5F1EB]/10'
                     }`}
                   >
-                    {PROCESS_TIMELINES[key].label}
-                  </button>
-                ))}
-              </div>
-
-              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                {timeline.stages.length} etapas · {timeline.duration}
-              </span>
-            </div>
-
-            {/* Gantt escritorio */}
-            <div className="hidden md:block">
-              <div className="grid grid-cols-3 border-b border-[color:var(--line)]">
-                {timeline.weekLabels.map((week) => (
-                  <div
-                    key={week}
-                    className="border-r border-[color:var(--line)] px-5 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)] last:border-r-0"
-                  >
-                    {week}
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="text-[11px] font-medium text-[#ED8738] tabular block">
+                        {slot.time}
+                      </span>
+                      <span className="text-xs sm:text-sm font-medium text-[#F5F1EB] block truncate">
+                        {slot.label}
+                      </span>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-lg bg-[#292626] border border-[#F5F1EB]/12 text-[10px] font-medium text-[#F5F1EB]/70 shrink-0 tabular">
+                      {slot.tag}
+                    </span>
                   </div>
                 ))}
               </div>
 
-              <div className="relative px-5 py-6">
-                <div className="pointer-events-none absolute inset-y-0 left-1/3 w-px bg-[color:var(--line)]" />
-                <div className="pointer-events-none absolute inset-y-0 left-2/3 w-px bg-[color:var(--line)]" />
+              <div className="space-y-1.5 pt-2">
+                <h3 className="font-display font-medium text-2xl text-[#F5F1EB]">
+                  Revisiones por hito
+                </h3>
+                <p className="text-sm text-[#F5F1EB]/65 max-w-md">
+                  Cada semana alineamos prioridades, revisamos avances reproducibles y cerramos
+                  aprobaciones sin correos interminables.
+                </p>
+              </div>
+            </div>
 
-                <div className="relative space-y-2.5">
-                  {timeline.stages.map((item, index) => {
-                    const isActive = stage === index;
-                    return (
-                      <div key={item.code} className="grid grid-cols-3 gap-3">
+            {/* Derecha: Visor 3D PBR / Activos en tiempo real */}
+            <div className="rounded-[24px] bg-[#292626] border border-[#F5F1EB]/12 p-7 sm:p-9 flex flex-col justify-between gap-6 min-h-[380px] overflow-hidden">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <span className="text-[11px] uppercase tracking-[0.14em] text-[#ED8738] font-medium block">
+                    TIEMPO REAL · WEBGL
+                  </span>
+                  <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+                    Activos 3D PBR listos para rotar 360°
+                  </h3>
+                </div>
+                <a
+                  href="/categoria/modelos-3d"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/categoria/modelos-3d');
+                  }}
+                  className="shrink-0 px-4 py-2 rounded-xl bg-[#121010] border border-[#F5F1EB]/18 hover:border-[#ED8738] text-xs font-medium text-[#F5F1EB] hover:text-[#ED8738] inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <span>Abrir visor</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <a
+                href="/categoria/modelos-3d"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('/categoria/modelos-3d');
+                }}
+                className="group relative aspect-[16/9] rounded-2xl overflow-hidden bg-[#121010] border border-[#F5F1EB]/12 hover:border-[#ED8738]/60 block transition-colors"
+              >
+                <img
+                  src={getPreviewForSlug['modelado-3d']}
+                  alt="Modelado 3D PBR y visor interactivo GLB"
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-[#121010]/90 border border-[#F5F1EB]/14 text-xs text-[#F5F1EB]">
+                  <span>3 modelos GLB activos (TOPO · ROBOT · Martillo)</span>
+                  <span className="text-[#ED8738] font-medium">360° ↗</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          {/* ==================== TIMELINE & PROCESS INTERACTIVE GANTT (EXACTO A .tl EN COSMOS) ==================== */}
+          <div className="rounded-[24px] bg-[#292626] border border-[#F5F1EB]/14 overflow-hidden">
+            {/* Header del tablero Gantt */}
+            <div className="p-6 sm:p-8 bg-[#121010]/60 border-b border-[#F5F1EB]/10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-1.5">
+                <h3 className="font-display font-medium text-2xl sm:text-3xl text-[#F5F1EB]">
+                  Cronograma y proceso
+                </h3>
+                <p className="text-sm text-[#F5F1EB]/70">
+                  Sin entregas a ciegas. <span className="text-[#F5F1EB] font-medium">Ves styleframes y movimiento real desde la primera semana</span> — luego cerramos iluminación y máster 4K.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-[#121010] border border-[#F5F1EB]/12">
+                  <img
+                    src={avatarSrc}
+                    alt="José Luis Vásquez"
+                    width={34}
+                    height={34}
+                    className="w-8 h-8 rounded-full object-cover border border-[#ED8738]/60"
+                  />
+                  <div className="leading-tight">
+                    <span className="text-xs font-medium text-[#F5F1EB] block">Tu contacto directo</span>
+                    <span className="text-[11px] text-[#F5F1EB]/55">Dirección, 3D y Motion</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-[#121010] border border-[#F5F1EB]/12">
+                  <Calendar className="w-4 h-4 text-[#ED8738]" />
+                  <div className="leading-tight">
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-[#F5F1EB]/50 block">
+                      TIEMPO ESTIMADO
+                    </span>
+                    <span className="text-sm font-semibold text-[#F5F1EB] tabular">
+                      {activeLine.duration}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Barra de pestañas + chips de alcance */}
+            <div className="px-6 sm:px-8 py-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[#F5F1EB]/10">
+              <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#121010] border border-[#F5F1EB]/10">
+                {GANTT_LINES.map((line, idx) => {
+                  const active = idx === ganttLineIdx;
+                  return (
+                    <button
+                      key={line.id}
+                      type="button"
+                      onClick={() => {
+                        setGanttLineIdx(idx);
+                        setSelectedPhaseIdx(Math.min(2, line.phases.length - 1));
+                      }}
+                      className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#F5F1EB] text-[#121010] font-semibold'
+                          : 'text-[#F5F1EB]/70 hover:text-[#F5F1EB]'
+                      }`}
+                    >
+                      {line.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {activeLine.chips.map((chip) => (
+                  <span
+                    key={chip}
+                    className="px-3 py-1 rounded-full bg-[#121010] border border-[#F5F1EB]/12 text-[11px] text-[#F5F1EB]/70"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Grilla Gantt W1..W6 con conectores verticales y barras clicables */}
+            <div className="p-6 sm:p-8 relative">
+              {/* Cabeceras verticales W1..W6 */}
+              <div className="hidden md:grid grid-cols-6 text-[11px] uppercase tracking-[0.12em] text-[#F5F1EB]/40 pb-4 mb-2 border-b border-dashed border-[#F5F1EB]/12 tabular">
+                <span>ETAPA 01</span>
+                <span>ETAPA 02</span>
+                <span>ETAPA 03</span>
+                <span>ETAPA 04</span>
+                <span>ETAPA 05</span>
+                <span>CIERRE</span>
+              </div>
+
+              <div className="relative space-y-2.5">
+                {activeLine.phases.map((phase, idx) => {
+                  const isSelected = idx === selectedPhaseIdx;
+                  return (
+                    <div key={phase.code} className="relative">
+                      <div className="md:relative md:h-[54px]">
                         <button
                           type="button"
-                          onClick={() => setStage(index)}
-                          style={{ gridColumn: `${Math.min(item.column, 3)} / span 1` }}
-                          className={`group flex items-center justify-between gap-3 rounded-[12px] px-4 py-3.5 text-left transition-all duration-300 ${
-                            isActive
-                              ? 'btn-grad'
-                              : 'border border-[color:var(--line)] bg-[var(--ink-2)] hover:border-[rgba(233,230,223,0.26)]'
+                          onClick={() => setSelectedPhaseIdx(idx)}
+                          style={{
+                            left: `${phase.leftPct}%`,
+                            width: `${phase.widthPct}%`
+                          }}
+                          className={`w-full md:w-auto md:absolute md:top-0 h-[52px] px-4 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#121010] border-[#ED8738] text-[#F5F1EB]'
+                              : phase.highlight
+                              ? 'bg-[#121010] border-[#ED8738]/70 text-[#F5F1EB] hover:border-[#ED8738]'
+                              : 'bg-[#121010]/75 border-[#F5F1EB]/14 text-[#F5F1EB]/85 hover:border-[#F5F1EB]/40'
                           }`}
                         >
-                          <span className="flex min-w-0 items-center gap-2.5">
-                            <span
-                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                                isActive ? 'bg-[var(--brand)]' : 'bg-[rgba(233,230,223,0.25)]'
-                              }`}
-                            />
-                            <span className="truncate text-[13px] text-[var(--paper)]">{item.name}</span>
-                          </span>
-                          <span className="font-mono text-[9px] tracking-[0.1em] text-[var(--muted)]">
-                            {item.code}
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="font-display font-medium text-xs sm:text-sm truncate">
+                              {phase.label}
+                            </span>
+                            {phase.badge && (
+                              <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-[#ED8738]/15 border border-[#ED8738]/40 text-[10px] font-semibold uppercase tracking-wider text-[#ED8738] shrink-0">
+                                {phase.badge}
+                              </span>
+                            )}
+                          </div>
+                          <span
+                            className={`text-xs tabular shrink-0 ${
+                              isSelected || phase.highlight ? 'text-[#ED8738] font-semibold' : 'text-[#F5F1EB]/45'
+                            }`}
+                          >
+                            {phase.code}
                           </span>
                         </button>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
 
-            {/* Lista móvil */}
-            <div className="divide-y divide-[color:var(--line)] md:hidden">
-              {timeline.stages.map((item, index) => {
-                const isActive = stage === index;
-                return (
-                  <button
-                    key={item.code}
-                    type="button"
-                    onClick={() => setStage(index)}
-                    className={`flex w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors ${
-                      isActive ? 'bg-[rgba(237,135,56,0.08)]' : ''
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span
-                        className={`font-mono text-[10px] ${
-                          isActive ? 'text-[var(--brand)]' : 'text-[var(--muted)]'
-                        }`}
-                      >
-                        {item.code}
+                      {idx < activeLine.phases.length - 1 && (
+                        <div
+                          className="hidden md:flex items-center text-[#F5F1EB]/30 h-3"
+                          style={{ paddingLeft: `${Math.min(phase.leftPct + 6, 86)}%` }}
+                          aria-hidden="true"
+                        >
+                          <ArrowDown className="w-3 h-3" />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Panel de detalle en vivo de la etapa activa (exacto a .tl-det en step_34_shot_1.png) */}
+              <div className="mt-8 pt-6 border-t border-dashed border-[#F5F1EB]/14 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-7 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="font-display font-semibold text-lg text-[#F5F1EB]">
+                      {activePhase.label}
+                    </span>
+                    {activePhase.badge && (
+                      <span className="px-2.5 py-0.5 rounded bg-[#121010] border border-[#ED8738]/40 text-[10px] uppercase tracking-wider text-[#ED8738]">
+                        {activePhase.badge}
                       </span>
-                      <span className="text-[13px] text-[var(--paper)]">{item.name}</span>
+                    )}
+                    <span className="inline-flex items-center gap-1 text-xs text-[#F5F1EB]/55 tabular">
+                      <Clock className="w-3 h-3" />
+                      {activePhase.weeks}
                     </span>
-                    <span className="font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted)]">
-                      {item.week}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Detalle de la etapa activa */}
-            <div className="grid gap-6 border-t border-[color:var(--line)] p-5 sm:p-7 lg:grid-cols-12 lg:items-start">
-              <div className="lg:col-span-7">
-                <div className="flex items-center gap-3">
-                  <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--brand)]">
-                    Etapa {active.code}
-                  </span>
-                  <span className="h-px w-8 bg-[color:var(--line)]" />
-                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                    {active.week}
+                  </div>
+                  <p className="text-sm text-[#F5F1EB]/75 leading-relaxed max-w-2xl">
+                    {activePhase.summary}
+                  </p>
+                  <span className="text-xs text-[#F5F1EB]/45 block pt-1">
+                    {activePhase.owner}
                   </span>
                 </div>
-                <h3 className="display-3 mt-2 text-[var(--paper)]">{active.name}</h3>
-                <p className="mt-2 max-w-[56ch] text-[13.5px] leading-relaxed text-[var(--muted)]">
-                  {active.checkpoint}
-                </p>
-              </div>
 
-              <div className="lg:col-span-5">
-                <div className="rounded-[14px] border border-[color:var(--line)] bg-[var(--ink-2)] p-4">
-                  <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                    Entregable de la fase
+                <div className="lg:col-span-5 space-y-2">
+                  <span className="text-[11px] uppercase tracking-[0.14em] text-[#F5F1EB]/45 block">
+                    Entregable clave
                   </span>
-                  <p className="mt-1.5 text-[14px] text-[var(--paper)]">{active.deliverable}</p>
-                  <div className="mt-3 flex items-center justify-between border-t border-[color:var(--line)] pt-3 font-mono text-[8.5px] uppercase tracking-[0.1em] text-[var(--muted)]">
-                    <span>Dos rondas de revisión</span>
-                    <span>{mode === 'pbr' ? 'PBR workflow' : '4K · 60 fps'}</span>
-                  </div>
+                  <ul className="space-y-2">
+                    {activePhase.deliverables.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm text-[#F5F1EB]/85">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#ED8738] mt-2 shrink-0" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>
           </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-};
 
-/* ---------------------------- Perfil ------------------------------ */
+          {/* ==================== 4 TARJETAS DE FILOSOFÍA 01-04 (EXACTO A .dx-ph EN STEP_34_SHOT_1) ==================== */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {PHILOSOPHY_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.num}
+                  className="rounded-[20px] bg-[#292626] border border-[#F5F1EB]/10 hover:border-[#ED8738]/60 p-6 sm:p-7 flex flex-col justify-between gap-10 min-h-[340px] transition-colors"
+                >
+                  <div className="flex items-start justify-between">
+                    <span className="w-11 h-11 rounded-full bg-[#121010] border border-[#F5F1EB]/14 text-[#ED8738] inline-flex items-center justify-center">
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <span className="text-xs text-[#F5F1EB]/45 tabular">{card.num}</span>
+                  </div>
 
-export const ProfileSection: React.FC = () => {
-  const { profile } = usePortfolio();
-
-  const bio =
-    profile.bioParagraphs && profile.bioParagraphs.length > 0
-      ? profile.bioParagraphs
-      : [
-          'Soy José Luis Vásquez, motion designer y artista 3D detrás de JOVAS. Durante los últimos diez años he producido animación publicitaria, identidades en movimiento y modelado 3D para marcas comerciales y agencias.',
-          'Trabajo de forma directa con equipos de marketing y producción, desde el styleframe inicial hasta el render final en 4K o activos PBR.'
-        ];
-
-  return (
-    <section id="perfil" className="section bg-[var(--ink)]">
-      <div className="wrap">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="lg:col-span-5">
-            <div className="relative">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] border border-[color:var(--line)] bg-[var(--ink-2)]">
-                <img
-                  src={profile.avatarUrl || '/images/extracted-05.jpg'}
-                  alt={profile.name || 'José Luis Vásquez'}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-[50%_32%]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[rgba(15,16,17,0.65)] via-transparent to-transparent" />
-                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
-                  <div>
-                    <p className="text-[14px] text-[var(--paper)]">
-                      {profile.name || 'José Luis Vásquez'}
-                    </p>
-                    <p className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[rgba(233,230,223,0.7)]">
-                      Motion designer &amp; artista 3D
+                  <div className="space-y-3">
+                    <h3 className="font-display font-medium text-xl text-[#F5F1EB] leading-snug">
+                      {card.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#F5F1EB]/65 leading-relaxed">
+                      {card.body}
                     </p>
                   </div>
-                  <span className="rounded-full bg-[rgba(15,16,17,0.6)] px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-[var(--paper)] backdrop-blur">
-                    SV · GMT-6
-                  </span>
                 </div>
-              </div>
-
-              <div className="absolute -right-3 -top-3 hidden rounded-full border border-[color:var(--line)] bg-[rgba(15,16,17,0.85)] px-3 py-1.5 backdrop-blur sm:block">
-                <span className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                  Estudio independiente
-                </span>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="lg:col-span-7">
-            <Reveal>
-              <span className="eyebrow">
-                <span className="dot" />
-                Estudio
-              </span>
-            </Reveal>
-
-            <Reveal delay={80}>
-              <h2 className="display display-2 mt-5 text-[var(--paper)]">
-                Dirección visual y ejecución técnica en la misma persona.
-              </h2>
-            </Reveal>
-
-            <div className="mt-6 space-y-4">
-              {bio.map((paragraph, index) => (
-                <Reveal key={index} delay={120 + index * 60}>
-                  <p className="max-w-[58ch] text-[14px] leading-relaxed text-[var(--muted)]">
-                    {paragraph}
-                  </p>
-                </Reveal>
-              ))}
-            </div>
-
-            <Reveal delay={220} className="mt-8 grid grid-cols-2 gap-4 border-t border-[color:var(--line)] pt-6 sm:grid-cols-3">
-              <div>
-                <span className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                  Experiencia
-                </span>
-                <p className="mt-1 text-[15px] text-[var(--paper)]">
-                  {profile.experienceYears || '10 años'}
-                </p>
-              </div>
-              <div>
-                <span className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                  Producción
-                </span>
-                <p className="mt-1 text-[15px] text-[var(--paper)]">
-                  {profile.projectsCompletedCount || '+120'} piezas
-                </p>
-              </div>
-              <div>
-                <span className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                  Cobertura
-                </span>
-                <p className="mt-1 text-[15px] text-[var(--paper)]">El Salvador · Global</p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={280} className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' })}
-                className="btn btn-grad"
-              >
-                <span className="btn-grad-glow" aria-hidden="true" />
-                Hablemos de tu proyecto
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
-              <img
-                src="/brand/logo-horizontal-color.png"
-                alt="JOVAS"
-                loading="lazy"
-                width={132}
-                height={48}
-                className="h-8 w-auto object-contain opacity-80"
-              />
-            </Reveal>
+              );
+            })}
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };

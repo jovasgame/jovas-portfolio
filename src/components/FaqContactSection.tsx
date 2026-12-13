@@ -1,374 +1,328 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Copy, Plus } from 'lucide-react';
+import { CheckCircle2, Plus } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { trackContactClick } from '../utils/analyticsTracker';
-import { AvailBadge, Reveal, SplitWords } from './ui/Primitives';
+import { AskAiSection } from './CosmosPrimitives';
 
-const FAQS = [
+interface FaqItem {
+  q: string;
+  a: string;
+}
+
+const HOME_FAQS: FaqItem[] = [
   {
-    q: '¿Qué tipo de proyectos puedo contratar con JOVAS?',
-    a: 'Produzco spots publicitarios 2D/3D, animación de logotipos e identidad en movimiento, modelado de producto y personajes con materiales PBR, así como arte conceptual y styleframes para campañas de marcas y agencias.'
-  },
-  {
-    q: '¿Cómo se define la cotización y el plazo de entrega?',
-    a: 'Cada presupuesto se calcula según duración, complejidad técnica (2D, 3D o híbrido), número de formatos y fecha objetivo. Una animación de logotipo suele tomar entre 5 y 10 días; un spot comercial completo entre 2 y 3 semanas.'
+    q: '¿Cuánto tiempo toma producir un spot comercial o animación 3D?',
+    a: 'Un logo animado o pieza corta suele entregarse en 1 a 2 semanas; un spot comercial de 15 a 45 segundos con modelado y lookdev 3D toma entre 2 y 3 semanas desde la aprobación del brief y los styleframes.'
   },
   {
     q: '¿Trabajas con empresas y agencias fuera de El Salvador?',
-    a: 'Sí. Opero de forma remota con equipos en Centroamérica, Norteamérica y Europa (zona horaria CST / UTC-6), con entregables organizados en la nube y revisiones programadas por etapa.'
+    a: 'Sí. Toda la operación es remota en horario CST con reuniones ordenadas por hito, compartiendo styleframes, animatics y renders descargables en la nube para equipos en Centroamérica, Norteamérica y Europa.'
   },
   {
-    q: '¿En qué formatos entregas los archivos finales?',
-    a: 'Video master en 4K o Full HD (ProRes y MP4 H.264), versiones adaptadas en 16:9, 1:1 y 9:16 para pauta digital, piezas con canal alfa transparente cuando aplica, y modelos 3D en formato GLB/FBX.'
+    q: '¿Qué entregables recibo al finalizar el proyecto?',
+    a: 'Masters en 4K o 1080p (ProRes 422 y MP4 H.264), versiones adaptadas a 16:9, 1:1 y 9:16 si el alcance lo incluye, piezas en canal alfa transparente para logotipos y archivos GLB PBR cuando el proyecto es 3D interactivo.'
   },
   {
-    q: '¿Cuántas rondas de revisión se incluyen?',
-    a: 'Cada proyecto se aprueba por fases (styleframe, animatic y render final) incluyendo dos rondas de ajustes estructurados por etapa para evitar sorpresas antes del render definitivo.'
+    q: '¿Cómo funciona el proceso de revisiones para evitar sorpresas?',
+    a: 'Dividimos la producción en hitos verificables: 1) Brief y styleframes, 2) Animatic o clay render en movimiento, 3) Render y composición final. Cada hito incluye rondas ordenadas de ajuste antes de pasar a la siguiente etapa.'
   },
   {
-    q: '¿Cómo empezamos un proyecto?',
-    a: 'Completa el formulario de tres campos aquí abajo indicando el tipo de pieza, formato y fecha estimada. Respondo en menos de 24 horas hábiles con disponibilidad y propuesta técnica.'
+    q: '¿Puedes integrarte como partner 3D/Motion para una agencia creativa?',
+    a: 'Sí. Colaboro habitualmente con agencias y productoras ejecutando styleframes de pitch, modelado de producto, animación 2D/3D y composición bajo confidencialidad y cumplimiento estricto de calendario.'
+  },
+  {
+    q: '¿Necesito tener el guion o modelos 3D listos antes de cotizar?',
+    a: 'No es indispensable. Con tu objetivo comercial, referencias visuales, manual de marca o fotografías del producto puedo estructurar el guion visual, modelar desde cero y proponerte el alcance exacto.'
+  },
+  {
+    q: '¿Qué necesito enviar para recibir una cotización clara?',
+    a: 'Tipo de pieza (spot, logo 3D, modelado de producto, ilustración o activos GLB), duración o cantidad de piezas aproximada, fecha objetivo y cualquier referencia visual. Respondo con alcance, tiempos y presupuesto.'
+  },
+  {
+    q: '¿Los modelos 3D producidos pueden usarse también en mi sitio web?',
+    a: 'Sí. Si lo defines al inicio, optimizo la geometría y los mapas PBR para exportar tanto renders publicitarios 4K como un archivo GLB ligero listo para visores 360° en navegador.'
   }
 ];
 
-export const FaqContactSection: React.FC = () => {
-  const { profile, addContactMessage } = usePortfolio();
-  const [open, setOpen] = useState<number | null>(0);
+interface FaqContactSectionProps {
+  customFaqs?: FaqItem[];
+  showAskAi?: boolean;
+  eyebrow?: string;
+}
 
+export const FaqContactSection: React.FC<FaqContactSectionProps> = ({
+  customFaqs,
+  showAskAi = true,
+  eyebrow = 'PREGUNTAS FRECUENTES'
+}) => {
+  const { addContactMessage } = usePortfolio();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [website, setWebsite] = useState('');
-  const [isSending, setIsSending] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [details, setDetails] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-  const [copied, setCopied] = useState(false);
 
-  const primaryEmail = profile.email || 'jose.vasquez942122@gmail.com';
-  const whatsappDisplay = '+503 7255 4916';
-  const whatsappUrl = 'https://wa.me/50372554916';
+  const faqs = customFaqs && customFaqs.length > 0 ? customFaqs : HOME_FAQS;
 
-  const copyEmail = () => {
-    try {
-      navigator.clipboard.writeText(primaryEmail);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
-    } catch {}
+  const scrollToForm = () => {
+    const el = document.getElementById('contacto');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim() || isSending) return;
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (honeypot.trim()) return;
+    if (!name.trim() || !email.trim() || !details.trim()) {
+      setStatus('error');
+      setErrorMsg('Completa los tres campos para enviar tu solicitud.');
+      return;
+    }
 
+    setStatus('submitting');
     setErrorMsg('');
-    setIsSending(true);
-    const result = await addContactMessage({
-      name: name.trim(),
-      email: email.trim(),
-      projectType: 'Consulta B2B',
-      budget: 'Por definir',
-      message: message.trim(),
-      website
-    });
-    setIsSending(false);
 
-    if (result.ok) {
-      setSubmitted(true);
+    try {
+      const result = await addContactMessage({
+        name: name.trim(),
+        email: email.trim(),
+        projectType: 'Cotización de proyecto',
+        message: details.trim(),
+        website: honeypot
+      });
+
+      if (!result.ok) {
+        throw new Error(result.error || 'No se pudo enviar el mensaje.');
+      }
+
+      setStatus('sent');
       setName('');
       setEmail('');
-      setMessage('');
-    } else {
-      setErrorMsg(
-        result.error || 'No se pudo enviar la solicitud. Puedes escribir directamente por correo o WhatsApp.'
-      );
+      setDetails('');
+    } catch (err: any) {
+      setStatus('error');
+      setErrorMsg(err?.message || 'Error de conexión. Intenta nuevamente o escribe directo al correo.');
     }
   };
 
   return (
     <>
-      {/* ------------------------------- FAQ ------------------------------- */}
-      <section id="faq" className="section bg-[var(--ink)]">
-        <div className="wrap">
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-4">
-              <Reveal>
-                <span className="eyebrow">
-                  <span className="dot" />
-                  Preguntas frecuentes
-                </span>
-              </Reveal>
-              <SplitWords
-                as="h2"
-                text="Lo que suele preguntar un cliente antes de escribir"
-                className="display display-2 mt-5 max-w-[16ch] text-[var(--paper)]"
-                stagger={22}
-              />
-              <Reveal delay={120}>
-                <p className="lead mt-5 max-w-[36ch]">
-                  Si tu duda no aparece aquí, escríbeme directamente: respondo en menos de 24 horas hábiles.
-                </p>
-              </Reveal>
-              <Reveal delay={180} className="mt-6">
-                <a
-                  href={`mailto:${primaryEmail}`}
-                  onClick={() => trackContactClick()}
-                  className="link-line text-[13px]"
+      {/* ==================== BLOQUE 9: FAQ ACORDEÓN 880px (EXACTO A COSMOS BLOCK 10) ==================== */}
+      <section id="faq" className="py-20 sm:py-28 px-3 sm:px-5 bg-[#292626] border-t border-[#F5F1EB]/10">
+        <div className="max-w-[880px] mx-auto space-y-10">
+          <div className="text-center space-y-3">
+            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#F5F1EB]/50 block">
+              {eyebrow}
+            </span>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl text-[#F5F1EB] tracking-[-0.035em]">
+              Preguntas frecuentes
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {faqs.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className={`rounded-2xl bg-[#121010] border transition-colors overflow-hidden ${
+                    isOpen ? 'border-[#ED8738]/60' : 'border-[#F5F1EB]/10 hover:border-[#F5F1EB]/25'
+                  }`}
                 >
-                  {primaryEmail}
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </Reveal>
-            </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full px-5 sm:px-7 py-5 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer"
+                  >
+                    <div className="flex items-center gap-4 min-w-0">
+                      <span className="w-7 h-7 rounded-full bg-[#C62F38] text-[#F5F1EB] text-xs font-semibold inline-flex items-center justify-center shrink-0 tabular">
+                        {idx + 1}
+                      </span>
+                      <h3 className="font-display font-medium text-sm sm:text-lg text-[#F5F1EB] leading-snug">
+                        {item.q}
+                      </h3>
+                    </div>
+                    <span
+                      className={`w-8 h-8 rounded-full border border-[#F5F1EB]/15 inline-flex items-center justify-center shrink-0 text-[#F5F1EB] transition-transform duration-200 ${
+                        isOpen ? 'rotate-45 border-[#ED8738] text-[#ED8738]' : ''
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </span>
+                  </button>
 
-            <div className="lg:col-span-8">
-              <div className="border-t border-[color:var(--line)]">
-                {FAQS.map((item, index) => {
-                  const isOpen = open === index;
-                  return (
-                    <Reveal key={item.q} delay={Math.min(index, 3) * 50}>
-                      <div className="border-b border-[color:var(--line)]">
-                        <button
-                          type="button"
-                          onClick={() => setOpen(isOpen ? null : index)}
-                          aria-expanded={isOpen}
-                          className="group flex w-full items-center justify-between gap-6 py-5 text-left sm:py-6"
-                        >
-                          <span className="flex items-start gap-4 sm:gap-6">
-                            <span className="pt-1 font-mono text-[9px] tracking-[0.12em] text-[var(--muted)]">
-                              {String(index + 1).padStart(2, '0')}
-                            </span>
-                            <span
-                              className={`text-[15px] leading-snug transition-colors duration-300 sm:text-[16.5px] ${
-                                isOpen ? 'text-[var(--paper)]' : 'text-[rgba(233,230,223,0.78)] group-hover:text-[var(--paper)]'
-                              }`}
-                            >
-                              {item.q}
-                            </span>
-                          </span>
-                          <span
-                            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-500 ${
-                              isOpen
-                                ? 'rotate-45 border-transparent bg-[var(--brand)] text-[#0f1011]'
-                                : 'border-[color:var(--line)] text-[var(--muted)] group-hover:border-[rgba(233,230,223,0.3)]'
-                            }`}
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </span>
-                        </button>
+                  {isOpen && (
+                    <div className="px-5 sm:px-7 pb-6 pl-16 sm:pl-[72px] text-sm text-[#F5F1EB]/75 leading-relaxed">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
 
-                        <div
-                          className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                          style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
-                        >
-                          <div className="overflow-hidden">
-                            <p className="max-w-[62ch] pb-6 pl-9 text-[13.5px] leading-relaxed text-[var(--muted)] sm:pl-11 sm:text-[14px]">
-                              {item.a}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </Reveal>
-                  );
-                })}
-              </div>
+          {/* Tarjeta inferior "¿Aún tienes dudas?" exacta a Cosmos */}
+          <div className="rounded-2xl bg-[#121010] border border-[#F5F1EB]/12 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="space-y-1">
+              <h3 className="font-display font-medium text-xl text-[#F5F1EB]">
+                ¿Aún tienes dudas técnicas sobre tu proyecto?
+              </h3>
+              <p className="text-sm text-[#F5F1EB]/60">
+                Cuéntame formato, plazos y objetivo; te respondo directamente con una propuesta clara.
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={scrollToForm}
+              className="shrink-0 inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
+            >
+              Cotizar proyecto
+            </button>
           </div>
         </div>
       </section>
 
-      {/* ----------------------------- Contacto ---------------------------- */}
-      <section id="contacto" className="section bg-[var(--ink)] pt-0">
-        <div className="wrap">
-          <div className="card relative overflow-hidden">
-            <div className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(139,123,255,0.16),transparent_62%)] blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-32 left-1/3 h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(237,135,56,0.12),transparent_64%)] blur-2xl" />
+      {/* ==================== BLOQUE 10: ASK AI (4 TARJETAS COSMOS) ==================== */}
+      {showAskAi && <AskAiSection />}
 
-            <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:gap-14 lg:p-14">
-              <div className="lg:col-span-5">
-                <AvailBadge label="Agenda abierta" />
-                <SplitWords
-                  as="h2"
-                  text="¿Tienes una campaña en mente?"
-                  className="display display-2 mt-5 max-w-[13ch] text-[var(--paper)]"
-                  stagger={26}
-                />
-                <p className="lead mt-5 max-w-[38ch]">
-                  Comparte alcance, formato y fecha objetivo. Te respondo con disponibilidad y una propuesta
-                  técnica clara, sin intermediarios.
-                </p>
+      {/* ==================== BLOQUE 11: CTA DE CIERRE + FORMULARIO EXACTO DE 3 CAMPOS ==================== */}
+      <section id="contacto" className="py-16 sm:py-24 px-3 sm:px-5 bg-[#292626]">
+        <div className="max-w-[1440px] mx-auto rounded-[24px] sm:rounded-[30px] bg-[#121010] border border-[#F5F1EB]/12 p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          {/* Izquierda (6 cols): Mensaje monumental de cierre */}
+          <div className="lg:col-span-6 space-y-6">
+            <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#ED8738]">
+              <span className="w-2 h-2 rounded-full bg-[#ED8738] online-pulse" aria-hidden="true" />
+              <span>DISPONIBILIDAD PARA PROYECTOS</span>
+            </span>
 
-                <div className="mt-8 space-y-0 border-t border-[color:var(--line)]">
-                  <div className="flex items-center justify-between gap-4 border-b border-[color:var(--line)] py-4">
-                    <div className="min-w-0">
-                      <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                        Correo directo
-                      </span>
-                      <a
-                        href={`mailto:${primaryEmail}`}
-                        onClick={() => trackContactClick()}
-                        className="mt-0.5 block truncate text-[14px] text-[var(--paper)] transition-colors hover:text-[var(--brand)]"
-                      >
-                        {primaryEmail}
-                      </a>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={copyEmail}
-                      aria-label="Copiar correo"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[color:var(--line)] text-[var(--muted)] transition-colors hover:border-[rgba(233,230,223,0.3)] hover:text-[var(--paper)]"
-                    >
-                      {copied ? <Check className="h-3.5 w-3.5 text-[var(--brand)]" /> : <Copy className="h-3.5 w-3.5" />}
-                    </button>
-                  </div>
+            <h2 className="font-display font-medium text-3xl sm:text-5xl lg:text-[54px] text-[#F5F1EB] leading-[1.04] tracking-[-0.036em]">
+              Inicia tu próximo proyecto audiovisual con JOVAS.
+            </h2>
 
-                  <div className="flex items-center justify-between gap-4 border-b border-[color:var(--line)] py-4">
-                    <div>
-                      <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                        WhatsApp
-                      </span>
-                      <p className="mt-0.5 text-[14px] text-[var(--paper)]">{whatsappDisplay}</p>
-                    </div>
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackContactClick()}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[color:var(--line)] px-3.5 font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--paper)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
-                    >
-                      Abrir chat
-                      <ArrowUpRight className="h-3 w-3" />
-                    </a>
-                  </div>
-                </div>
+            <p className="text-sm sm:text-base text-[#F5F1EB]/70 max-w-lg leading-relaxed">
+              Comparte el tipo de pieza, plazo estimado y objetivo comercial. Respondo directamente con
+              alcance, cronograma por hitos y presupuesto cerrado.
+            </p>
 
-                <div className="mt-6 flex items-center gap-3">
-                  <img
-                    src={profile.avatarUrl || '/images/extracted-05.jpg'}
-                    alt={profile.name || 'José Luis Vásquez'}
-                    width={38}
-                    height={38}
-                    className="h-[38px] w-[38px] rounded-full object-cover"
-                  />
-                  <div>
-                    <p className="text-[12.5px] text-[var(--paper)]">{profile.name || 'José Luis Vásquez'}</p>
-                    <p className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                      Responde en persona · no un bot
-                    </p>
-                  </div>
-                </div>
+            <div className="grid grid-cols-2 gap-4 pt-3 max-w-md border-t border-dashed border-[#F5F1EB]/14">
+              <div>
+                <span className="text-[11px] uppercase tracking-[0.12em] text-[#F5F1EB]/45 block">
+                  Respuesta habitual
+                </span>
+                <span className="text-sm font-medium text-[#F5F1EB]">Menos de 24 h hábiles</span>
               </div>
-
-              <div className="lg:col-span-7">
-                {submitted ? (
-                  <div className="flex h-full flex-col justify-center rounded-[16px] border border-[rgba(237,135,56,0.35)] bg-[rgba(237,135,56,0.05)] p-7">
-                    <span className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--brand)]">
-                      <Check className="h-3.5 w-3.5" />
-                      Solicitud registrada
-                    </span>
-                    <h3 className="display-3 mt-3 text-[var(--paper)]">Mensaje recibido.</h3>
-                    <p className="mt-2 max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--muted)]">
-                      Responderé a tu correo en menos de 24 horas hábiles con disponibilidad y propuesta
-                      técnica.
-                    </p>
-                    <div className="mt-6 flex flex-wrap items-center gap-5">
-                      <button
-                        type="button"
-                        onClick={() => setSubmitted(false)}
-                        className="link-line text-[12.5px]"
-                      >
-                        Enviar otra consulta
-                      </button>
-                      <a
-                        href={whatsappUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--muted)] transition-colors hover:text-[var(--paper)]"
-                      >
-                        Continuar por WhatsApp
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={submit} className="space-y-7" noValidate>
-                    <input
-                      type="text"
-                      name="website"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={website}
-                      onChange={(event) => setWebsite(event.target.value)}
-                      className="hidden"
-                      aria-hidden="true"
-                    />
-
-                    {errorMsg && (
-                      <div
-                        role="alert"
-                        className="rounded-xl border border-[rgba(198,47,56,0.5)] bg-[rgba(198,47,56,0.12)] px-4 py-3 text-[13px] text-[var(--paper)]"
-                      >
-                        {errorMsg}
-                      </div>
-                    )}
-
-                    <div className="grid gap-6 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                          Nombre y empresa
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          value={name}
-                          onChange={(event) => setName(event.target.value)}
-                          placeholder="Laura Méndez — Estudio Norte"
-                          className="mt-2 w-full border-b border-[color:var(--line)] bg-transparent pb-2.5 text-[14.5px] text-[var(--paper)] outline-none transition-colors placeholder:text-[rgba(233,230,223,0.3)] focus:border-[var(--brand)]"
-                        />
-                      </label>
-
-                      <label className="block">
-                        <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                          Correo electrónico
-                        </span>
-                        <input
-                          type="email"
-                          required
-                          value={email}
-                          onChange={(event) => setEmail(event.target.value)}
-                          placeholder="nombre@empresa.com"
-                          className="mt-2 w-full border-b border-[color:var(--line)] bg-transparent pb-2.5 text-[14.5px] text-[var(--paper)] outline-none transition-colors placeholder:text-[rgba(233,230,223,0.3)] focus:border-[var(--brand)]"
-                        />
-                      </label>
-                    </div>
-
-                    <label className="block">
-                      <span className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-[var(--muted)]">
-                        Detalles del proyecto
-                      </span>
-                      <textarea
-                        required
-                        rows={4}
-                        value={message}
-                        onChange={(event) => setMessage(event.target.value)}
-                        placeholder="Tipo de pieza (spot, logo 3D, modelo PBR), formato y fecha estimada de entrega."
-                        className="mt-2 w-full resize-y border-b border-[color:var(--line)] bg-transparent pb-2.5 text-[14.5px] leading-relaxed text-[var(--paper)] outline-none transition-colors placeholder:text-[rgba(233,230,223,0.3)] focus:border-[var(--brand)]"
-                      />
-                    </label>
-
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <button type="submit" disabled={isSending} className="btn btn-grad disabled:opacity-60">
-                        <span className="btn-grad-glow" aria-hidden="true" />
-                        {isSending ? 'Enviando…' : 'Enviar consulta'}
-                        <ArrowUpRight className="h-4 w-4" />
-                      </button>
-                      <span className="font-mono text-[8.5px] uppercase leading-relaxed tracking-[0.12em] text-[var(--muted)]">
-                        Respuesta &lt; 24 h · NDA disponible
-                      </span>
-                    </div>
-                  </form>
-                )}
+              <div>
+                <span className="text-[11px] uppercase tracking-[0.12em] text-[#F5F1EB]/45 block">
+                  Modalidad
+                </span>
+                <span className="text-sm font-medium text-[#F5F1EB]">Proyecto cerrado o partner</span>
               </div>
             </div>
+          </div>
+
+          {/* Derecha (6 cols): Formulario obligatorio de exactamente 3 campos */}
+          <div className="lg:col-span-6">
+            {status === 'sent' ? (
+              <div className="rounded-2xl bg-[#292626] border border-[#ED8738]/50 p-8 text-center space-y-4">
+                <CheckCircle2 className="w-10 h-10 text-[#ED8738] mx-auto" />
+                <h3 className="font-display font-medium text-2xl text-[#F5F1EB]">
+                  Brief recibido correctamente
+                </h3>
+                <p className="text-sm text-[#F5F1EB]/75 max-w-md mx-auto">
+                  Gracias por escribir. Revisaré los detalles de tu proyecto y te responderé por correo
+                  con una propuesta de alcance y tiempos.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setStatus('idle')}
+                  className="inline-flex items-center justify-center rounded-xl bg-[#F5F1EB] text-[#121010] hover:bg-[#ED8738] font-semibold text-xs px-5 py-2.5 transition-colors cursor-pointer"
+                >
+                  Enviar otra consulta
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="rounded-2xl bg-[#292626] border border-[#F5F1EB]/12 p-6 sm:p-8 space-y-5"
+              >
+                {/* Campo honeypot anti-spam oculto */}
+                <input
+                  type="text"
+                  name="website"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  className="hidden"
+                  aria-hidden="true"
+                />
+
+                {/* Campo 1 */}
+                <div className="space-y-1.5">
+                  <label htmlFor="contact-name" className="text-xs font-medium text-[#F5F1EB]/80 block">
+                    Nombre y empresa
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ej. Andrea Morales — Agencia Norte"
+                    className="w-full rounded-xl bg-[#121010] border border-[#F5F1EB]/14 focus:border-[#ED8738] px-4 py-3 text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 transition-colors"
+                  />
+                </div>
+
+                {/* Campo 2 */}
+                <div className="space-y-1.5">
+                  <label htmlFor="contact-email" className="text-xs font-medium text-[#F5F1EB]/80 block">
+                    Correo electrónico
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="tu@empresa.com"
+                    className="w-full rounded-xl bg-[#121010] border border-[#F5F1EB]/14 focus:border-[#ED8738] px-4 py-3 text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 transition-colors"
+                  />
+                </div>
+
+                {/* Campo 3 */}
+                <div className="space-y-1.5">
+                  <label htmlFor="contact-message" className="text-xs font-medium text-[#F5F1EB]/80 block">
+                    Detalles del proyecto
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    required
+                    rows={4}
+                    value={details}
+                    onChange={(e) => setDetails(e.target.value)}
+                    placeholder="Tipo de pieza (spot 3D, logo animado, modelado PBR...), duración o cantidad y fecha ideal de entrega."
+                    className="w-full rounded-xl bg-[#121010] border border-[#F5F1EB]/14 focus:border-[#ED8738] px-4 py-3 text-sm text-[#F5F1EB] placeholder-[#F5F1EB]/35 transition-colors resize-none"
+                  />
+                </div>
+
+                {status === 'error' && errorMsg && (
+                  <p className="text-xs text-[#C62F38] font-medium" role="alert">
+                    {errorMsg}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={status === 'submitting'}
+                  className="w-full inline-flex items-center justify-center rounded-xl bg-[#ED8738] text-[#121010] hover:bg-[#F5F1EB] disabled:opacity-60 font-semibold text-sm px-6 py-4 transition-colors cursor-pointer"
+                >
+                  {status === 'submitting' ? 'Enviando solicitud...' : 'Cotizar proyecto'}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </section>
