@@ -12,6 +12,8 @@ import {
 } from '../utils/router';
 import { FiveStarsBadge, OdometerNumber } from '../components/CosmosPrimitives';
 import { StickyWorksStack } from '../components/StickyWorksStack';
+import { ClientWorksSection } from '../components/ClientWorksSection';
+import { getClientWorks } from '../data/clientWorks';
 import { FaqContactSection } from '../components/FaqContactSection';
 
 interface CategoryPageProps {
@@ -39,6 +41,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const featuredLeadProject = categoryProjects[0] || null;
   const remainingProjects = categoryProjects.length > 1 ? categoryProjects.slice(1) : categoryProjects;
   const hasWorks = slug === 'fotografia' ? photos.length > 0 : categoryProjects.length > 0;
+  const clientGroups = useMemo(() => getClientWorks(slug), [slug]);
+  const hasAnyWorks = hasWorks || clientGroups.length > 0;
 
   const previewArtwork = useMemo(() => {
     if (slug === 'fotografia') {
@@ -123,11 +127,11 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
               </button>
               <button
                 type="button"
-                onClick={() => scrollToId(hasWorks ? 'obras-categoria' : 'metodologia')}
+                onClick={() => scrollToId(hasAnyWorks ? 'obras-categoria' : 'metodologia')}
                 className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-surface border border-line hover:border-accent text-sm font-medium text-ink/90 hover:text-accent transition-colors cursor-pointer"
               >
                 <span>
-                  {hasWorks ? `Ver obras de ${meta.shortLabel}` : `Ver enfoque de ${meta.shortLabel}`}
+                  {hasAnyWorks ? `Ver obras de ${meta.shortLabel}` : `Ver enfoque de ${meta.shortLabel}`}
                 </span>
                 <span className="w-5 h-5 rounded bg-ink text-paper inline-flex items-center justify-center">
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -291,7 +295,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
             </div>
           )}
 
-          {!hasWorks ? (
+          {!hasAnyWorks ? (
             <div className="max-w-3xl mx-auto rounded-[26px] bg-surface p-8 sm:p-12 text-center space-y-5">
               <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-accent block">
                 ARCHIVO EN CURADURÍA
@@ -324,7 +328,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                 </a>
               </div>
             </div>
-          ) : slug === 'fotografia' ? (
+          ) : !hasWorks ? null : slug === 'fotografia' ? (
             <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {photos.map((photo, idx) => (
                 <button
@@ -412,6 +416,13 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
 
               {/* Resto de obras de esta categoría en StickyWorksStack con efecto overlap */}
               {remainingProjects.length > 0 && <StickyWorksStack projects={remainingProjects} />}
+            </div>
+          )}
+
+          {/* Archivo real por cliente: mini-carrusel por cada marca trabajada */}
+          {clientGroups.length > 0 && (
+            <div className={hasWorks ? 'pt-15 sm:pt-20 border-t border-line' : ''}>
+              <ClientWorksSection category={slug} />
             </div>
           )}
         </div>
