@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { getDirectThumbnailUrl } from '../utils/mediaUtils';
@@ -13,6 +13,7 @@ import { FiveStarsBadge, OdometerNumber } from '../components/CosmosPrimitives';
 import { StickyWorksStack } from '../components/StickyWorksStack';
 import { ClientWorksSection } from '../components/ClientWorksSection';
 import { DynamicGridGallery } from '../components/DynamicGridGallery';
+import { PhotoLightbox } from '../components/PhotoLightbox';
 import { getClientWorks } from '../data/clientWorks';
 import { PHOTOGRAPHY_ITEMS } from '../data/photography';
 import { FaqContactSection } from '../components/FaqContactSection';
@@ -30,6 +31,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
   const { projects } = usePortfolio();
   const isPhotography = slug === 'fotografia';
   const isWideScreen = useMediaQuery('(min-width: 768px)');
+  const [activePhotoIndex, setActivePhotoIndex] = useState<number | null>(null);
   const photographyItems = useMemo(
     () =>
       PHOTOGRAPHY_ITEMS.map((photo) => ({
@@ -173,13 +175,20 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                     expandFactor={1.55}
                     rounded="rounded-2xl"
                     showTitles
+                    onItemClick={(_item, index) => setActivePhotoIndex(index)}
                     className="h-full"
                   />
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
-                  {photographyItems.map((photo) => (
-                    <figure key={photo.id} className="space-y-2">
+                  {photographyItems.map((photo, index) => (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      onClick={() => setActivePhotoIndex(index)}
+                      className="space-y-2 text-left cursor-pointer"
+                      aria-label={`Ver ${photo.title} en grande`}
+                    >
                       <div className="aspect-[4/3] rounded-xl overflow-hidden bg-surface">
                         <img
                           src={photo.src}
@@ -189,10 +198,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <figcaption className="text-xs text-ink/70 leading-snug">
-                        {photo.title}
-                      </figcaption>
-                    </figure>
+                      <span className="block text-xs text-ink/70 leading-snug">{photo.title}</span>
+                    </button>
                   ))}
                 </div>
               )}
@@ -355,6 +362,17 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
 
       {/* ==================== 4. CONTACTO 3 CAMPOS (las FAQ solo viven en la página de inicio) ==================== */}
       <FaqContactSection showFaq={false} />
+
+      {/* Visor a pantalla completa de la serie fotográfica */}
+      {activePhotoIndex !== null && PHOTOGRAPHY_ITEMS[activePhotoIndex] && (
+        <PhotoLightbox
+          item={PHOTOGRAPHY_ITEMS[activePhotoIndex]}
+          index={activePhotoIndex}
+          total={PHOTOGRAPHY_ITEMS.length}
+          onClose={() => setActivePhotoIndex(null)}
+          onNavigate={(index) => setActivePhotoIndex(index)}
+        />
+      )}
     </div>
   );
 };

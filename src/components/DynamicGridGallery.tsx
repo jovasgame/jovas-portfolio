@@ -20,6 +20,8 @@ export interface DynamicGridGalleryProps {
   rounded?: string;
   /** Muestra el nombre de la foto al pasar el cursor */
   showTitles?: boolean;
+  /** Se dispara al pulsar una celda (abrir visor, etc.) */
+  onItemClick?: (item: GalleryItem, index: number) => void;
   className?: string;
 }
 
@@ -38,6 +40,7 @@ export const DynamicGridGallery: React.FC<DynamicGridGalleryProps> = ({
   expandFactor = 1.95,
   rounded = 'rounded-none',
   showTitles = true,
+  onItemClick,
   className = ''
 }) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -95,10 +98,13 @@ export const DynamicGridGallery: React.FC<DynamicGridGalleryProps> = ({
           const isHovered = hoveredIndex === index;
 
           return (
-            <div
+            <button
               key={item.id ?? index}
+              type="button"
               onMouseEnter={() => handleEnter(index)}
-              className={`relative w-full h-full overflow-hidden ${rounded} cursor-pointer select-none bg-paper group`}
+              onClick={() => onItemClick?.(item, index)}
+              aria-label={item.title ? `Ver ${item.title}` : `Ver fotografía ${index + 1}`}
+              className={`relative w-full h-full p-0 border-0 overflow-hidden ${rounded} cursor-pointer select-none bg-paper group`}
             >
               <img
                 src={item.src}
@@ -123,7 +129,7 @@ export const DynamicGridGallery: React.FC<DynamicGridGalleryProps> = ({
                   </span>
                 </div>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
