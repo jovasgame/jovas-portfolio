@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getDirectThumbnailUrl, getCategoryFallbackImage, isDirectVideoUrl } from '../utils/mediaUtils';
+import { getDirectThumbnailUrl, getCategoryFallbackImage, isDirectVideoUrl, handleThumbFallback } from '../utils/mediaUtils';
 
 interface ProjectThumbnailProps {
   project: {
@@ -54,7 +54,12 @@ export const ProjectThumbnail: React.FC<ProjectThumbnailProps> = ({
       className={className}
       loading="lazy"
       decoding="async"
-      onError={() => setHasError(true)}
+      onError={(event) => {
+        // Primero intenta la versión estándar de YouTube y, si tampoco existe, usa la de categoría.
+        const before = event.currentTarget.src;
+        handleThumbFallback(event);
+        if (event.currentTarget.src === before) setHasError(true);
+      }}
     />
   );
 };

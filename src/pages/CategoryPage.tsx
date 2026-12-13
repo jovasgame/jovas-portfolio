@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { getDirectThumbnailUrl } from '../utils/mediaUtils';
+import { getDirectThumbnailUrl, handleThumbFallback } from '../utils/mediaUtils';
 import {
   CATEGORY_DEFINITIONS,
   CategorySlug,
@@ -334,7 +334,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ slug }) => {
                         featuredLeadProject.imageUrl || featuredLeadProject.videoUrl,
                         featuredLeadProject.category
                       )}
-                      alt={featuredLeadProject.title}
+                      onError={handleThumbFallback}
+                        alt={featuredLeadProject.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </a>

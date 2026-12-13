@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { ArrowUpRight, Play } from 'lucide-react';
 import { Project } from '../types';
-import { getDirectThumbnailUrl } from '../utils/mediaUtils';
+import { getDirectThumbnailUrl, handleThumbFallback } from '../utils/mediaUtils';
 import { getCategorySlugFromName, navigateTo } from '../utils/router';
 
 interface StickyWorksStackProps {
@@ -182,6 +182,7 @@ export const StickyWorksStack: React.FC<StickyWorksStackProps> = ({
                       }}
                       src={thumb}
                       alt={project.title}
+                      onError={handleThumbFallback}
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
                       className="w-full h-full object-cover will-change-transform scale-[1.09]"

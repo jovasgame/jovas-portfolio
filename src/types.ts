@@ -96,6 +96,10 @@ export interface BrandAssets {
   metallicIconUrl?: string;
   /** Textos editables de la pagina de inicio */
   siteTexts?: SiteTexts;
+  /** Imagen elegida para cada disciplina en la seccion de Servicios (clave = slug) */
+  serviceImages?: Record<string, string>;
+  /** Titulo y descripcion editables por disciplina en Servicios (clave = slug) */
+  serviceTexts?: Record<string, { title?: string; description?: string }>;
 }
 
 export interface Stats {

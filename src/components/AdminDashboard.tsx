@@ -3,6 +3,7 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { Project, ProjectCategory, ProjectSpec, SocialLinkItem, PhotoItem } from '../types';
 import { ImageUploader } from './ImageUploader';
 import { SiteTextsEditor } from './admin/SiteTextsEditor';
+import { ServiceImagesEditor } from './admin/ServiceImagesEditor';
 import { ArchiveImportPanel } from './admin/ArchiveImportPanel';
 import { ProjectThumbnail } from './ProjectThumbnail';
 import { 
@@ -45,7 +46,7 @@ import {
  Download,
  UploadCloud
 } from 'lucide-react';
-import { getDirectThumbnailUrl, isGoogleDriveUrl, parseMediaUrl, parseGoogleDriveUrl, isDirectVideoUrl, getCategoryFallbackImage } from '../utils/mediaUtils';
+import { getDirectThumbnailUrl, isGoogleDriveUrl, parseMediaUrl, parseGoogleDriveUrl, isDirectVideoUrl, getCategoryFallbackImage, handleThumbFallback } from '../utils/mediaUtils';
 
 import { getStoredAnalytics, fetchCloudAnalytics, AnalyticsData } from '../utils/analyticsTracker';
 
@@ -975,7 +976,8 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  </span>
  <img
  src={getDirectThumbnailUrl(proj.imageUrl || proj.videoUrl, proj.category)}
- alt={proj.title}
+ onError={handleThumbFallback}
+                        alt={proj.title}
  className="w-12 h-10 object-cover rounded-none shrink-0"
  />
  <div className="min-w-0">
@@ -1611,6 +1613,8 @@ export const initialPhotos: PhotoItem[] = ${JSON.stringify(photos, null, 2)};
  )}
 
  {/* TAB 5: MEDIA GALLERY MANAGER */}
+ <ServiceImagesEditor />
+
  <SiteTextsEditor />
 
  {activeTab === 'images' && (

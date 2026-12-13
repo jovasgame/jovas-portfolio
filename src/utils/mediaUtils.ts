@@ -137,7 +137,9 @@ export function getDirectThumbnailUrl(url?: string, category?: string): string {
   // 2. YouTube
   const youtubeMatch = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([a-zA-Z0-9_-]{11})/);
   if (youtubeMatch && youtubeMatch[1]) {
-    return `https://img.youtube.com/vi/${youtubeMatch[1]}/hqdefault.jpg`;
+    // maxresdefault = 1280×720 (sin barras negras). Si un video no tiene versión HD,
+    // los componentes caen a hqdefault con el helper handleThumbFallback.
+    return `https://img.youtube.com/vi/${youtubeMatch[1]}/maxresdefault.jpg`;
   }
 
   // 3. Vimeo
@@ -271,4 +273,15 @@ export function parseMediaUrl(
     embedUrl: cleaned,
     originalUrl: cleaned
   };
+}
+/**
+ * Si una miniatura de YouTube no existe en HD (maxresdefault devuelve 404),
+ * cae automaticamente a la version estandar de 480x360.
+ */
+export function handleThumbFallback(event: { currentTarget: HTMLImageElement }): void {
+  const img = event.currentTarget;
+  if (img.dataset.fallbackApplied) return;
+  if (!img.src.includes('/maxresdefault.jpg')) return;
+  img.dataset.fallbackApplied = '1';
+  img.src = img.src.replace('/maxresdefault.jpg', '/hqdefault.jpg');
 }

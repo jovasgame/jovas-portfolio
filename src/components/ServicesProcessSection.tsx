@@ -327,7 +327,7 @@ export const ServicesProcessSection: React.FC = () => {
                           {cat.index}
                         </span>
                         <h3 className="font-display font-medium text-2xl sm:text-4xl text-ink group-hover:text-accent transition-colors">
-                          {cat.title}
+                          {brandAssets.serviceTexts?.[cat.slug]?.title || cat.title}
                         </h3>
                       </div>
 
@@ -368,14 +368,14 @@ export const ServicesProcessSection: React.FC = () => {
                         className="block w-full sm:w-[320px] aspect-[16/10] rounded-2xl overflow-hidden bg-paper border border-line group-hover:border-accent/60 transition-colors"
                       >
                         <img
-                          src={getPreviewForSlug[cat.slug]}
+                          src={brandAssets.serviceImages?.[cat.slug] || getPreviewForSlug[cat.slug]}
                           alt={cat.title}
                           loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       </a>
                       <p className="text-sm text-ink/65 max-w-lg leading-relaxed">
-                        {cat.description}
+                        {brandAssets.serviceTexts?.[cat.slug]?.description || cat.description}
                       </p>
                     </div>
                   </div>

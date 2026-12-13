@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Play } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { MediaViewer } from '../components/MediaViewer';
-import { getDirectThumbnailUrl } from '../utils/mediaUtils';
+import { getDirectThumbnailUrl, handleThumbFallback } from '../utils/mediaUtils';
 import { getCategorySlugFromName, navigateTo } from '../utils/router';
 import { FaqContactSection } from '../components/FaqContactSection';
 
